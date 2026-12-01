@@ -1,0 +1,3427 @@
+{
+  "domain": "electrical",
+  "sources": [
+    {
+      "id": "ELE-S01",
+      "title": "NGK/NTK — Zirconium Sensors",
+      "url": "https://www.ngkntk.com.br/site_ingles/sens_ox/sensores_zirconio.html",
+      "kind": "manufacturer_technical_reference",
+      "access": "full_text",
+      "evidence": "EN: наружная поверхность элемента контактирует с exhaust gas, внутренняя — с reference air; разность концентраций создаёт напряжение; ceramic heater ускоряет начало работы; назван HEGO. Не русскоязычное свидетельство и не спецификация Bear."
+    },
+    {
+      "id": "ELE-S02",
+      "title": "HELLA — Oil temperature sensor",
+      "url": "https://www.hella.com/techworld/en/ti/oil-temperature-sensor/",
+      "kind": "manufacturer_technical_reference",
+      "access": "full_text",
+      "evidence": "EN: датчик передаёт сведения о температуре масла двигателя отдельному прибору либо ECU; отличён от датчика давления масла. Русский кандидат — перевод этого технического значения."
+    },
+    {
+      "id": "ELE-S03",
+      "title": "HELLA — Intake manifold pressure sensor with integrated intake air temperature sensor",
+      "url": "https://www.hella.com/techworld/au/ti/intake-manifold-pressure-sensor-with-integrated-intake-air-temperature-sensor/",
+      "kind": "manufacturer_technical_reference",
+      "access": "full_text",
+      "evidence": "EN: intake air temperature sensor участвует в расчёте массы впускного воздуха; может быть объединён с датчиком давления. Не доказывает объединённую конструкцию датчика Bear."
+    },
+    {
+      "id": "ELE-S04",
+      "title": "NGK — Ignition Leads & Caps",
+      "url": "https://www.ngkntk.com/products/ignition-leads-caps/",
+      "kind": "manufacturer_technical_reference",
+      "access": "full_text",
+      "evidence": "EN: ignition leads соединяют ignition coil и spark plug; FAQ раскрывает high tension (HT) ignition lead. Это основание значения HT, не перевод русского термина в источнике."
+    },
+    {
+      "id": "ELE-S05",
+      "title": "NGK — Coils and Leads 2021–2022, русская часть",
+      "url": "https://www.ngkntk.com/fileadmin/dach/catalogue_coilsleads_2021-22.pdf",
+      "kind": "manufacturer_multilingual_catalogue",
+      "access": "search_excerpt",
+      "evidence": "Наблюдался поисковый фрагмент: «RU // Технология проводов высокого напряжения», «Провод высокого напряжения с медным сердечником и экранированными разъемами». Подтверждает русское название провода, не тождество детали Bear. Полный PDF не прочитан."
+    },
+    {
+      "id": "ELE-S06",
+      "title": "HELLA — Crankshaft sensor",
+      "url": "https://www.hella.com/techworld/en/technical/sensors-and-actuators/crankshaft-sensor/",
+      "kind": "manufacturer_technical_reference",
+      "access": "full_text",
+      "evidence": "EN: датчик измеряет скорость и положение crankshaft; рассмотрены индуктивный датчик и Hall generator, выбор конструкции по внешнему виду ненадёжен. Не определяет тип датчика Bear."
+    },
+    {
+      "id": "ELE-S07",
+      "title": "Interceptor 650 — Stator Assembly with CPS, сторонняя публикация руководства",
+      "url": "https://www.bikesinfotech.com/stator_assembly_with_cps-553.html",
+      "kind": "secondary_manual_mirror",
+      "access": "full_text",
+      "evidence": "EN: Stator Assembly with Crank Position Sensor (CPS), stator assembly и проводка датчика в magneto cover. Это сопоставимый контекст другой модели, не разрешение заменить starter на stator или взять M6/инструмент из чужого руководства."
+    },
+    {
+      "id": "ELE-S08",
+      "title": "DENSO — Starter troubleshooting",
+      "url": "https://www.denso-am.eu/news/starter-troubleshooting",
+      "kind": "manufacturer_technical_reference",
+      "access": "full_text",
+      "evidence": "EN: starter содержит motor section, magnetic switch и механизм ввода шестерни; мотор и магнитный выключатель различаются. Автомобильное описание не доказывает наличие втягивающего механизма в отдельно установленном реле Bear."
+    },
+    {
+      "id": "ELE-S09",
+      "title": "Royal Enfield — Bear 650 Owner’s Manual, UK English",
+      "url": "https://www.royalenfield.com/content/dam/open-pdf/royal-enfield-interceptor-bear-650-owners-manual-uk-english.pdf",
+      "kind": "manufacturer_manual",
+      "access": "full_text",
+      "evidence": "Прочитаны текстовые разделы: electrical specifications (instrument cluster, tail lamp, turn signal); управление (trafficator lamps при hazard); odometer — cumulative kilometers; battery/head lamp coupler; solenoid у battery stopper bracket. PDF содержит дату 4 November 2025 и Part No. RAM00934/A. Служит лексическим контекстом, не заменой сервисного источника; новая визуальная сверка не выполнялась."
+    },
+    {
+      "id": "ELE-S10",
+      "title": "HELLA — Electronic boost pressure control, Actuator test",
+      "url": "https://www.hella.com/techworld/en/technical/car-electronics-and-electrics/electronic-boost-pressure-control-turbocharger-actuator-testing/",
+      "kind": "manufacturer_technical_reference",
+      "access": "full_text",
+      "evidence": "EN, раздел Actuator test: диагностическое устройство управляет электромеханическим actuator для функциональной проверки. Подтверждает значение в диагностике, но не устройство/команды меню Bear и не наличие турбокомпрессора."
+    },
+    {
+      "id": "ELE-S11",
+      "title": "HealTech — Royal Enfield Meteor 350, QuickShifter supplementary manual",
+      "url": "https://www.healtech-electronics.com/docs/Supplementary%20Manuals/QSH-F2B__Royal_Enfield_Meteor_350_ABS__2021-.pdf",
+      "kind": "accessory_manufacturer_manual",
+      "access": "full_text",
+      "evidence": "EN: fuel injector connector, QSH connectors, plugs и unused coupler в одной инструкции подключения; здесь coupler — разъём проводки, не гидравлическая муфта. Другая модель; не подтверждает подключение форсунки к TPS."
+    },
+    {
+      "id": "ELE-S12",
+      "title": "СпецАвтоПрибор — Указатели и боковые повторители указателей поворота",
+      "url": "http://specavtopribor.ru/ukazateli_i_bokovye_povtoriteli_vkazatelei_povorota.html",
+      "kind": "specialist_component_reference",
+      "access": "full_text",
+      "evidence": "RU: таблица содержит «указатель поворота передний/задний», в том числе для мототехники, и «Цвет рассеивателя». Русские термины прямо засвидетельствованы; конкретный фонарь Bear не идентифицирован."
+    },
+    {
+      "id": "ELE-S13",
+      "title": "UNDER THE HOOD — Rear Mudguard Infill 148096/F",
+      "url": "https://underthehood.co.in/products/royal-enfield-interceptor-650-continental-gt-650-rear-mudguard-infill-148096-f",
+      "kind": "specialist_parts_catalogue",
+      "access": "full_text",
+      "evidence": "Каталожное совпадение rear mudguard infill; описан отдельный trim/insert для Interceptor/Continental GT 650 Euro 4. Применимость к Bear не подтверждена (строка Bear без статуса), русский эквивалент не дан; нельзя объявлять деталь внутренней панелью на основании этой страницы."
+    },
+    {
+      "id": "ELE-S14",
+      "title": "ГОСТ 1578-2017 — Спидометры автомобильные и мотоциклетные с приводом от гибкого вала",
+      "url": "https://meganorm.ru/mega_doc/norm/akt_forma/1/gost_1578-2017_mezhgosudarstvennyy_standart_spidometry.html",
+      "kind": "standard_republication",
+      "access": "full_text",
+      "evidence": "Русский термин спидометр и английский Speedometers в заглавии; п.3.3 называет «итоговый счетчик, указывающий пройденный путь». Это разграничение скорости и пути, не применимость механического стандарта к TFT Bear."
+    },
+    {
+      "id": "ELE-S15",
+      "title": "NIST SP811 Appendix B.8 — Units Listed Alphabetically",
+      "url": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8",
+      "kind": "official_metrology_reference",
+      "access": "full_text",
+      "evidence": "Таблица: mile (mi) — длина; mile per hour (mi/h) — скорость; milliliter (mL) — объём. NIST здесь пишет mi/h, не mph; mph в значении скорости наблюдается в руководстве Royal Enfield. Коэффициенты пересчёта не применялись."
+    },
+    {
+      "id": "ELE-S16",
+      "title": "Royal Enfield recall 21V-045, service circular",
+      "url": "https://static.nhtsa.gov/odi/rcl/2021/RCRIT-21V045-8952.pdf",
+      "kind": "manufacturer_bulletin_on_regulator_site",
+      "access": "full_text",
+      "evidence": "PDF p.4: DOL tool must be used to perform the modulator actuation. Подтверждает DOL как обозначение диагностического инструмента; расшифровки DOL не даёт. Документ относится к INT/GT 650, не инструкция для Bear."
+    },
+    {
+      "id": "ELE-S17",
+      "title": "Wera — 8740 A VDE HF Zyklop bit socket",
+      "url": "https://www.wera.de/en/tools/8740-a-vde-hf-zyklop-bit-socket-insulated-with-1-4-drive-with-holding-function-for-hexagonal-socket-screws",
+      "kind": "tool_manufacturer_catalogue",
+      "access": "full_text",
+      "evidence": "EN: bit socket предназначена для hexagonal socket head screws; описание отличает recess внутреннего шестигранника. Не позволяет выбрать размер M5/M6 либо 4/5 mm в противоречивой инструкции."
+    },
+    {
+      "id": "ELE-S18",
+      "title": "SKF — O-rings and back-up rings, standards and sizes",
+      "url": "https://www.skf.com/group/products/industrial-seals/hydraulic-seals/o-rings-and-back-up-rings/standards-and-sizes",
+      "kind": "manufacturer_sealing_reference",
+      "access": "search_excerpt",
+      "evidence": "Поисковый фрагмент: SKF поставляет O-rings по различным национальным/международным стандартам размеров. Подтверждает класс уплотнительных деталей, не состояние колец в незавершённой инструкции."
+    },
+    {
+      "id": "ELE-S19",
+      "title": "Исходные вопросы Bear 650 — source-questions.json",
+      "url": "../../artifacts/bear650-full-20261113-010323/source-questions.json",
+      "kind": "local_source_inventory",
+      "access": "full_text",
+      "evidence": "Прочитаны все Q0255–Q0359, physical_page>=640: 105 групп, 215 полей. Причины блокировки взяты из отчёта; собственная визуальная сверка PDF не выполнялась. Точные source/pointer являются адресами, а не словарным подтверждением перевода."
+    },
+    {
+      "id": "ELE-S20",
+      "title": "Предыдущие неутверждённые кандидаты — glossary-coverage.json",
+      "url": "../../artifacts/bear650-full-20261113-010323/glossary-coverage.json",
+      "kind": "local_candidate_inventory",
+      "access": "full_text",
+      "evidence": "Сверены релевантные C0014,C0031,C0059,C0100,C0175,C0184,C0185,C0312,C0359,C0368,C0373,C0385,C0390,C0415,C0420 и риски R12/R13; это история предложений, не внешний словарь и не утверждение."
+    },
+    {
+      "id": "ELE-S21",
+      "title": "Bear 650 — локальный контекст диагностики, en.json p.684",
+      "url": "../../artifacts/bear650-full-20261113-010323/pages/page-0684/en.json",
+      "kind": "local_source_context",
+      "access": "full_text",
+      "evidence": "p.684 /texts/18,20: EOL software, option EOL; /texts/22,28: NACSII tool и отдельная команда F3. В p.740–748 en.json поиском наблюдались DOL software/tool, имена файлов и версии; p.744 /texts/1 содержит подключение DOL tool. Это контекст за пределами blocked-полей, поэтому occurrences для DOL пуст; ничего не запускалось."
+    }
+  ],
+  "entries": [
+    {
+      "id": "ELE-T01",
+      "en": "HEGO sensor; heated exhaust gas oxygen sensor; Oxygen sensor",
+      "ru_candidate": "датчик кислорода в отработавших газах с подогревом (HEGO); датчик кислорода",
+      "status": "supported_candidate",
+      "context": "p.646,673; различать полное название и краткое Oxygen sensor.",
+      "occurrences": [
+        {
+          "physical_page": 646,
+          "pointer": "/texts/2/text",
+          "source": "The HEGO sensor is a voltage generator which is installed upstream from the catalytic converter. The heated exhaust gas oxygen sensor will generate a voltage signal that is characteristic of this ideal stoichiometric ratio. The HEGO sensor operates as a reference-gas sensor, and compares the residual oxygen in the exhaust gas with the oxygen in the reference atmosphere (air circulating inside the sensor). The active sensor ceramic is heated by the internal heating element; thus sensor heating reduces the influence of the exhaust gas temperature on the sensor-ceramic temperature and therefore the temperature-dependent sensor. Reliable signals working temperature from 300ºc to 900ºc maximum."
+        },
+        {
+          "physical_page": 673,
+          "pointer": "/texts/0/text",
+          "source": "Locate and tighten Oxygen sensor (a) on the exhaust pipe."
+        },
+        {
+          "physical_page": 673,
+          "pointer": "/texts/3/text",
+          "source": "Locate and tighten Oxygen sensor (a) on the LHS exhaust pipe."
+        }
+      ],
+      "source_ids": [
+        "ELE-S01",
+        "ELE-S19"
+      ],
+      "evidence_note": "[INFERENCE] Русский эквивалент основан на функции heated oxygen sensor у NGK. Для краткого Oxygen sensor не добавлять подогрев, если это не сказано.",
+      "limitations": "Перевод названия не устраняет два температурных диапазона p.646 и неверные выноски p.673; HEGO сохранить."
+    },
+    {
+      "id": "ELE-T02",
+      "en": "Heated Exhaut Gas Oxygen",
+      "ru_candidate": "Heated Exhaut Gas Oxygen [расшифровка не установлена]",
+      "status": "unresolved",
+      "context": "Q0359 p.755 /tables/1/data/table_cells/9/text.",
+      "occurrences": [
+        {
+          "physical_page": 755,
+          "pointer": "/tables/1/data/table_cells/9/text",
+          "source": "Heated Exhaut Gas Oxygen"
+        }
+      ],
+      "source_ids": [
+        "ELE-S01",
+        "ELE-S19"
+      ],
+      "evidence_note": "NGK подтверждает обычный термин с exhaust и sensor; оригинал пишет Exhaut и не содержит sensor. Эти различия нельзя молча исправить.",
+      "limitations": "Нельзя выдавать перевод полного корректного названия датчика за точный перевод этой исходной строки. Hego/HEGO как обозначения сохраняются по месту."
+    },
+    {
+      "id": "ELE-T03",
+      "en": "voltage generator; voltage signal",
+      "ru_candidate": "источник напряжения; сигнал напряжения",
+      "status": "supported_candidate",
+      "context": "Описание HEGO, не генератор системы зарядки.",
+      "occurrences": [
+        {
+          "physical_page": 646,
+          "pointer": "/texts/2/text",
+          "source": "The HEGO sensor is a voltage generator which is installed upstream from the catalytic converter. The heated exhaust gas oxygen sensor will generate a voltage signal that is characteristic of this ideal stoichiometric ratio. The HEGO sensor operates as a reference-gas sensor, and compares the residual oxygen in the exhaust gas with the oxygen in the reference atmosphere (air circulating inside the sensor). The active sensor ceramic is heated by the internal heating element; thus sensor heating reduces the influence of the exhaust gas temperature on the sensor-ceramic temperature and therefore the temperature-dependent sensor. Reliable signals working temperature from 300ºc to 900ºc maximum."
+        }
+      ],
+      "source_ids": [
+        "ELE-S01"
+      ],
+      "evidence_note": "[INFERENCE] NGK описывает напряжение, создаваемое разностью концентраций кислорода.",
+      "limitations": "Не добавлять выходное напряжение/полярность или числовые характеристики из NGK."
+    },
+    {
+      "id": "ELE-T04",
+      "en": "reference-gas sensor; reference atmosphere; residual oxygen",
+      "ru_candidate": "датчик с опорным газом; опорная газовая среда; остаточный кислород",
+      "status": "context_dependent",
+      "context": "Воздух внутри HEGO сравнивается с отработавшими газами.",
+      "occurrences": [
+        {
+          "physical_page": 646,
+          "pointer": "/texts/2/text",
+          "source": "The HEGO sensor is a voltage generator which is installed upstream from the catalytic converter. The heated exhaust gas oxygen sensor will generate a voltage signal that is characteristic of this ideal stoichiometric ratio. The HEGO sensor operates as a reference-gas sensor, and compares the residual oxygen in the exhaust gas with the oxygen in the reference atmosphere (air circulating inside the sensor). The active sensor ceramic is heated by the internal heating element; thus sensor heating reduces the influence of the exhaust gas temperature on the sensor-ceramic temperature and therefore the temperature-dependent sensor. Reliable signals working temperature from 300ºc to 900ºc maximum."
+        }
+      ],
+      "source_ids": [
+        "ELE-S01"
+      ],
+      "evidence_note": "[INFERENCE] NGK различает exhaust gas и reference air; русские формулировки предложены по этому значению, не цитируются как словарные.",
+      "limitations": "Не заменять reference atmosphere единицей давления «атмосфера»; не утверждать конструкцию любого кислородного датчика."
+    },
+    {
+      "id": "ELE-T05",
+      "en": "ideal stoichiometric ratio; internal heating element; active sensor ceramic",
+      "ru_candidate": "идеальное стехиометрическое соотношение; внутренний нагревательный элемент; активная керамика датчика",
+      "status": "context_dependent",
+      "context": "Составная терминология абзаца p.646.",
+      "occurrences": [
+        {
+          "physical_page": 646,
+          "pointer": "/texts/2/text",
+          "source": "The HEGO sensor is a voltage generator which is installed upstream from the catalytic converter. The heated exhaust gas oxygen sensor will generate a voltage signal that is characteristic of this ideal stoichiometric ratio. The HEGO sensor operates as a reference-gas sensor, and compares the residual oxygen in the exhaust gas with the oxygen in the reference atmosphere (air circulating inside the sensor). The active sensor ceramic is heated by the internal heating element; thus sensor heating reduces the influence of the exhaust gas temperature on the sensor-ceramic temperature and therefore the temperature-dependent sensor. Reliable signals working temperature from 300ºc to 900ºc maximum."
+        }
+      ],
+      "source_ids": [
+        "ELE-S01"
+      ],
+      "evidence_note": "[INFERENCE] NGK описывает ideal ratio lambda=1, ceramic element и ceramic heater.",
+      "limitations": "В исходном абзаце есть незавершённое temperature-dependent sensor; словарь не восстанавливает пропущенное сказуемое/существительное и не позволяет вставить численное соотношение смеси."
+    },
+    {
+      "id": "ELE-T06",
+      "en": "Operating temperature; Working temperature",
+      "ru_candidate": "рабочая температура",
+      "status": "context_dependent",
+      "context": "Q0258/Q0259: перевод заголовка независим от числа.",
+      "occurrences": [
+        {
+          "physical_page": 646,
+          "pointer": "/texts/2/text",
+          "source": "The HEGO sensor is a voltage generator which is installed upstream from the catalytic converter. The heated exhaust gas oxygen sensor will generate a voltage signal that is characteristic of this ideal stoichiometric ratio. The HEGO sensor operates as a reference-gas sensor, and compares the residual oxygen in the exhaust gas with the oxygen in the reference atmosphere (air circulating inside the sensor). The active sensor ceramic is heated by the internal heating element; thus sensor heating reduces the influence of the exhaust gas temperature on the sensor-ceramic temperature and therefore the temperature-dependent sensor. Reliable signals working temperature from 300ºc to 900ºc maximum."
+        },
+        {
+          "physical_page": 646,
+          "pointer": "/texts/5/text",
+          "source": "Operating temperature: 600ºC to 950ºC"
+        },
+        {
+          "physical_page": 646,
+          "pointer": "/texts/10/text",
+          "source": "Working temperature - 10ºC"
+        }
+      ],
+      "source_ids": [
+        "ELE-S01",
+        "ELE-S19"
+      ],
+      "evidence_note": "[INFERENCE] Устоявшаяся техническая формулировка; смысл temperature подтверждает NGK, диапазоны Bear — только локальный источник.",
+      "limitations": "Сохранить 600ºC to 950ºC и Working temperature - 10ºC; дефис не превращать в установленный минус. 300ºc–900ºc не согласовывать с 600ºC–950ºC."
+    },
+    {
+      "id": "ELE-T07",
+      "en": "EOT sensor",
+      "ru_candidate": "датчик температуры моторного масла (EOT)",
+      "status": "supported_candidate",
+      "context": "Q0270; сопоставлен C0100 Engine Oil Temperature (EOT).",
+      "occurrences": [
+        {
+          "physical_page": 672,
+          "pointer": "/texts/5/text",
+          "source": "Connect EOT sensor connector (a) into wiring harness (b) above throttle body."
+        }
+      ],
+      "source_ids": [
+        "ELE-S02",
+        "ELE-S20"
+      ],
+      "evidence_note": "[INFERENCE] HELLA подтверждает oil temperature sensor; прежний кандидат даёт раскрытие EOT. wiring harness → жгут проводов и throttle body → дроссельный узел уже утверждены, не новые предложения.",
+      "limitations": "Сохранить EOT; метки (a)/(b) отсутствуют на рисунке, словарь их не восстанавливает."
+    },
+    {
+      "id": "ELE-T08",
+      "en": "IAT sensor",
+      "ru_candidate": "датчик температуры впускного воздуха (IAT)",
+      "status": "supported_candidate",
+      "context": "Q0273; в локальном глоссарном контексте p.755 IAT.",
+      "occurrences": [
+        {
+          "physical_page": 674,
+          "pointer": "/texts/9/text",
+          "source": "Insert and tighten 2 Nos. Hex socket head cap screw (M5) (a) into IAT sensor (b)."
+        }
+      ],
+      "source_ids": [
+        "ELE-S03",
+        "ELE-S19"
+      ],
+      "evidence_note": "[INFERENCE] HELLA непосредственно описывает intake air temperature sensor.",
+      "limitations": "Не переводить IAT как датчик температуры двигателя; не приписывать совмещённую с MAP конструкцию; (b) не восстанавливать."
+    },
+    {
+      "id": "ELE-T09",
+      "en": "HT cables; HT cable RH; HT lead",
+      "ru_candidate": "высоковольтные провода (HT); высоковольтный провод RH (HT)",
+      "status": "supported_candidate",
+      "context": "Q0275/Q0276; сопоставлен C0059 HT lead.",
+      "occurrences": [
+        {
+          "physical_page": 677,
+          "pointer": "/texts/0/text",
+          "source": "Locate ignition coil assembly (a) along with HT cables (b)."
+        },
+        {
+          "physical_page": 677,
+          "pointer": "/texts/13/text",
+          "source": "Gently insert HT cable RH (a) into engine spark plug (b)."
+        }
+      ],
+      "source_ids": [
+        "ELE-S04",
+        "ELE-S05",
+        "ELE-S20"
+      ],
+      "evidence_note": "NGK раскрывает high tension (HT); русская часть каталога употребляет «провод высокого напряжения». «Высоковольтный провод» — согласованный с C0059 кандидат, не новый утверждённый термин.",
+      "limitations": "HT, RH и метки сохранять. Нельзя по выноске заменить engine spark plug на крышку двигателя."
+    },
+    {
+      "id": "ELE-T10",
+      "en": "ignition coil assembly; engine spark plug",
+      "ru_candidate": "катушка зажигания в сборе; свеча зажигания двигателя",
+      "status": "supported_candidate",
+      "context": "Q0275/Q0276.",
+      "occurrences": [
+        {
+          "physical_page": 677,
+          "pointer": "/texts/0/text",
+          "source": "Locate ignition coil assembly (a) along with HT cables (b)."
+        },
+        {
+          "physical_page": 677,
+          "pointer": "/texts/13/text",
+          "source": "Gently insert HT cable RH (a) into engine spark plug (b)."
+        }
+      ],
+      "source_ids": [
+        "ELE-S04",
+        "ELE-S09"
+      ],
+      "evidence_note": "[INFERENCE] NGK различает ignition coil, соединяющий провод и spark plug; русский перевод технического значения.",
+      "limitations": "Не смешивать катушку зажигания с solenoid coil или stator coil; не менять выноску (b)."
+    },
+    {
+      "id": "ELE-T11",
+      "en": "stator coil",
+      "ru_candidate": "обмотка статора",
+      "status": "supported_candidate",
+      "context": "Q0263 p.661; именование штатного узла в снятии.",
+      "occurrences": [
+        {
+          "physical_page": 661,
+          "pointer": "/texts/18/text",
+          "source": "Loosen and remove 3 Nos. Hex socket head screws (M6) (a) holding stator coil."
+        }
+      ],
+      "source_ids": [
+        "ELE-S07",
+        "ELE-S19"
+      ],
+      "evidence_note": "[INFERENCE] В сопоставимом руководстве Interceptor узел назван stator assembly с CPS в magneto cover; это поддерживает значение «статор», но не тождество крепежа.",
+      "limitations": "Форма «катушка статора» возможна для отдельной катушки; в данной операции предложена обмотка. Не менять M6 на M5."
+    },
+    {
+      "id": "ELE-T12",
+      "en": "starter coil",
+      "ru_candidate": "starter coil [наименование узла не согласовано]",
+      "status": "unresolved",
+      "context": "Q0277/Q0278 p.678 против stator coil на p.661.",
+      "occurrences": [
+        {
+          "physical_page": 678,
+          "pointer": "/texts/2/text",
+          "source": "Locate starter coil along with crank shaft position sensor wire assembly (a) into cover LH (b)."
+        },
+        {
+          "physical_page": 678,
+          "pointer": "/texts/13/text",
+          "source": "Locate and tighten 3 Nos. Hex socket head screws (M5) (a) into LH cover that hold starter coil (b)."
+        }
+      ],
+      "source_ids": [
+        "ELE-S07",
+        "ELE-S08",
+        "ELE-S19"
+      ],
+      "evidence_note": "Словарно starter не равен stator. Наличие CPS рядом и типовая конструкция делают stator правдоподобным, но не разрешают исправление оригинала.",
+      "limitations": "Не выдавать «обмотка статора» за установленный перевод starter coil; не смешивать с реле стартера; сохранить cover LH и метки."
+    },
+    {
+      "id": "ELE-T13",
+      "en": "crank shaft position sensor wire assembly",
+      "ru_candidate": "проводка датчика положения коленчатого вала в сборе",
+      "status": "supported_candidate",
+      "context": "Q0277, сопоставлены C0415/C0420; crankshaft → коленчатый вал уже утверждён.",
+      "occurrences": [
+        {
+          "physical_page": 678,
+          "pointer": "/texts/2/text",
+          "source": "Locate starter coil along with crank shaft position sensor wire assembly (a) into cover LH (b)."
+        }
+      ],
+      "source_ids": [
+        "ELE-S06",
+        "ELE-S07",
+        "ELE-S20"
+      ],
+      "evidence_note": "[INFERENCE] HELLA подтверждает измерение положения коленчатого вала. Составное wire assembly переведено как проводка в сборе, не новый синоним wiring harness.",
+      "limitations": "Не выбирать индуктивный/Hall тип; противоречие starter coil и cover LH остаётся."
+    },
+    {
+      "id": "ELE-T14",
+      "en": "solenoid coil",
+      "ru_candidate": "катушка электромагнита (solenoid coil)",
+      "status": "context_dependent",
+      "context": "Q0268/Q0285: узел снимается с battery tray bracket.",
+      "occurrences": [
+        {
+          "physical_page": 666,
+          "pointer": "/texts/3/text",
+          "source": "Gently slide and remove solenoid coil (a) from battery tray bracket (b)."
+        },
+        {
+          "physical_page": 682,
+          "pointer": "/texts/8/text",
+          "source": "Gently slide and locate solenoid coil (a) into battery tray bracket (b)."
+        }
+      ],
+      "source_ids": [
+        "ELE-S08",
+        "ELE-S09",
+        "ELE-S19"
+      ],
+      "evidence_note": "[INFERENCE] Буквальное название катушки понятно; контекст battery tray совместим с реле, но слово coil не равнозначно целому relay.",
+      "limitations": "До идентификации сборочной единицы не заменять автоматически на «реле стартера»; метка кронштейна (b) отсутствует."
+    },
+    {
+      "id": "ELE-T15",
+      "en": "Starter solenoid; starter motor solenoid",
+      "ru_candidate": "электромагнитное реле стартера",
+      "status": "context_dependent",
+      "context": "Q0298; варианты C0184/C0359/C0390.",
+      "occurrences": [
+        {
+          "physical_page": 695,
+          "pointer": "/texts/5/text",
+          "source": "Starter solenoid from battery tray (Refer-------)."
+        }
+      ],
+      "source_ids": [
+        "ELE-S08",
+        "ELE-S09",
+        "ELE-S20"
+      ],
+      "evidence_note": "[INFERENCE] Поддерживается различение электродвигателя стартера и магнитного выключателя; в Bear Owner’s Manual solenoid вынесен к кронштейну батареи.",
+      "limitations": "«Реле стартера» — допустимый краткий вариант, но ещё не утверждён. Не называть «втягивающим реле» без доказательства привода шестерни; не приравнивать к starter coil."
+    },
+    {
+      "id": "ELE-T16",
+      "en": "actuator; Actuator tests",
+      "ru_candidate": "исполнительный механизм; проверка исполнительных механизмов",
+      "status": "supported_candidate",
+      "context": "Q0287, C0185; диагностическая активация устройств.",
+      "occurrences": [
+        {
+          "physical_page": 684,
+          "pointer": "/texts/21/text",
+          "source": "Select the required actuator and press."
+        }
+      ],
+      "source_ids": [
+        "ELE-S10",
+        "ELE-S20",
+        "ELE-S21"
+      ],
+      "evidence_note": "[INFERENCE] HELLA показывает управление actuator диагностическим устройством для функциональной проверки.",
+      "limitations": "Q0287 не указывает, что нажать; F3 из NACSII в EOL не переносить. Слово Actuator в названии пункта интерфейса можно сохранить для узнаваемости."
+    },
+    {
+      "id": "ELE-T17",
+      "en": "coupler; connector",
+      "ru_candidate": "электрический разъём",
+      "status": "context_dependent",
+      "context": "Q0270/Q0326: соединители проводки, не механические муфты.",
+      "occurrences": [
+        {
+          "physical_page": 672,
+          "pointer": "/texts/5/text",
+          "source": "Connect EOT sensor connector (a) into wiring harness (b) above throttle body."
+        },
+        {
+          "physical_page": 714,
+          "pointer": "/texts/20/text",
+          "source": "Connect fuel injector couplers LHS and RHS (a) on throttle position sensor."
+        }
+      ],
+      "source_ids": [
+        "ELE-S09",
+        "ELE-S11"
+      ],
+      "evidence_note": "[INFERENCE] У RE head lamp coupler; у HealTech в цепи форсунки чередуются connector/plugs/coupler.",
+      "limitations": "Слова не сообщают распиновку или назначение отдельного контакта; выбор вилки/розетки без чертежа не делать. Соединение форсунок с TPS в Q0326 остаётся противоречивым."
+    },
+    {
+      "id": "ELE-T18",
+      "en": "fuel injector; throttle position sensor",
+      "ru_candidate": "топливная форсунка; датчик положения дроссельной заслонки",
+      "status": "supported_candidate",
+      "context": "Q0326: два разных компонента в одном противоречивом предписании.",
+      "occurrences": [
+        {
+          "physical_page": 714,
+          "pointer": "/texts/20/text",
+          "source": "Connect fuel injector couplers LHS and RHS (a) on throttle position sensor."
+        }
+      ],
+      "source_ids": [
+        "ELE-S03",
+        "ELE-S11",
+        "ELE-S19"
+      ],
+      "evidence_note": "[INFERENCE] Технические названия переводимы; разъём форсунки засвидетельствован HealTech. TPS сохранить при его наличии, но не вставлять отсутствующую аббревиатуру.",
+      "limitations": "Нельзя исправить on throttle position sensor на throttle body даже при типовом расположении. throttle body → дроссельный узел уже утверждено, здесь другое EN."
+    },
+    {
+      "id": "ELE-T19",
+      "en": "direction trafficator",
+      "ru_candidate": "указатель поворота",
+      "status": "supported_candidate",
+      "context": "Q0304/Q0334/Q0337, сопоставлен C0373.",
+      "occurrences": [
+        {
+          "physical_page": 697,
+          "pointer": "/texts/9/text",
+          "source": "Loosen and remove Hex nut (M12) (a) from RH direction trafficator."
+        },
+        {
+          "physical_page": 697,
+          "pointer": "/texts/12/text",
+          "source": "Loosen and remove Hex nut (M12) (a) from RH direction trafficator."
+        },
+        {
+          "physical_page": 724,
+          "pointer": "/texts/18/text",
+          "source": "Locate and tighten Hex nut (M12) (a) on RH direction trafficator."
+        },
+        {
+          "physical_page": 725,
+          "pointer": "/texts/0/text",
+          "source": "Locate and tighten Hex nut (M12) (a) on RH direction trafficator."
+        }
+      ],
+      "source_ids": [
+        "ELE-S09",
+        "ELE-S12",
+        "ELE-S20"
+      ],
+      "evidence_note": "RE связывает trafficator lamps с turn signals/hazard; русский специализированный справочник прямо употребляет «указатель поворота».",
+      "limitations": "Не выбирать сторону за автора: RH остаётся RH; тип гайки/болта, 5 mm и моменты не исправлять."
+    },
+    {
+      "id": "ELE-T20",
+      "en": "Rear mudguard infill cover; Rear mudguard in fill cover",
+      "ru_candidate": "вставка заднего крыла (infill cover)",
+      "status": "context_dependent",
+      "context": "Q0286/Q0298/Q0314; C0312 «внутренняя панель» и C0175 «вставка грязезащитного щитка» не объявляются равнозначными.",
+      "occurrences": [
+        {
+          "physical_page": 682,
+          "pointer": "/texts/17/text",
+          "source": "· Rear mudguard in fill cover. (Refer________________)"
+        },
+        {
+          "physical_page": 695,
+          "pointer": "/texts/4/text",
+          "source": "Rear mudguard infill cover(Refer-------)."
+        },
+        {
+          "physical_page": 704,
+          "pointer": "/texts/6/text",
+          "source": "Remove rear mudguard in fill cover (Refer-------)."
+        }
+      ],
+      "source_ids": [
+        "ELE-S13",
+        "ELE-S20"
+      ],
+      "evidence_note": "[INFERENCE] Каталог подтверждает отдельную деталь infill/trim/insert у другого 650; нейтральная «вставка» не предполагает ориентацию.",
+      "limitations": "Точная деталь Bear и правомерность «внутренняя панель» не установлены. Не смешивать с самим задним крылом и cable cover; Refer оставить пустым."
+    },
+    {
+      "id": "ELE-T21",
+      "en": "cluster; cluster bracket; cluster connection",
+      "ru_candidate": "комбинация приборов; кронштейн комбинации приборов; соединение комбинации приборов",
+      "status": "context_dependent",
+      "context": "Q0332/Q0333; C0014/C0031/C0368/C0385.",
+      "occurrences": [
+        {
+          "physical_page": 724,
+          "pointer": "/texts/0/text",
+          "source": "Locate ignition key set (a) into cluster bracket."
+        },
+        {
+          "physical_page": 724,
+          "pointer": "/texts/10/text",
+          "source": "Connect cluster connection (Refer-------)."
+        }
+      ],
+      "source_ids": [
+        "ELE-S09",
+        "ELE-S20"
+      ],
+      "evidence_note": "[INFERENCE] RE описывает Colour TFT instrument cluster. Для самостоятельного блока предлагается «комбинация приборов», в отличие от более широкой «приборной панели».",
+      "limitations": "Оба исторических варианта не утверждены. connection не доказывает конкретный разъём. Нельзя заменить ignition key set на cluster по рисунку."
+    },
+    {
+      "id": "ELE-T22",
+      "en": "odometer; ODO; speedo (mph)",
+      "ru_candidate": "одометр (счётчик общего пробега); ODO; спидометр (mph)",
+      "status": "supported_candidate",
+      "context": "Q0353/Q0355/Q0357: разные измеряемые величины.",
+      "occurrences": [
+        {
+          "physical_page": 746,
+          "pointer": "/texts/69/text",
+          "source": "Then after ignition ON you will notice the odometer unit or speedo (mph) is changed to miles."
+        },
+        {
+          "physical_page": 748,
+          "pointer": "/texts/22/text",
+          "source": "ODO Unit is miles"
+        },
+        {
+          "physical_page": 749,
+          "pointer": "/texts/23/text",
+          "source": "ODO Unit is miles"
+        }
+      ],
+      "source_ids": [
+        "ELE-S09",
+        "ELE-S14"
+      ],
+      "evidence_note": "RE определяет odometer как cumulative distance; ГОСТ различает указатель скорости и итоговый счётчик пройденного пути. [INFERENCE] «Одометр» — краткий русский кандидат.",
+      "limitations": "ODO сохранить. Фразу о переводе единиц speedo (mph) в miles не делать технически правильной редактированием."
+    },
+    {
+      "id": "ELE-T23",
+      "en": "miles; mph; source mlh, ml, 426ml",
+      "ru_candidate": "miles — мили в описательном тексте; mph, mlh, ml, 426ml сохранить буквально",
+      "status": "context_dependent",
+      "context": "Q0351–Q0353/Q0355/Q0357; обозначения и размерности различать.",
+      "occurrences": [
+        {
+          "physical_page": 746,
+          "pointer": "/texts/31/text",
+          "source": "mlh"
+        },
+        {
+          "physical_page": 746,
+          "pointer": "/texts/36/text",
+          "source": "426ml"
+        },
+        {
+          "physical_page": 746,
+          "pointer": "/texts/69/text",
+          "source": "Then after ignition ON you will notice the odometer unit or speedo (mph) is changed to miles."
+        },
+        {
+          "physical_page": 748,
+          "pointer": "/texts/22/text",
+          "source": "ODO Unit is miles"
+        },
+        {
+          "physical_page": 748,
+          "pointer": "/texts/53/text",
+          "source": "426ml"
+        },
+        {
+          "physical_page": 748,
+          "pointer": "/texts/56/text",
+          "source": "426ml"
+        },
+        {
+          "physical_page": 748,
+          "pointer": "/texts/59/text",
+          "source": "ml"
+        },
+        {
+          "physical_page": 749,
+          "pointer": "/texts/23/text",
+          "source": "ODO Unit is miles"
+        },
+        {
+          "physical_page": 749,
+          "pointer": "/texts/53/text",
+          "source": "426ml"
+        },
+        {
+          "physical_page": 749,
+          "pointer": "/texts/56/text",
+          "source": "426ml"
+        },
+        {
+          "physical_page": 749,
+          "pointer": "/texts/59/text",
+          "source": "ml"
+        }
+      ],
+      "source_ids": [
+        "ELE-S09",
+        "ELE-S15",
+        "ELE-S19"
+      ],
+      "evidence_note": "NIST: mi — mile, mi/h — mile per hour; RE употребляет mph для скорости. Это основание различать длину и скорость, не идентифицировать спорный знак.",
+      "limitations": "Исходные mlh/ml не заменять на mph/mi, не читать как миллилитры по одному совпадению символов; не конвертировать 426ml."
+    },
+    {
+      "id": "ELE-T24",
+      "en": "Service interval; Whichever is earlier",
+      "ru_candidate": "интервал технического обслуживания; в зависимости от того, что наступит раньше",
+      "status": "supported_candidate",
+      "context": "Q0354/Q0356/Q0358: термин и условие понятны, интервалы противоречивы.",
+      "occurrences": [
+        {
+          "physical_page": 747,
+          "pointer": "/texts/60/text",
+          "source": "10000"
+        },
+        {
+          "physical_page": 747,
+          "pointer": "/texts/69/text",
+          "source": "Service interval will be 7,500 kms or 12 months (Whichever is earlier)."
+        },
+        {
+          "physical_page": 748,
+          "pointer": "/texts/58/text",
+          "source": "6213"
+        },
+        {
+          "physical_page": 748,
+          "pointer": "/texts/64/text",
+          "source": "Service interval will be 4,660 miles (equivalent to 7,500 kms) or 12 months (Whichever is earlier)."
+        },
+        {
+          "physical_page": 749,
+          "pointer": "/texts/58/text",
+          "source": "6213"
+        },
+        {
+          "physical_page": 749,
+          "pointer": "/texts/60/text",
+          "source": "365"
+        },
+        {
+          "physical_page": 749,
+          "pointer": "/texts/64/text",
+          "source": "Service interval will be 3106 miles (equivalent to 5000 kms) or 6 months (Whichever is earlier)."
+        },
+        {
+          "physical_page": 749,
+          "pointer": "/texts/66/text",
+          "source": "As of now only for UK/US and Europe markets service interval is configured to 7500 kms or 12 months (Whichever is earlier)."
+        }
+      ],
+      "source_ids": [
+        "ELE-S09",
+        "ELE-S19"
+      ],
+      "evidence_note": "[INFERENCE] RE имеет Periodical maintenance и service reminder; русский кандидат сохраняет условие раннего из двух событий. Все числовые поля включены как связанные исходные данные.",
+      "limitations": "Сохранить буквально 10000,6213,365,7,500 kms,4,660 miles,3106 miles,5000 kms,7500 kms и сроки по полю. Руководство владельца не используется для выбора правильного интервала."
+    },
+    {
+      "id": "ELE-T25",
+      "en": "tail lamp lens",
+      "ru_candidate": "рассеиватель заднего фонаря",
+      "status": "supported_candidate",
+      "context": "Q0308/Q0309/Q0330/Q0331.",
+      "occurrences": [
+        {
+          "physical_page": 700,
+          "pointer": "/texts/5/text",
+          "source": "Loosen and remove 2 Nos. screws (a) from tail lamp lens."
+        },
+        {
+          "physical_page": 701,
+          "pointer": "/texts/3/text",
+          "source": "Loosen and remove 2 Nos. screw (a) from tail lamp lens."
+        },
+        {
+          "physical_page": 720,
+          "pointer": "/texts/14/text",
+          "source": "Locate and tighten 2 Nos. screws (a) on tail lamp lens."
+        },
+        {
+          "physical_page": 722,
+          "pointer": "/texts/0/text",
+          "source": "Locate and tighten 2 Nos. screws (a) on tail lamp lens."
+        }
+      ],
+      "source_ids": [
+        "ELE-S09",
+        "ELE-S12"
+      ],
+      "evidence_note": "[INFERENCE] RE именует tail lamp; русский светотехнический справочник употребляет «рассеиватель». Составной перевод не является подтверждением изображённой детали.",
+      "limitations": "Не заменять lens на bracket по рисунку; оригинальное число винтов и метки сохранять."
+    },
+    {
+      "id": "ELE-T26",
+      "en": "tail lamp housing; frame",
+      "ru_candidate": "корпус заднего фонаря; рама",
+      "status": "supported_candidate",
+      "context": "Q0311/Q0312/Q0313/Q0328/Q0329.",
+      "occurrences": [
+        {
+          "physical_page": 702,
+          "pointer": "/texts/6/text",
+          "source": "Loosen and remove 4 Nos screw (a) from the tail lamp housing."
+        },
+        {
+          "physical_page": 702,
+          "pointer": "/texts/13/text",
+          "source": "Support and remove tail lamp housing (a) from the frame (b)."
+        },
+        {
+          "physical_page": 703,
+          "pointer": "/texts/6/text",
+          "source": "Remove the button heat bolt (M6) (a) from tail lamp housing."
+        },
+        {
+          "physical_page": 718,
+          "pointer": "/texts/10/text",
+          "source": "Locate tail lamp housing (a) on the frame."
+        },
+        {
+          "physical_page": 718,
+          "pointer": "/texts/17/text",
+          "source": "Support and locate the tail lamp housing (a) on the frame."
+        }
+      ],
+      "source_ids": [
+        "ELE-S09",
+        "ELE-S19"
+      ],
+      "evidence_note": "[INFERENCE] Перевод названий по контексту светового узла, не реконструкция сборки.",
+      "limitations": "Различать housing, lens и trafficator. Число 4 против 3 и выноска к проводке/указателю поворота не разрешены."
+    },
+    {
+      "id": "ELE-T27",
+      "en": "reflector; damages and/or distraction",
+      "ru_candidate": "отражатель; повреждения и/или distraction",
+      "status": "unresolved",
+      "context": "Q0324: критерий замены в исходнике неясен.",
+      "occurrences": [
+        {
+          "physical_page": 710,
+          "pointer": "/texts/18/text",
+          "source": "Inspect and replace reflector if it has any damages and/or distraction."
+        }
+      ],
+      "source_ids": [
+        "ELE-S09",
+        "ELE-S19"
+      ],
+      "evidence_note": "RE употребляет reflector assembly в разделе headlamp. [INFERENCE] «Отражатель» допустим для оптики фары; distraction как технический дефект не установлен.",
+      "limitations": "Не подменять distraction на distortion/деформацию/помутнение. Если речь об отдельном световозвращателе, требуется контекст детали; не выбирать его по слову reflector."
+    },
+    {
+      "id": "ELE-T28",
+      "en": "button heat bolt; hex head cap crew",
+      "ru_candidate": "button heat bolt; hex head cap crew [аномальные названия сохранены]",
+      "status": "unresolved",
+      "context": "Q0313 и Q0266.",
+      "occurrences": [
+        {
+          "physical_page": 703,
+          "pointer": "/texts/6/text",
+          "source": "Remove the button heat bolt (M6) (a) from tail lamp housing."
+        },
+        {
+          "physical_page": 665,
+          "pointer": "/texts/7/text",
+          "source": "Loosen and remove hex head cap crew (M6) (a) from side stand switch ."
+        }
+      ],
+      "source_ids": [
+        "ELE-S17",
+        "ELE-S19"
+      ],
+      "evidence_note": "Каталог Wera даёт корректное название hexagonal socket head screws, но не расшифровывает heat/crew в этих строках.",
+      "limitations": "Не исправлять heat на head, crew на screw; переводить независимые части предложения, спорный термин оставлять английским."
+    },
+    {
+      "id": "ELE-T29",
+      "en": "Socket with Ratchet; Allen Socket with Ratchet; Allen key with Ratchet",
+      "ru_candidate": "торцевая головка с трещоткой; насадка под внутренний шестигранник с трещоткой; шестигранный ключ с трещоткой",
+      "status": "context_dependent",
+      "context": "Q0264/267/279/281/284/303/305/335/338/340.",
+      "occurrences": [
+        {
+          "physical_page": 661,
+          "pointer": "/tables/1/data/table_cells/1/text",
+          "source": "5 mm Socket with Ratchet"
+        },
+        {
+          "physical_page": 665,
+          "pointer": "/tables/1/data/table_cells/1/text",
+          "source": "5 mm Allen Socket with Ratchet"
+        },
+        {
+          "physical_page": 678,
+          "pointer": "/tables/1/data/table_cells/1/text",
+          "source": "4 mm Allen key with Ratchet"
+        },
+        {
+          "physical_page": 679,
+          "pointer": "/tables/0/data/table_cells/1/text",
+          "source": "10 mm Allen socket With Ratchet"
+        },
+        {
+          "physical_page": 681,
+          "pointer": "/tables/0/data/table_cells/1/text",
+          "source": "5 mm Socket with Ratchet"
+        },
+        {
+          "physical_page": 696,
+          "pointer": "/tables/2/data/table_cells/1/text",
+          "source": "6mm Allen Socket with ratchet, 10 mm nut"
+        },
+        {
+          "physical_page": 697,
+          "pointer": "/tables/1/data/table_cells/1/text",
+          "source": "5 mm Allen socket with ratchet"
+        },
+        {
+          "physical_page": 697,
+          "pointer": "/tables/2/data/table_cells/1/text",
+          "source": "5 mm Allen socket with ratchet"
+        },
+        {
+          "physical_page": 724,
+          "pointer": "/tables/1/data/table_cells/1/text",
+          "source": "5 mm Allen socket with Ratchet"
+        },
+        {
+          "physical_page": 725,
+          "pointer": "/tables/0/data/table_cells/1/text",
+          "source": "5 mm Allen socket with Ratchet"
+        },
+        {
+          "physical_page": 727,
+          "pointer": "/tables/1/data/table_cells/1/text",
+          "source": "5 mm Allen socket with ratchet"
+        }
+      ],
+      "source_ids": [
+        "ELE-S17"
+      ],
+      "evidence_note": "[INFERENCE] Wera отличает bit socket для внутреннего шестигранника; это поддерживает разграничение Socket и Allen Socket.",
+      "limitations": "Профиль обычного Socket не уточнять догадкой. 10 mm nut в Q0303 — «гайка 10 mm», а не доказанный гаечный ключ; исходные mm, регистр и размеры не исправлять."
+    },
+    {
+      "id": "ELE-T30",
+      "en": "Hex socket head screws; Hex nut; Hex flanged head screw; Hex head bolt",
+      "ru_candidate": "винты с внутренним шестигранником; шестигранная гайка; винт с шестигранной головкой с фланцем; болт с шестигранной головкой",
+      "status": "context_dependent",
+      "context": "Наименование крепежа независимо от применимости инструмента.",
+      "occurrences": [
+        {
+          "physical_page": 661,
+          "pointer": "/texts/18/text",
+          "source": "Loosen and remove 3 Nos. Hex socket head screws (M6) (a) holding stator coil."
+        },
+        {
+          "physical_page": 674,
+          "pointer": "/texts/9/text",
+          "source": "Insert and tighten 2 Nos. Hex socket head cap screw (M5) (a) into IAT sensor (b)."
+        },
+        {
+          "physical_page": 678,
+          "pointer": "/texts/13/text",
+          "source": "Locate and tighten 3 Nos. Hex socket head screws (M5) (a) into LH cover that hold starter coil (b)."
+        },
+        {
+          "physical_page": 697,
+          "pointer": "/texts/9/text",
+          "source": "Loosen and remove Hex nut (M12) (a) from RH direction trafficator."
+        },
+        {
+          "physical_page": 697,
+          "pointer": "/texts/12/text",
+          "source": "Loosen and remove Hex nut (M12) (a) from RH direction trafficator."
+        },
+        {
+          "physical_page": 718,
+          "pointer": "/texts/1/text",
+          "source": "Connect battery negative (-) terminal and tighten Hex head bolt (M6) (a)."
+        },
+        {
+          "physical_page": 724,
+          "pointer": "/texts/18/text",
+          "source": "Locate and tighten Hex nut (M12) (a) on RH direction trafficator."
+        },
+        {
+          "physical_page": 725,
+          "pointer": "/texts/0/text",
+          "source": "Locate and tighten Hex nut (M12) (a) on RH direction trafficator."
+        },
+        {
+          "physical_page": 727,
+          "pointer": "/texts/16/text",
+          "source": "Locate and tighten Hex flanged head screw (M6) (a) on battery strap bracket."
+        }
+      ],
+      "source_ids": [
+        "ELE-S17",
+        "ELE-S19"
+      ],
+      "evidence_note": "[INFERENCE] Wera прямо отличает внутренний шестигранник; остальные формы — технический перевод описания головки.",
+      "limitations": "Не превращать Hex nut в bolt и не добавлять socket в Hex flanged head screw; M5/M6/M12, моменты и количество сохранять, противоречия не разрешены."
+    },
+    {
+      "id": "ELE-T31",
+      "en": "side stand switch; clutch lever",
+      "ru_candidate": "выключатель боковой подставки; рычаг сцепления",
+      "status": "supported_candidate",
+      "context": "Q0265/Q0266.",
+      "occurrences": [
+        {
+          "physical_page": 663,
+          "pointer": "/texts/15/text",
+          "source": "Loosen and remove 2 Nos of screws (a) from clutch lever (b)."
+        },
+        {
+          "physical_page": 665,
+          "pointer": "/texts/7/text",
+          "source": "Loosen and remove hex head cap crew (M6) (a) from side stand switch ."
+        }
+      ],
+      "source_ids": [
+        "ELE-S09",
+        "ELE-S19"
+      ],
+      "evidence_note": "[INFERENCE] Устоявшийся перевод механизмов управления, сопоставлен с контекстом органов управления RE.",
+      "limitations": "Switch не переводить автоматически как датчик; метки (b) и аномальный крепёж сохранять."
+    },
+    {
+      "id": "ELE-T32",
+      "en": "O-rings",
+      "ru_candidate": "уплотнительные кольца круглого сечения (O-rings)",
+      "status": "context_dependent",
+      "context": "Q0269: Ensure the O-rings (a) and (b).",
+      "occurrences": [
+        {
+          "physical_page": 668,
+          "pointer": "/texts/19/text",
+          "source": "Ensure the O-rings (a) and (b)."
+        }
+      ],
+      "source_ids": [
+        "ELE-S18",
+        "ELE-S19"
+      ],
+      "evidence_note": "[INFERENCE] Уплотнительные кольца — техническое значение; источник SKF подтверждает класс O-rings, но не действие над ними.",
+      "limitations": "Не добавлять «установлены», «исправны», «смазаны», «замените». Незавершённое Ensure не превращать в полное предписание."
+    },
+    {
+      "id": "ELE-T33",
+      "en": "Engine control unit (ECU)",
+      "ru_candidate": "блок управления двигателем (ECU)",
+      "status": "supported_candidate",
+      "context": "Q0298.",
+      "occurrences": [
+        {
+          "physical_page": 695,
+          "pointer": "/texts/3/text",
+          "source": "Engine control unit (ECU) (Refer-------)."
+        }
+      ],
+      "source_ids": [
+        "ELE-S02",
+        "ELE-S03",
+        "ELE-S06"
+      ],
+      "evidence_note": "[INFERENCE] HELLA описывает engine control unit как получатель сигналов датчиков.",
+      "limitations": "ECU сохранить; не заменять произвольно на ECM/EMS и не добавлять отсутствующий Refer."
+    },
+    {
+      "id": "ELE-T34",
+      "en": "Side panel; Rider seat; Rear wheel; Rear number plate bracket",
+      "ru_candidate": "боковая панель; сиденье водителя; заднее колесо; кронштейн заднего номерного знака",
+      "status": "supported_candidate",
+      "context": "Лексика списков со ссылками Q0290/Q0298/Q0310/Q0314.",
+      "occurrences": [
+        {
+          "physical_page": 693,
+          "pointer": "/texts/4/text",
+          "source": "Side panel RH (Refer-------)."
+        },
+        {
+          "physical_page": 693,
+          "pointer": "/texts/5/text",
+          "source": "Rider seat (Refer-------)."
+        },
+        {
+          "physical_page": 693,
+          "pointer": "/texts/6/text",
+          "source": "Side panel LH (Refer-------)."
+        },
+        {
+          "physical_page": 693,
+          "pointer": "/texts/19/text",
+          "source": "Side panel RH (Refer-------)."
+        },
+        {
+          "physical_page": 695,
+          "pointer": "/texts/2/text",
+          "source": "Rear wheel (Refer-------)."
+        },
+        {
+          "physical_page": 702,
+          "pointer": "/texts/12/text",
+          "source": "Remove rear number plate bracket (Refer-------)."
+        },
+        {
+          "physical_page": 704,
+          "pointer": "/texts/5/text",
+          "source": "Remove rear wheel (Refer-------)."
+        }
+      ],
+      "source_ids": [
+        "ELE-S09",
+        "ELE-S19"
+      ],
+      "evidence_note": "[INFERENCE] Перевод общих названий деталей; RE Owner’s Manual содержит органы управления и обслуживание seat/side panels/number plate.",
+      "limitations": "Не выбирать ссылку или подставлять действие там, где дан лишь пункт перечня. LH/RH и оригинальные placeholders сохранить."
+    },
+    {
+      "id": "ELE-T35",
+      "en": "headlamp assembly; head lamp",
+      "ru_candidate": "фара в сборе; фара",
+      "status": "supported_candidate",
+      "context": "Q0282/Q0307.",
+      "occurrences": [
+        {
+          "physical_page": 680,
+          "pointer": "/texts/6/text",
+          "source": "Assemble headlamp assembly. (Refer________________)"
+        },
+        {
+          "physical_page": 699,
+          "pointer": "/texts/2/text",
+          "source": "Remove head lamp .(Refer-------)"
+        }
+      ],
+      "source_ids": [
+        "ELE-S09"
+      ],
+      "evidence_note": "[INFERENCE] RE Owner’s Manual описывает head lamp, coupler, reflector assembly и cowl как отдельные элементы.",
+      "limitations": "Не переводить headlamp assembly как лампа; не заполнять Refer."
+    },
+    {
+      "id": "ELE-T36",
+      "en": "FD sprocket cover",
+      "ru_candidate": "крышка звёздочки FD",
+      "status": "context_dependent",
+      "context": "Q0280.",
+      "occurrences": [
+        {
+          "physical_page": 679,
+          "pointer": "/texts/18/text",
+          "source": "Assemble FD sprocket cover. (Refer________________)"
+        }
+      ],
+      "source_ids": [
+        "ELE-S07",
+        "ELE-S19"
+      ],
+      "evidence_note": "[INFERENCE] В сопоставимом руководстве есть FD Sprocket; FD здесь сохранено как обозначение без добавления расшифровки.",
+      "limitations": "Не устанавливать по словарю, является ли крышка кожухом иной детали; ссылку оставить пустой."
+    },
+    {
+      "id": "ELE-T37",
+      "en": "battery positive (+) terminal; battery negative (-) terminal",
+      "ru_candidate": "положительная (+) клемма аккумуляторной батареи; отрицательная (-) клемма аккумуляторной батареи",
+      "status": "supported_candidate",
+      "context": "Q0290/Q0314/Q0325/Q0327/Q0341.",
+      "occurrences": [
+        {
+          "physical_page": 693,
+          "pointer": "/texts/8/text",
+          "source": "Refer general information (Refer-------) for battery connection and disconnection procedure."
+        },
+        {
+          "physical_page": 704,
+          "pointer": "/texts/7/text",
+          "source": "Remove battery positive (+) terminal (Refer-------)."
+        },
+        {
+          "physical_page": 712,
+          "pointer": "/texts/8/text",
+          "source": "Connect the cable to main harness to negative terminal of the battery."
+        },
+        {
+          "physical_page": 718,
+          "pointer": "/texts/1/text",
+          "source": "Connect battery negative (-) terminal and tighten Hex head bolt (M6) (a)."
+        },
+        {
+          "physical_page": 728,
+          "pointer": "/texts/3/text",
+          "source": "Connect battery positive (+) terminal (a) on battery."
+        }
+      ],
+      "source_ids": [
+        "ELE-S08",
+        "ELE-S09"
+      ],
+      "evidence_note": "[INFERENCE] Положительная/отрицательная клемма — устойчивые названия. Руководство владельца отдельно формулирует порядок подключения, но не исправляет сервисную последовательность.",
+      "limitations": "Не переставлять шаги p.712/718/728, не менять (+)/(-), не выдавать этот справочник за безопасную утверждённую процедуру подключения."
+    },
+    {
+      "id": "ELE-T38",
+      "en": "charcoal canister; fuel tank",
+      "ru_candidate": "угольный адсорбер; топливный бак",
+      "status": "context_dependent",
+      "context": "Q0314/Q0307: дополнительные понятные названия внутри ссылочных блоков.",
+      "occurrences": [
+        {
+          "physical_page": 704,
+          "pointer": "/texts/17/text",
+          "source": "Remove charcoal canister (Refer-------)."
+        },
+        {
+          "physical_page": 699,
+          "pointer": "/texts/1/text",
+          "source": "Remove the fuel tank. (Refer-------)"
+        }
+      ],
+      "source_ids": [
+        "ELE-S09",
+        "ELE-S19"
+      ],
+      "evidence_note": "[INFERENCE] Перевод по автомобильному контексту; специальная деталь адсорбера Bear этой работой не идентифицирована.",
+      "limitations": "Адсорбер не «абсорбер» и не топливный фильтр; не вносить отсутствующие процедуры/ссылки."
+    },
+    {
+      "id": "ELE-T39",
+      "en": "battery tray bracket; battery strap bracket",
+      "ru_candidate": "кронштейн лотка аккумуляторной батареи; кронштейн крепёжного ремня аккумуляторной батареи",
+      "status": "context_dependent",
+      "context": "Q0268/Q0285/Q0340.",
+      "occurrences": [
+        {
+          "physical_page": 666,
+          "pointer": "/texts/3/text",
+          "source": "Gently slide and remove solenoid coil (a) from battery tray bracket (b)."
+        },
+        {
+          "physical_page": 682,
+          "pointer": "/texts/8/text",
+          "source": "Gently slide and locate solenoid coil (a) into battery tray bracket (b)."
+        },
+        {
+          "physical_page": 727,
+          "pointer": "/texts/16/text",
+          "source": "Locate and tighten Hex flanged head screw (M6) (a) on battery strap bracket."
+        }
+      ],
+      "source_ids": [
+        "ELE-S09",
+        "ELE-S19"
+      ],
+      "evidence_note": "[INFERENCE] RE различает battery stopper bracket, strap и strap bracket; здесь переводится конкретное EN, без отождествления кронштейнов.",
+      "limitations": "Не переносить метку (b) и момент от соседней детали; тип крепежа Q0340 остаётся противоречивым."
+    },
+    {
+      "id": "ELE-T40",
+      "en": "ignition key set",
+      "ru_candidate": "комплект замка зажигания (ignition key set)",
+      "status": "context_dependent",
+      "context": "Q0332.",
+      "occurrences": [
+        {
+          "physical_page": 724,
+          "pointer": "/texts/0/text",
+          "source": "Locate ignition key set (a) into cluster bracket."
+        }
+      ],
+      "source_ids": [
+        "ELE-S09",
+        "ELE-S19"
+      ],
+      "evidence_note": "[INFERENCE] По контексту монтажа в bracket речь может идти о комплекте замка, а не наборе свободных ключей; предлагаемая детализация остаётся условной.",
+      "limitations": "Рисунок обозначает комбинацию приборов; ни «замок», ни «комбинация приборов» не подтверждены как правильный объект действия. Сохранить исходный термин в скобках."
+    },
+    {
+      "id": "ELE-T41",
+      "en": "Refer________________; Refer-------",
+      "ru_candidate": "См.________________; См.-------",
+      "status": "protected_identifier",
+      "context": "Все пустые ссылки в назначенном диапазоне.",
+      "occurrences": [
+        {
+          "physical_page": 679,
+          "pointer": "/texts/18/text",
+          "source": "Assemble FD sprocket cover. (Refer________________)"
+        },
+        {
+          "physical_page": 680,
+          "pointer": "/texts/6/text",
+          "source": "Assemble headlamp assembly. (Refer________________)"
+        },
+        {
+          "physical_page": 682,
+          "pointer": "/texts/17/text",
+          "source": "· Rear mudguard in fill cover. (Refer________________)"
+        },
+        {
+          "physical_page": 682,
+          "pointer": "/texts/18/text",
+          "source": "Wheel speed sensor front and rear. (Refer________________)"
+        },
+        {
+          "physical_page": 693,
+          "pointer": "/texts/4/text",
+          "source": "Side panel RH (Refer-------)."
+        },
+        {
+          "physical_page": 693,
+          "pointer": "/texts/5/text",
+          "source": "Rider seat (Refer-------)."
+        },
+        {
+          "physical_page": 693,
+          "pointer": "/texts/6/text",
+          "source": "Side panel LH (Refer-------)."
+        },
+        {
+          "physical_page": 693,
+          "pointer": "/texts/8/text",
+          "source": "Refer general information (Refer-------) for battery connection and disconnection procedure."
+        },
+        {
+          "physical_page": 693,
+          "pointer": "/texts/19/text",
+          "source": "Side panel RH (Refer-------)."
+        },
+        {
+          "physical_page": 695,
+          "pointer": "/texts/2/text",
+          "source": "Rear wheel (Refer-------)."
+        },
+        {
+          "physical_page": 695,
+          "pointer": "/texts/3/text",
+          "source": "Engine control unit (ECU) (Refer-------)."
+        },
+        {
+          "physical_page": 695,
+          "pointer": "/texts/4/text",
+          "source": "Rear mudguard infill cover(Refer-------)."
+        },
+        {
+          "physical_page": 695,
+          "pointer": "/texts/5/text",
+          "source": "Starter solenoid from battery tray (Refer-------)."
+        },
+        {
+          "physical_page": 699,
+          "pointer": "/texts/1/text",
+          "source": "Remove the fuel tank. (Refer-------)"
+        },
+        {
+          "physical_page": 699,
+          "pointer": "/texts/2/text",
+          "source": "Remove head lamp .(Refer-------)"
+        },
+        {
+          "physical_page": 702,
+          "pointer": "/texts/12/text",
+          "source": "Remove rear number plate bracket (Refer-------)."
+        },
+        {
+          "physical_page": 704,
+          "pointer": "/texts/5/text",
+          "source": "Remove rear wheel (Refer-------)."
+        },
+        {
+          "physical_page": 704,
+          "pointer": "/texts/6/text",
+          "source": "Remove rear mudguard in fill cover (Refer-------)."
+        },
+        {
+          "physical_page": 704,
+          "pointer": "/texts/7/text",
+          "source": "Remove battery positive (+) terminal (Refer-------)."
+        },
+        {
+          "physical_page": 704,
+          "pointer": "/texts/17/text",
+          "source": "Remove charcoal canister (Refer-------)."
+        },
+        {
+          "physical_page": 724,
+          "pointer": "/texts/10/text",
+          "source": "Connect cluster connection (Refer-------)."
+        }
+      ],
+      "source_ids": [
+        "ELE-S19"
+      ],
+      "evidence_note": "Правило translate.md требует не заполнять незавершённые ссылки; переводится только вводное слово, placeholders сохраняются точно.",
+      "limitations": "Номера разделов не выводятся по соседним страницам. Терминология окружающих слов может переводиться независимо от пустоты ссылки."
+    },
+    {
+      "id": "ELE-T42",
+      "en": "Fig. captions with unreadable markings or conflicting numbering",
+      "ru_candidate": "Рис. + исходный номер; неразборчивые надписи не восстановлены",
+      "status": "protected_identifier",
+      "context": "Нелексические вопросы по подписанным иллюстрациям.",
+      "occurrences": [
+        {
+          "physical_page": 693,
+          "pointer": "/texts/21/text",
+          "source": "Fig. 11.5.3"
+        },
+        {
+          "physical_page": 694,
+          "pointer": "/texts/1/text",
+          "source": "Fig. 11.5.4"
+        },
+        {
+          "physical_page": 694,
+          "pointer": "/texts/4/text",
+          "source": "Fig. 11.5.5"
+        },
+        {
+          "physical_page": 694,
+          "pointer": "/texts/7/text",
+          "source": "Fig. 11.5.6"
+        },
+        {
+          "physical_page": 694,
+          "pointer": "/texts/10/text",
+          "source": "Fig. 11.5.7"
+        },
+        {
+          "physical_page": 694,
+          "pointer": "/texts/12/text",
+          "source": "Fig. 11.5.8"
+        },
+        {
+          "physical_page": 694,
+          "pointer": "/texts/14/text",
+          "source": "Fig. 11.5.9"
+        },
+        {
+          "physical_page": 695,
+          "pointer": "/texts/7/text",
+          "source": "Fig. 11.5.10"
+        },
+        {
+          "physical_page": 695,
+          "pointer": "/texts/10/text",
+          "source": "Fig. 11.5.11"
+        },
+        {
+          "physical_page": 696,
+          "pointer": "/texts/1/text",
+          "source": "Fig. 11.1.1"
+        },
+        {
+          "physical_page": 696,
+          "pointer": "/texts/4/text",
+          "source": "Fig. 11.1.1"
+        },
+        {
+          "physical_page": 696,
+          "pointer": "/texts/6/text",
+          "source": "Fig. 11.1.1"
+        },
+        {
+          "physical_page": 696,
+          "pointer": "/texts/9/text",
+          "source": "Fig. 11.1.1"
+        },
+        {
+          "physical_page": 696,
+          "pointer": "/texts/13/text",
+          "source": "Fig. 11.1.2"
+        },
+        {
+          "physical_page": 697,
+          "pointer": "/texts/6/text",
+          "source": "Fig. 11.1.5"
+        },
+        {
+          "physical_page": 704,
+          "pointer": "/texts/9/text",
+          "source": "Fig. 11.5.12"
+        },
+        {
+          "physical_page": 704,
+          "pointer": "/texts/11/text",
+          "source": "Fig. 11.5.13"
+        },
+        {
+          "physical_page": 705,
+          "pointer": "/texts/19/text",
+          "source": "Fig. 11.5.17"
+        },
+        {
+          "physical_page": 706,
+          "pointer": "/texts/7/text",
+          "source": "Fig. 11.5.21"
+        },
+        {
+          "physical_page": 709,
+          "pointer": "/texts/4/text",
+          "source": "Fig. 11.1.26"
+        },
+        {
+          "physical_page": 709,
+          "pointer": "/texts/6/text",
+          "source": "Fig. 11.1.27"
+        },
+        {
+          "physical_page": 709,
+          "pointer": "/texts/9/text",
+          "source": "Fig. 11.1.28"
+        },
+        {
+          "physical_page": 709,
+          "pointer": "/texts/13/text",
+          "source": "Fig. 11.5.29"
+        },
+        {
+          "physical_page": 709,
+          "pointer": "/texts/1/text",
+          "source": "Fig. 11.1.25"
+        }
+      ],
+      "source_ids": [
+        "ELE-S19"
+      ],
+      "evidence_note": "Fig. → Рис. уже задано translate.md; заблокированное поле часто лишь адресует рисунок, а неизвестен микротекст внутри него.",
+      "limitations": "Нельзя подставлять текст крышки/номиналы реле/контакты, исправлять повторные номера Fig.11.1.1 или скрытую цифру по списку разъёмов; новая визуальная сверка не выполнялась."
+    },
+    {
+      "id": "ELE-T43",
+      "en": "er; RC1; RAC002633; 20x30x; >PA66 30 % GF<; 03; O1; 01; O2; ds",
+      "ru_candidate": "сохранить точную исходную транскрипцию",
+      "status": "protected_identifier",
+      "context": "Нечитаемые/неоднозначные маркировки и фрагмент интерфейса; не термины для перевода.",
+      "occurrences": [
+        {
+          "physical_page": 643,
+          "pointer": "/texts/34/text",
+          "source": "er"
+        },
+        {
+          "physical_page": 653,
+          "pointer": "/texts/41/text",
+          "source": "RC1"
+        },
+        {
+          "physical_page": 657,
+          "pointer": "/texts/33/text",
+          "source": "RC1"
+        },
+        {
+          "physical_page": 658,
+          "pointer": "/texts/2/text",
+          "source": "RC1"
+        },
+        {
+          "physical_page": 675,
+          "pointer": "/texts/5/text",
+          "source": "RAC002633"
+        },
+        {
+          "physical_page": 681,
+          "pointer": "/texts/6/text",
+          "source": "20x30x"
+        },
+        {
+          "physical_page": 696,
+          "pointer": "/texts/23/text",
+          "source": ">PA66 30 % GF<"
+        },
+        {
+          "physical_page": 696,
+          "pointer": "/texts/26/text",
+          "source": ">PA66 30 % GF<"
+        },
+        {
+          "physical_page": 732,
+          "pointer": "/texts/20/text",
+          "source": "03"
+        },
+        {
+          "physical_page": 732,
+          "pointer": "/texts/90/text",
+          "source": "O1"
+        },
+        {
+          "physical_page": 735,
+          "pointer": "/texts/54/text",
+          "source": "01"
+        },
+        {
+          "physical_page": 737,
+          "pointer": "/texts/120/text",
+          "source": "O1"
+        },
+        {
+          "physical_page": 737,
+          "pointer": "/texts/118/text",
+          "source": "O2"
+        },
+        {
+          "physical_page": 743,
+          "pointer": "/texts/11/text",
+          "source": "ds"
+        }
+      ],
+      "source_ids": [
+        "ELE-S19"
+      ],
+      "evidence_note": "Сведения о неразборчивости взяты из source-questions. RC1/RCI, O/0 и PA66 не подтверждаются словарём.",
+      "limitations": "Не нормализовать материал, код или пин; ds не разворачивать; наличие типового артикула в каталоге не доказывает символы на данной странице."
+    },
+    {
+      "id": "ELE-T44",
+      "en": "Contents page numbers (612…629; 680; 778; 782; 785)",
+      "ru_candidate": "сохранить исходные номера ссылок",
+      "status": "protected_identifier",
+      "context": "Чисто числовые оглавления, не словарные задачи.",
+      "occurrences": [
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/3/text",
+          "source": "612"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/5/text",
+          "source": "612"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/7/text",
+          "source": "612"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/9/text",
+          "source": "613"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/11/text",
+          "source": "613"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/13/text",
+          "source": "613"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/15/text",
+          "source": "614"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/17/text",
+          "source": "614"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/19/text",
+          "source": "614"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/21/text",
+          "source": "615"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/23/text",
+          "source": "615"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/25/text",
+          "source": "616"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/27/text",
+          "source": "616"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/29/text",
+          "source": "617"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/31/text",
+          "source": "617"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/33/text",
+          "source": "617"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/35/text",
+          "source": "618"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/37/text",
+          "source": "618"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/39/text",
+          "source": "618"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/41/text",
+          "source": "619"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/43/text",
+          "source": "619"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/45/text",
+          "source": "620"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/47/text",
+          "source": "620"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/49/text",
+          "source": "620"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/51/text",
+          "source": "621"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/53/text",
+          "source": "622"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/55/text",
+          "source": "623"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/57/text",
+          "source": "623"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/59/text",
+          "source": "624"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/61/text",
+          "source": "624"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/63/text",
+          "source": "625"
+        },
+        {
+          "physical_page": 640,
+          "pointer": "/tables/0/data/table_cells/65/text",
+          "source": "626"
+        },
+        {
+          "physical_page": 641,
+          "pointer": "/tables/0/data/table_cells/3/text",
+          "source": "627"
+        },
+        {
+          "physical_page": 641,
+          "pointer": "/tables/0/data/table_cells/5/text",
+          "source": "628"
+        },
+        {
+          "physical_page": 641,
+          "pointer": "/tables/0/data/table_cells/7/text",
+          "source": "629"
+        },
+        {
+          "physical_page": 641,
+          "pointer": "/tables/0/data/table_cells/9/text",
+          "source": "629"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/3/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/5/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/7/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/9/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/11/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/13/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/15/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/17/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/19/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/21/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/23/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/25/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/27/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/29/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/31/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/33/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/35/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/37/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/39/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/41/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/43/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/45/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/47/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/49/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/51/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/53/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/55/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/57/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/59/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/61/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/63/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/65/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/67/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 691,
+          "pointer": "/tables/0/data/table_cells/69/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 692,
+          "pointer": "/tables/0/data/table_cells/1/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 692,
+          "pointer": "/tables/0/data/table_cells/3/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 692,
+          "pointer": "/tables/0/data/table_cells/5/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 692,
+          "pointer": "/tables/0/data/table_cells/7/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 692,
+          "pointer": "/tables/0/data/table_cells/9/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 692,
+          "pointer": "/tables/0/data/table_cells/11/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 692,
+          "pointer": "/tables/0/data/table_cells/13/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 692,
+          "pointer": "/tables/0/data/table_cells/15/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 692,
+          "pointer": "/tables/0/data/table_cells/17/text",
+          "source": "680"
+        },
+        {
+          "physical_page": 739,
+          "pointer": "/tables/0/data/table_cells/6/text",
+          "source": "778"
+        },
+        {
+          "physical_page": 739,
+          "pointer": "/tables/0/data/table_cells/7/text",
+          "source": "778"
+        },
+        {
+          "physical_page": 739,
+          "pointer": "/tables/0/data/table_cells/8/text",
+          "source": "782"
+        },
+        {
+          "physical_page": 739,
+          "pointer": "/tables/0/data/table_cells/9/text",
+          "source": "785"
+        }
+      ],
+      "source_ids": [
+        "ELE-S19"
+      ],
+      "evidence_note": "Вопросы фиксируют несовпадение пагинации и повторные 680. Никакой новый номер не устанавливался.",
+      "limitations": "Не прибавлять 13, не перенумеровывать и не считать словарную работу разрешением источникового конфликта."
+    },
+    {
+      "id": "ELE-T45",
+      "en": "10 Nm/1.0 kgf-m; 3- 5 Nm / 0.3 - 0.5 kgf-m; 23- 27 Nm / 2.3 - 2.7 kgf-m; 8-12Nm / 0.8 - 1.2kgf-m",
+      "ru_candidate": "сохранить исходные значения и единицы момента",
+      "status": "protected_identifier",
+      "context": "Связанные с противоречивым крепежом моменты Q0279/Q0336/Q0339/Q0340.",
+      "occurrences": [
+        {
+          "physical_page": 678,
+          "pointer": "/tables/1/data/table_cells/3/text",
+          "source": "10 Nm/1.0 kgf-m"
+        },
+        {
+          "physical_page": 724,
+          "pointer": "/tables/1/data/table_cells/3/text",
+          "source": "3- 5 Nm / 0.3 - 0.5 kgf-m"
+        },
+        {
+          "physical_page": 725,
+          "pointer": "/tables/0/data/table_cells/3/text",
+          "source": "23- 27 Nm / 2.3 - 2.7 kgf-m"
+        },
+        {
+          "physical_page": 727,
+          "pointer": "/tables/1/data/table_cells/3/text",
+          "source": "8-12Nm / 0.8 - 1.2kgf-m"
+        }
+      ],
+      "source_ids": [
+        "ELE-S19"
+      ],
+      "evidence_note": "Числа/единицы не переводились и не проверялись расчётом. tightening torque → момент затяжки уже утверждён, не новое предложение.",
+      "limitations": "Не выбирать между моментами, не нормализовать пробелы/дефисы и не пересчитывать kgf-m."
+    },
+    {
+      "id": "ELE-T46",
+      "en": "DOL; EOL; NACSII; diagnostic tool; software",
+      "ru_candidate": "DOL; EOL; NACSII; диагностический прибор; программное обеспечение",
+      "status": "protected_identifier",
+      "context": "Локальный контекст p.684 /texts/18,20,22,28; p.740–748 en.json, особенно p.744 /texts/1. В source-questions этих обозначений нет; occurrences намеренно [].",
+      "occurrences": [],
+      "source_ids": [
+        "ELE-S16",
+        "ELE-S21"
+      ],
+      "evidence_note": "Бюллетень RE прямо употребляет DOL tool. В локальном EN наблюдаются DOL software/tool и отдельно EOL/NACSII. Это защищённые обозначения, а не расшифрованные сокращения.",
+      "limitations": "Не расшифровывать DOL/EOL по общеупотребительному end-of-line, не сливать названия инструментов и версий. F3 относится только к отдельной инструкции NACSII; программы не запускались."
+    },
+    {
+      "id": "ELE-T47",
+      "en": "Wheel speed sensor front and rear",
+      "ru_candidate": "датчики скорости переднего и заднего колёс",
+      "status": "supported_candidate",
+      "context": "Q0286; C0398/C0399 отдельно называют FRONT/REAR WHEEL SPEED SENSOR.",
+      "occurrences": [
+        {
+          "physical_page": 682,
+          "pointer": "/texts/18/text",
+          "source": "Wheel speed sensor front and rear. (Refer________________)"
+        }
+      ],
+      "source_ids": [
+        "ELE-S09",
+        "ELE-S19",
+        "ELE-S20"
+      ],
+      "evidence_note": "[INFERENCE] Это датчики скорости колёс системы ABS, не датчик скорости коленчатого вала; составной русский кандидат сохраняет область front and rear.",
+      "limitations": "Не восстанавливать Refer, разъёмы и распиновку; не объединять два датчика в один."
+    },
+    {
+      "id": "ELE-T48",
+      "en": "catalytic converter; upstream; exhaust pipe; exhaust gas",
+      "ru_candidate": "каталитический нейтрализатор; перед (по направлению потока); выпускная труба; отработавшие газы",
+      "status": "supported_candidate",
+      "context": "Q0258/Q0271/Q0272: положение HEGO до нейтрализатора.",
+      "occurrences": [
+        {
+          "physical_page": 646,
+          "pointer": "/texts/2/text",
+          "source": "The HEGO sensor is a voltage generator which is installed upstream from the catalytic converter. The heated exhaust gas oxygen sensor will generate a voltage signal that is characteristic of this ideal stoichiometric ratio. The HEGO sensor operates as a reference-gas sensor, and compares the residual oxygen in the exhaust gas with the oxygen in the reference atmosphere (air circulating inside the sensor). The active sensor ceramic is heated by the internal heating element; thus sensor heating reduces the influence of the exhaust gas temperature on the sensor-ceramic temperature and therefore the temperature-dependent sensor. Reliable signals working temperature from 300ºc to 900ºc maximum."
+        },
+        {
+          "physical_page": 673,
+          "pointer": "/texts/0/text",
+          "source": "Locate and tighten Oxygen sensor (a) on the exhaust pipe."
+        },
+        {
+          "physical_page": 673,
+          "pointer": "/texts/3/text",
+          "source": "Locate and tighten Oxygen sensor (a) on the LHS exhaust pipe."
+        }
+      ],
+      "source_ids": [
+        "ELE-S01",
+        "ELE-S19"
+      ],
+      "evidence_note": "[INFERENCE] NGK подтверждает различение exhaust gas/reference air; пространственное upstream определяется направлением потока, не верхом страницы.",
+      "limitations": "Не добавлять верхний/нижний датчик, левую/правую сторону или каталожный артикул. LHS и метки сохранять."
+    }
+  ],
+  "coverage": [
+    {
+      "question_id": "Q0255",
+      "categories": [
+        "source_conflict",
+        "missing_reference"
+      ],
+      "term_ids": [
+        "ELE-T44"
+      ],
+      "disposition": "Только номера оглавления: переводить нечего; все исходные значения сохраняются. Несовпадение страниц словарём не решается. Основание блокировки: Исходная ссылка на печатную страницу не соответствует фактическому разделу: в этом оглавлении номера ниже на 13 (сверено с физическими 642–659). Исходное число сохранено; требуется решение по источнику."
+    },
+    {
+      "question_id": "Q0256",
+      "categories": [
+        "source_conflict",
+        "missing_reference"
+      ],
+      "term_ids": [
+        "ELE-T44"
+      ],
+      "disposition": "Только номера оглавления: переводить нечего; все исходные значения сохраняются. Несовпадение страниц словарём не решается. Основание блокировки: Исходная ссылка на печатную страницу не соответствует фактическому разделу: в этом оглавлении номера ниже на 13 (сверено с физическими 642–659). Исходное число сохранено; требуется решение по источнику."
+    },
+    {
+      "question_id": "Q0257",
+      "categories": [
+        "ambiguous_marking"
+      ],
+      "term_ids": [
+        "ELE-T43"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: OCR «er» приходится на мелкую реальную маркировку корпуса ECU, а не контур. PDF text layer пуст; источник при scale 8 не позволяет надёжно прочесть код. OCR сохранён без догадки; см. review-detail-picture-1.png."
+    },
+    {
+      "question_id": "Q0258",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T01",
+        "ELE-T03",
+        "ELE-T04",
+        "ELE-T05",
+        "ELE-T06",
+        "ELE-T48"
+      ],
+      "disposition": "Можно переводить описание HEGO и терминологию измерения. Не согласовывать 300ºc–900ºc с 600ºC–950ºC и не достраивать оборванное temperature-dependent sensor. Основание блокировки: Источник на одной странице задаёт разные рабочие температурные диапазоны HEGO: 300ºc–900ºc в описании и 600ºC–950ºC в характеристиках; область применимости не пояснена. Оба исходных значения сохранены без выбора."
+    },
+    {
+      "question_id": "Q0259",
+      "categories": [
+        "terminology",
+        "ambiguous_marking"
+      ],
+      "term_ids": [
+        "ELE-T06"
+      ],
+      "disposition": "Можно перевести Working temperature как «Рабочая температура», оставив «- 10ºC» буквально; знак и условие не установлены. Основание блокировки: В источнике «Working temperature - 10ºC»: дефис может быть знаком отрицательной температуры либо разделителем, как в следующей строке высоты. Знак/условие нельзя уточнить по странице; сохранено буквально."
+    },
+    {
+      "question_id": "Q0260",
+      "categories": [
+        "ambiguous_marking"
+      ],
+      "term_ids": [
+        "ELE-T43"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Мелкая исходная маркировка на кронштейне читается как RC1/RCI; последний символ 1/I не установлен однозначно. Сохранена транскрипция RC1, без утверждения идентификатора; см. увеличенный review-labels-picture."
+    },
+    {
+      "question_id": "Q0261",
+      "categories": [
+        "ambiguous_marking"
+      ],
+      "term_ids": [
+        "ELE-T43"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Мелкая исходная маркировка на кронштейне читается как RC1/RCI; последний символ 1/I не установлен однозначно. Сохранена транскрипция RC1, без утверждения идентификатора; см. увеличенный review-labels-picture."
+    },
+    {
+      "question_id": "Q0262",
+      "categories": [
+        "ambiguous_marking"
+      ],
+      "term_ids": [
+        "ELE-T43"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Мелкая исходная маркировка на кронштейне читается как RC1/RCI; последний символ 1/I не установлен однозначно. Сохранена транскрипция RC1, без утверждения идентификатора; см. увеличенный review-labels-picture."
+    },
+    {
+      "question_id": "Q0263",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T11",
+        "ELE-T30"
+      ],
+      "disposition": "Переводимы stator coil и крепёж; M6 и количество 3 сохранить. Расхождение с M5 в сборке не закрыто. Основание блокировки: Источник расходится с монтажом на физ. 678: здесь крепёж статора M6 и инструмент 5 mm, там M5 и 4 mm. Значения сохранены; необходима спецификация производителя."
+    },
+    {
+      "question_id": "Q0264",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T29"
+      ],
+      "disposition": "Название инструмента переводимо; исходные 5 mm не заменять на 4 mm. Основание блокировки: Инструмент 5 mm для статора противоречит 4 mm в монтаже на физ. 678; исходное значение сохранено."
+    },
+    {
+      "question_id": "Q0265",
+      "categories": [
+        "terminology",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T31"
+      ],
+      "disposition": "Названия деталей и действие можно перевести с сохранением исходных (a)/(b), чисел и сторон. Противоречие текста/рисунка или отсутствующая выноска остаются открытыми; словарь не восстанавливает привязку. Основание блокировки: Источник ссылается на рычаг (b), но на Fig. 10.1.57 показана только метка (a); отсутствующую привязку (b) не восстанавливаем."
+    },
+    {
+      "question_id": "Q0266",
+      "categories": [
+        "terminology",
+        "source_conflict",
+        "source_wording"
+      ],
+      "term_ids": [
+        "ELE-T28",
+        "ELE-T31"
+      ],
+      "disposition": "Выключатель боковой подставки переводим; hex head cap crew оставить с замечанием. Ни тип головки, ни crew не исправлять по Allen. Основание блокировки: Источник называет крепёж hex head cap crew (M6), но задаёт инструмент 5 mm Allen. Тип головки противоречив; не подменён догадкой."
+    },
+    {
+      "question_id": "Q0267",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T29"
+      ],
+      "disposition": "Allen Socket обозначает насадку под внутренний шестигранник; расхождение с hex head не устранено. Основание блокировки: Инструмент Allen 5 mm противоречит hex head в исходном шаге крепежа; тип головки требует уточнения."
+    },
+    {
+      "question_id": "Q0268",
+      "categories": [
+        "terminology",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T14",
+        "ELE-T39"
+      ],
+      "disposition": "Названия деталей и действие можно перевести с сохранением исходных (a)/(b), чисел и сторон. Противоречие текста/рисунка или отсутствующая выноска остаются открытыми; словарь не восстанавливает привязку. Основание блокировки: В исходном шаге указан кронштейн (b), но Fig. 10.1.69 имеет только метку (a); привязка (b) отсутствует."
+    },
+    {
+      "question_id": "Q0269",
+      "categories": [
+        "terminology",
+        "missing_data",
+        "source_wording"
+      ],
+      "term_ids": [
+        "ELE-T32"
+      ],
+      "disposition": "O-rings переводимы; Ensure the O-rings не содержит проверяемого свойства. Дополнять условие состояния/наличия/установки нельзя. Основание блокировки: Исходная инструкция «Ensure the O-rings (a) and (b).» незавершена: не задано, какое состояние колец требуется проверить."
+    },
+    {
+      "question_id": "Q0270",
+      "categories": [
+        "terminology",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T07",
+        "ELE-T17"
+      ],
+      "disposition": "Названия деталей и действие можно перевести с сохранением исходных (a)/(b), чисел и сторон. Противоречие текста/рисунка или отсутствующая выноска остаются открытыми; словарь не восстанавливает привязку. Основание блокировки: Исходный шаг ссылается на разъёмы (a) и (b), но Fig. 10.1.89 не содержит этих меток; соответствие не выдумано."
+    },
+    {
+      "question_id": "Q0271",
+      "categories": [
+        "terminology",
+        "source_conflict",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T01",
+        "ELE-T48"
+      ],
+      "disposition": "Названия деталей и действие можно перевести с сохранением исходных (a)/(b), чисел и сторон. Противоречие текста/рисунка или отсутствующая выноска остаются открытыми; словарь не восстанавливает привязку. Основание блокировки: Fig. 10.1.91: метка (a) указывает на электрический разъём, а исходный шаг требует затянуть Oxygen sensor (a). Противоречивую привязку не исправляли."
+    },
+    {
+      "question_id": "Q0272",
+      "categories": [
+        "terminology",
+        "source_conflict",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T01",
+        "ELE-T48"
+      ],
+      "disposition": "Названия деталей и действие можно перевести с сохранением исходных (a)/(b), чисел и сторон. Противоречие текста/рисунка или отсутствующая выноска остаются открытыми; словарь не восстанавливает привязку. Основание блокировки: Fig. 10.1.92: метка (a) указывает на электрический разъём, а исходный шаг требует затянуть Oxygen sensor (a). Противоречивую привязку не исправляли."
+    },
+    {
+      "question_id": "Q0273",
+      "categories": [
+        "terminology",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T08",
+        "ELE-T30"
+      ],
+      "disposition": "Названия деталей и действие можно перевести с сохранением исходных (a)/(b), чисел и сторон. Противоречие текста/рисунка или отсутствующая выноска остаются открытыми; словарь не восстанавливает привязку. Основание блокировки: Исходный шаг ссылается на датчик (b), но Fig. 10.1.98 содержит только метку (a); привязка (b) отсутствует."
+    },
+    {
+      "question_id": "Q0274",
+      "categories": [
+        "ambiguous_marking"
+      ],
+      "term_ids": [
+        "ELE-T43"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Мелкая растровая маркировка детали в Fig. 10.1.101: raw RAC002633 не подтверждается однозначно; на увеличении похожа на RAD00263, но символ и число цифр не утверждены. Сохранено raw, требуется более чёткий источник."
+    },
+    {
+      "question_id": "Q0275",
+      "categories": [
+        "terminology",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T09",
+        "ELE-T10"
+      ],
+      "disposition": "Названия деталей и действие можно перевести с сохранением исходных (a)/(b), чисел и сторон. Противоречие текста/рисунка или отсутствующая выноска остаются открытыми; словарь не восстанавливает привязку. Основание блокировки: Исходный шаг ссылается на HT cables (b), но Fig. 10.1.109 имеет только метку (a); привязка (b) отсутствует."
+    },
+    {
+      "question_id": "Q0276",
+      "categories": [
+        "terminology",
+        "source_conflict",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T09",
+        "ELE-T10"
+      ],
+      "disposition": "Названия деталей и действие можно перевести с сохранением исходных (a)/(b), чисел и сторон. Противоречие текста/рисунка или отсутствующая выноска остаются открытыми; словарь не восстанавливает привязку. Основание блокировки: Fig.10.1.112: текст называет (b) engine spark plug, но выноска (b) заканчивается на верхней крышке двигателя. В Fig.10.1.39 на физ.660 та же выноска подписана engine (b). Требуется уточнение исходной привязки; не заменять свечу или выноску по догадке."
+    },
+    {
+      "question_id": "Q0277",
+      "categories": [
+        "terminology",
+        "source_conflict",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T12",
+        "ELE-T13"
+      ],
+      "disposition": "Проводка датчика положения коленчатого вала переводима. starter coil остаётся несогласованным наименованием, cover LH и (b) не исправляются. Основание блокировки: Источник пишет starter coil, тогда как вводный шаг той же страницы и снятие на физ. 661–662 называют stator coil. Номенклатурное противоречие сохранено без замены. Дополнительно Fig.10.1.114: текст относит (b) к cover LH, но выноска (b) указывает на обмотку статора. Исходная привязка требует уточнения."
+    },
+    {
+      "question_id": "Q0278",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T12",
+        "ELE-T30"
+      ],
+      "disposition": "Переводимы действие и крепёж, но starter coil сохраняется как спорное EN. M5 не менять по снятию статора. Основание блокировки: Источник задаёт M5 для крепления starter coil, но снятие на физ. 661 задаёт M6 для stator coil. Инструменты также расходятся (4 mm против 5 mm); требуется спецификация производителя."
+    },
+    {
+      "question_id": "Q0279",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T29",
+        "ELE-T45"
+      ],
+      "disposition": "Переводимо название инструмента; 4 mm и 10 Nm/1.0 kgf-m остаются без выбора применимости. Основание блокировки: Источник задаёт для крепления катушки M5 / 4 mm / 10 Nm, а снятие на физ. 661 — M6 / 5 mm. Связанная спецификация инструмента/момента сохранена, требует подтверждения производителя."
+    },
+    {
+      "question_id": "Q0280",
+      "categories": [
+        "terminology",
+        "missing_reference"
+      ],
+      "term_ids": [
+        "ELE-T36",
+        "ELE-T41"
+      ],
+      "disposition": "Окружающие названия/действия переводимы; Refer переводится как «См.» с точным сохранением подчёркиваний/дефисов. Пустая ссылка не заполняется, процедура не объявляется проверенной. Основание блокировки: В источнике отсутствует номер ссылки: Refer________________; не подставлять страницу по догадке."
+    },
+    {
+      "question_id": "Q0281",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T29"
+      ],
+      "disposition": "10 mm Allen socket можно назвать насадкой под внутренний шестигранник, не исправляя конфликт с Hex head bolts. Основание блокировки: Источник на стр. 662 указывает Hex head bolts (M6), но таблица инструмента — 10 mm Allen socket With Ratchet. Несогласованность типа головки/инструмента сохранена; требуется уточнение источника."
+    },
+    {
+      "question_id": "Q0282",
+      "categories": [
+        "terminology",
+        "missing_reference"
+      ],
+      "term_ids": [
+        "ELE-T35",
+        "ELE-T41"
+      ],
+      "disposition": "Окружающие названия/действия переводимы; Refer переводится как «См.» с точным сохранением подчёркиваний/дефисов. Пустая ссылка не заполняется, процедура не объявляется проверенной. Основание блокировки: В источнике отсутствует номер ссылки: Refer________________; не подставлять страницу по догадке."
+    },
+    {
+      "question_id": "Q0283",
+      "categories": [
+        "ambiguous_marking"
+      ],
+      "term_ids": [
+        "ELE-T43"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Микромаркировка на корпусе выключателя не читается однозначно: OCR 20x30x не подтверждается кропом review-contour-9.png (видны X-подобные знаки). PDF text отсутствует; значение не угадывать."
+    },
+    {
+      "question_id": "Q0284",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T29"
+      ],
+      "disposition": "Socket with Ratchet переводится как головка с трещоткой; размер/профиль крепежа нельзя вывести из этой строки. Основание блокировки: Источник на стр. 664 задаёт hex head cap screw (M6), но таблица инструмента — 5 mm Socket with Ratchet. Тип/размер инструмента относительно крепежа требует уточнения; исходные значения сохранены."
+    },
+    {
+      "question_id": "Q0285",
+      "categories": [
+        "terminology",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T14",
+        "ELE-T39"
+      ],
+      "disposition": "Названия деталей и действие можно перевести с сохранением исходных (a)/(b), чисел и сторон. Противоречие текста/рисунка или отсутствующая выноска остаются открытыми; словарь не восстанавливает привязку. Основание блокировки: Инструкция ссылается на кронштейн (b), но в исходном рис. 10.1.134 видна только метка (a); положение (b) не восстанавливать по догадке."
+    },
+    {
+      "question_id": "Q0286",
+      "categories": [
+        "terminology",
+        "missing_reference"
+      ],
+      "term_ids": [
+        "ELE-T20",
+        "ELE-T41",
+        "ELE-T47"
+      ],
+      "disposition": "Окружающие названия/действия переводимы; Refer переводится как «См.» с точным сохранением подчёркиваний/дефисов. Пустая ссылка не заполняется, процедура не объявляется проверенной. Основание блокировки: В источнике отсутствует номер ссылки: Refer________________; не подставлять страницу по догадке."
+    },
+    {
+      "question_id": "Q0287",
+      "categories": [
+        "terminology",
+        "missing_data",
+        "source_wording"
+      ],
+      "term_ids": [
+        "ELE-T16"
+      ],
+      "disposition": "«Выберите требуемый исполнительный механизм и нажмите.» — сохраняет незавершённость. Какую кнопку нажать, неизвестно; F3 из NACSII не добавлять в EOL. Основание блокировки: Исходный шаг EOL «Select the required actuator and press.» не указывает, что нажать. Не заимствовать F3 из отдельной процедуры NACSII."
+    },
+    {
+      "question_id": "Q0288",
+      "categories": [
+        "source_conflict",
+        "missing_reference"
+      ],
+      "term_ids": [
+        "ELE-T44"
+      ],
+      "disposition": "Только номера оглавления: переводить нечего; все исходные значения сохраняются. Несовпадение страниц словарём не решается. Основание блокировки: Источник: все ссылки оглавления на этой странице напечатаны как 680, хотя перечисленные подразделы находятся на разных страницах. Правильная ссылка не восстановлена по догадке."
+    },
+    {
+      "question_id": "Q0289",
+      "categories": [
+        "source_conflict",
+        "missing_reference"
+      ],
+      "term_ids": [
+        "ELE-T44"
+      ],
+      "disposition": "Только номера оглавления: переводить нечего; все исходные значения сохраняются. Несовпадение страниц словарём не решается. Основание блокировки: Источник: все ссылки оглавления на этой странице напечатаны как 680, хотя перечисленные подразделы находятся на разных страницах. Правильная ссылка не восстановлена по догадке."
+    },
+    {
+      "question_id": "Q0290",
+      "categories": [
+        "terminology",
+        "missing_reference"
+      ],
+      "term_ids": [
+        "ELE-T34",
+        "ELE-T37",
+        "ELE-T41"
+      ],
+      "disposition": "Окружающие названия/действия переводимы; Refer переводится как «См.» с точным сохранением подчёркиваний/дефисов. Пустая ссылка не заполняется, процедура не объявляется проверенной. Основание блокировки: В исходнике оставлена незаполненная ссылка Refer-------. Целевой раздел/страница не указаны; ссылка не дополнена по догадке."
+    },
+    {
+      "question_id": "Q0291",
+      "categories": [
+        "ambiguous_marking",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T42"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Микротекст крышки бачка неразборчив при масштабе 10 (review-cap-3.png); PDF text layer не содержит его. Читаемые MAX/MIN восстановлены, неразборчивые надписи не домыслены."
+    },
+    {
+      "question_id": "Q0292",
+      "categories": [
+        "ambiguous_marking",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T42"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Микротекст на крышке бачка внутри этой иллюстрации неразборчив при масштабе 10 (review-cap-0.png); точный PDF text layer в рисунке его не содержит. MAX/MIN прочитаны отдельно, скрытые/неразборчивые предписания не придуманы."
+    },
+    {
+      "question_id": "Q0293",
+      "categories": [
+        "ambiguous_marking",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T42"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Микротекст на крышке бачка внутри этой иллюстрации неразборчив при масштабе 10 (review-cap-1.png); точный PDF text layer в рисунке его не содержит. MAX/MIN прочитаны отдельно, скрытые/неразборчивые предписания не придуманы."
+    },
+    {
+      "question_id": "Q0294",
+      "categories": [
+        "ambiguous_marking",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T42"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Микротекст на крышке бачка внутри этой иллюстрации неразборчив при масштабе 10 (review-cap-2.png); точный PDF text layer в рисунке его не содержит. MAX/MIN прочитаны отдельно, скрытые/неразборчивые предписания не придуманы."
+    },
+    {
+      "question_id": "Q0295",
+      "categories": [
+        "ambiguous_marking",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T42"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Микротекст на крышке бачка внутри этой иллюстрации неразборчив при масштабе 10 (review-cap-4.png); точный PDF text layer в рисунке его не содержит. MAX/MIN прочитаны отдельно, скрытые/неразборчивые предписания не придуманы."
+    },
+    {
+      "question_id": "Q0296",
+      "categories": [
+        "ambiguous_marking",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T42"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Микротекст на крышке бачка внутри этой иллюстрации неразборчив при масштабе 10 (review-cap-6.png); точный PDF text layer в рисунке его не содержит. MAX/MIN прочитаны отдельно, скрытые/неразборчивые предписания не придуманы."
+    },
+    {
+      "question_id": "Q0297",
+      "categories": [
+        "ambiguous_marking",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T42"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Микротекст на крышке бачка внутри этой иллюстрации неразборчив при масштабе 10 (review-cap-7.png); точный PDF text layer в рисунке его не содержит. MAX/MIN прочитаны отдельно, скрытые/неразборчивые предписания не придуманы."
+    },
+    {
+      "question_id": "Q0298",
+      "categories": [
+        "terminology",
+        "missing_reference"
+      ],
+      "term_ids": [
+        "ELE-T15",
+        "ELE-T20",
+        "ELE-T33",
+        "ELE-T34",
+        "ELE-T41"
+      ],
+      "disposition": "Окружающие названия/действия переводимы; Refer переводится как «См.» с точным сохранением подчёркиваний/дефисов. Пустая ссылка не заполняется, процедура не объявляется проверенной. Основание блокировки: В исходнике оставлена незаполненная ссылка Refer-------. Целевой раздел/страница не указаны; ссылка не дополнена по догадке."
+    },
+    {
+      "question_id": "Q0299",
+      "categories": [
+        "ambiguous_marking",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T42"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Микротекст на крышке бачка внутри этой иллюстрации неразборчив при масштабе 10 (review-cap-0.png); точный PDF text layer в рисунке его не содержит. MAX/MIN прочитаны отдельно, скрытые/неразборчивые предписания не придуманы."
+    },
+    {
+      "question_id": "Q0300",
+      "categories": [
+        "ambiguous_marking",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T42"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Микротекст на крышке бачка внутри этой иллюстрации неразборчив при масштабе 10 (review-cap-2.png); точный PDF text layer в рисунке его не содержит. MAX/MIN прочитаны отдельно, скрытые/неразборчивые предписания не придуманы."
+    },
+    {
+      "question_id": "Q0301",
+      "categories": [
+        "ambiguous_marking"
+      ],
+      "term_ids": [
+        "ELE-T43"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Растровая маркировка материала: знак между 30 и GF неразборчив однозначно даже в review-headlamp-identifiers.png / review-cover-identifiers.png при масштабе 10. Сохранена адресная транскрипция; требуется уточнение символа, не подстановка по типовому материалу."
+    },
+    {
+      "question_id": "Q0302",
+      "categories": [
+        "source_conflict",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T42"
+      ],
+      "disposition": "Fig. → Рис. переводимо, повторённая нумерация сохраняется; уникальные номера рисунков не назначаются. Основание блокировки: Источник повторно использует номера Fig. 11.1.1 / Fig. 11.1.2 для разных изображений (в том числе на предыдущей странице). Уникальная нумерация исходника не восстановлена по догадке."
+    },
+    {
+      "question_id": "Q0303",
+      "categories": [
+        "terminology",
+        "source_wording"
+      ],
+      "term_ids": [
+        "ELE-T29"
+      ],
+      "disposition": "Allen Socket with ratchet переводимо; 10 mm nut буквально обозначает гайку, но помещено в графу инструмента. Тип ключа не подставлять. Основание блокировки: В инструментальной строке источника указано 10 mm nut вместо однозначного наименования инструмента. Сохранено исходное значение; тип инструмента не домыслен."
+    },
+    {
+      "question_id": "Q0304",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T19",
+        "ELE-T30"
+      ],
+      "disposition": "Указатель поворота переводим; шестигранную гайку M12, RH и конфликт инструмента/изображения сохранить. Основание блокировки: В исходнике указана шестигранная гайка M12, но сопряжённая иллюстрация и инструментальная строка относятся к крепежу под внутренний шестигранник 5 mm. Тип/размер крепежа не исправлены по предположению."
+    },
+    {
+      "question_id": "Q0305",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T29"
+      ],
+      "disposition": "Allen socket переводимо; 5 mm не подтверждает пригодность к описанной гайке M12. Основание блокировки: Инструмент 5 mm Allen socket указан для описанной в соседнем шаге шестигранной гайки M12; исходные тип/размер крепежа и инструмента противоречат друг другу."
+    },
+    {
+      "question_id": "Q0306",
+      "categories": [
+        "ambiguous_marking",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T42"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Мелкая маркировка на нижней части зарядного порта не читается однозначно даже при масштабе 16 (review-charging-logo-detail.png). Никакая марка/код по эмблеме не восстановлены."
+    },
+    {
+      "question_id": "Q0307",
+      "categories": [
+        "terminology",
+        "missing_reference"
+      ],
+      "term_ids": [
+        "ELE-T35",
+        "ELE-T38",
+        "ELE-T41"
+      ],
+      "disposition": "Окружающие названия/действия переводимы; Refer переводится как «См.» с точным сохранением подчёркиваний/дефисов. Пустая ссылка не заполняется, процедура не объявляется проверенной. Основание блокировки: В исходнике оставлена незаполненная ссылка Refer-------. Целевой раздел/страница не указаны; ссылка не дополнена по догадке."
+    },
+    {
+      "question_id": "Q0308",
+      "categories": [
+        "terminology",
+        "source_conflict",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T25"
+      ],
+      "disposition": "Названия деталей и действие можно перевести с сохранением исходных (a)/(b), чисел и сторон. Противоречие текста/рисунка или отсутствующая выноска остаются открытыми; словарь не восстанавливает привязку. Основание блокировки: Источник предписывает снять винты рассеивателя, но Fig. 11.2.2 показывает крепёж кронштейна фонаря, а не рассеивателя. Назначение крепежа не подменено по рисунку."
+    },
+    {
+      "question_id": "Q0309",
+      "categories": [
+        "terminology",
+        "source_conflict",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T25"
+      ],
+      "disposition": "Названия деталей и действие можно перевести с сохранением исходных (a)/(b), чисел и сторон. Противоречие текста/рисунка или отсутствующая выноска остаются открытыми; словарь не восстанавливает привязку. Основание блокировки: Источник называет крепёж винтами рассеивателя заднего фонаря, тогда как Fig. 11.2.7 показывает крепёж снизу узла крыла. Не изменять название детали по догадке."
+    },
+    {
+      "question_id": "Q0310",
+      "categories": [
+        "terminology",
+        "missing_reference"
+      ],
+      "term_ids": [
+        "ELE-T34",
+        "ELE-T41"
+      ],
+      "disposition": "Окружающие названия/действия переводимы; Refer переводится как «См.» с точным сохранением подчёркиваний/дефисов. Пустая ссылка не заполняется, процедура не объявляется проверенной. Основание блокировки: В исходнике оставлена незаполненная ссылка Refer-------. Целевой раздел/страница не указаны; ссылка не дополнена по догадке."
+    },
+    {
+      "question_id": "Q0311",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T26"
+      ],
+      "disposition": "Корпус заднего фонаря переводим; 4 Nos не менять на 3 по соседней странице. Основание блокировки: Источник задаёт 4 винта корпуса, а совпадающая операция с тем же видом на физической странице 703 задаёт 3 винта; на рисунке три крестообразных винта и отдельный нижний крепёж. Количество/состав не согласованы по догадке."
+    },
+    {
+      "question_id": "Q0312",
+      "categories": [
+        "terminology",
+        "source_conflict",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T26"
+      ],
+      "disposition": "Названия деталей и действие можно перевести с сохранением исходных (a)/(b), чисел и сторон. Противоречие текста/рисунка или отсутствующая выноска остаются открытыми; словарь не восстанавливает привязку. Основание блокировки: В исходном шаге (b) назван рамой, но выноска (b) на Fig. 11.4.1 указывает на соединение проводки. Противоречие действия и выноски оставлено для уточнения."
+    },
+    {
+      "question_id": "Q0313",
+      "categories": [
+        "terminology",
+        "source_wording"
+      ],
+      "term_ids": [
+        "ELE-T26",
+        "ELE-T28"
+      ],
+      "disposition": "Корпус заднего фонаря переводим, но button heat bolt не исправлять на button head bolt и не утверждать форму головки. Основание блокировки: В исходнике напечатано button heat bolt; техническое название головки неоднозначно. Не исправлено молча на button head bolt."
+    },
+    {
+      "question_id": "Q0314",
+      "categories": [
+        "terminology",
+        "missing_reference"
+      ],
+      "term_ids": [
+        "ELE-T20",
+        "ELE-T34",
+        "ELE-T37",
+        "ELE-T38",
+        "ELE-T41"
+      ],
+      "disposition": "Окружающие названия/действия переводимы; Refer переводится как «См.» с точным сохранением подчёркиваний/дефисов. Пустая ссылка не заполняется, процедура не объявляется проверенной. Основание блокировки: В исходнике оставлена незаполненная ссылка Refer-------. Целевой раздел/страница не указаны; ссылка не дополнена по догадке."
+    },
+    {
+      "question_id": "Q0315",
+      "categories": [
+        "ambiguous_marking",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T42"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Микротекст на крышке бачка внутри этой иллюстрации неразборчив при масштабе 10 (review-cap-1.png); точный PDF text layer в рисунке его не содержит. MAX/MIN прочитаны отдельно, скрытые/неразборчивые предписания не придуманы."
+    },
+    {
+      "question_id": "Q0316",
+      "categories": [
+        "ambiguous_marking",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T42"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Микротекст на крышке бачка внутри этой иллюстрации неразборчив при масштабе 10 (review-cap-2.png); точный PDF text layer в рисунке его не содержит. MAX/MIN прочитаны отдельно, скрытые/неразборчивые предписания не придуманы."
+    },
+    {
+      "question_id": "Q0317",
+      "categories": [
+        "ambiguous_marking",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T42"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: В Fig. 11.5.17 нижняя цифровая выноска частично закрыта рамкой подписи. Видна только верхняя часть знака; в точном PDF bbox текста нет. Скрытый знак не восстановлен по списку разъёмов и соединения контактов не выведены."
+    },
+    {
+      "question_id": "Q0318",
+      "categories": [
+        "ambiguous_marking",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T42"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Микротекст на крышке бачка внутри этой иллюстрации неразборчив при масштабе 10 (review-cap-2.png); точный PDF text layer в рисунке его не содержит. MAX/MIN прочитаны отдельно, скрытые/неразборчивые предписания не придуманы. Мелкая маркировка на крышках реле неразборчива однозначно при масштабе 12 (review-relay-cover-marks.png); номиналы предохранителей, символы и соединения контактов по ней не домыслены."
+    },
+    {
+      "question_id": "Q0319",
+      "categories": [
+        "ambiguous_marking",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T42"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Микротекст на крышке бачка внутри этой иллюстрации неразборчив при масштабе 10 (review-cap-1.png); точный PDF text layer в рисунке его не содержит. MAX/MIN прочитаны отдельно, скрытые/неразборчивые предписания не придуманы."
+    },
+    {
+      "question_id": "Q0320",
+      "categories": [
+        "ambiguous_marking",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T42"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Микротекст на крышке бачка внутри этой иллюстрации неразборчив при масштабе 10 (review-cap-2.png); точный PDF text layer в рисунке его не содержит. MAX/MIN прочитаны отдельно, скрытые/неразборчивые предписания не придуманы."
+    },
+    {
+      "question_id": "Q0321",
+      "categories": [
+        "ambiguous_marking",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T42"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Микротекст на крышке бачка внутри этой иллюстрации неразборчив при масштабе 10 (review-cap-3.png); точный PDF text layer в рисунке его не содержит. MAX/MIN прочитаны отдельно, скрытые/неразборчивые предписания не придуманы."
+    },
+    {
+      "question_id": "Q0322",
+      "categories": [
+        "ambiguous_marking",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T42"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Микротекст на крышке бачка внутри этой иллюстрации неразборчив при масштабе 10 (review-cap-5.png); точный PDF text layer в рисунке его не содержит. MAX/MIN прочитаны отдельно, скрытые/неразборчивые предписания не придуманы."
+    },
+    {
+      "question_id": "Q0323",
+      "categories": [
+        "ambiguous_marking",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T42"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Литая маркировка обода закрыта жгутом/стрелкой и частично обрезана; полный код не восстановлен по другой иллюстрации."
+    },
+    {
+      "question_id": "Q0324",
+      "categories": [
+        "terminology",
+        "source_wording"
+      ],
+      "term_ids": [
+        "ELE-T27"
+      ],
+      "disposition": "Переводимы Inspect/replace/damages; distraction оставить по-английски как неустановленный дефект. Не заменять на distortion. Основание блокировки: В оригинале критерий замены отражателя сформулирован как «damages and/or distraction»; значение distraction в данном техническом условии неясно. Сохранено без догадки."
+    },
+    {
+      "question_id": "Q0325",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T37"
+      ],
+      "disposition": "Отрицательная клемма и основной жгут проводов переводимы. Перестановка шага ради типового безопасного порядка не выполняется; процедура остаётся на уточнении. Основание блокировки: Оригинал предписывает подключить отрицательную клемму здесь и закрепить её на странице 718, тогда как положительная клемма подключается только на странице 728. Безопасный порядок подключения требует уточнения источника; шаги не переставлены."
+    },
+    {
+      "question_id": "Q0326",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T17",
+        "ELE-T18"
+      ],
+      "disposition": "Названия форсунок, разъёмов и датчика положения дроссельной заслонки переводимы. Нельзя исправлять адрес подключения на throttle body или выводить распиновку. Основание блокировки: Оригинал требует подключить разъёмы топливных форсунок LHS и RHS к throttle position sensor; смешаны разные компоненты. Адрес подключения неоднозначен, исправление по догадке запрещено."
+    },
+    {
+      "question_id": "Q0327",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T30",
+        "ELE-T37"
+      ],
+      "disposition": "Отрицательная (-) клемма и болт переводимы; порядок подключения и исходные M6/(a) сохраняются без одобрения процедуры. Основание блокировки: В последовательности сборки отрицательная клемма подключается на странице 718, положительная — только на странице 728. Оригинал сохранён; безопасный порядок подключения требует уточнения источника, шаги не переставлены."
+    },
+    {
+      "question_id": "Q0328",
+      "categories": [
+        "terminology",
+        "source_conflict",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T26"
+      ],
+      "disposition": "Названия деталей и действие можно перевести с сохранением исходных (a)/(b), чисел и сторон. Противоречие текста/рисунка или отсутствующая выноска остаются открытыми; словарь не восстанавливает привязку. Основание блокировки: Текст называет tail lamp housing (a) и frame, но Fig. 11.4.9 обозначает (a) указатель поворота. Несогласованность исходного названия/выноски сохранена."
+    },
+    {
+      "question_id": "Q0329",
+      "categories": [
+        "terminology",
+        "source_conflict",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T26"
+      ],
+      "disposition": "Названия деталей и действие можно перевести с сохранением исходных (a)/(b), чисел и сторон. Противоречие текста/рисунка или отсутствующая выноска остаются открытыми; словарь не восстанавливает привязку. Основание блокировки: Текст называет tail lamp housing (a) и frame, но Fig. 11.4.10 обозначает (a) отдельный указатель поворота. Несогласованность исходного названия/выноски сохранена."
+    },
+    {
+      "question_id": "Q0330",
+      "categories": [
+        "terminology",
+        "source_conflict",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T25"
+      ],
+      "disposition": "Названия деталей и действие можно перевести с сохранением исходных (a)/(b), чисел и сторон. Противоречие текста/рисунка или отсутствующая выноска остаются открытыми; словарь не восстанавливает привязку. Основание блокировки: Оригинал относит 2 screws (a) к tail lamp lens, а Fig. 11.2.26 показывает крепление снизу крыла. Неоднозначная принадлежность крепежа сохранена без подстановки."
+    },
+    {
+      "question_id": "Q0331",
+      "categories": [
+        "terminology",
+        "source_conflict",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T25"
+      ],
+      "disposition": "Названия деталей и действие можно перевести с сохранением исходных (a)/(b), чисел и сторон. Противоречие текста/рисунка или отсутствующая выноска остаются открытыми; словарь не восстанавливает привязку. Основание блокировки: Оригинал относит 2 screws (a) к tail lamp lens, но Fig. 11.2.30 показывает крепление кронштейна к раме, не рассеивателя. Несогласованность источника сохранена."
+    },
+    {
+      "question_id": "Q0332",
+      "categories": [
+        "terminology",
+        "source_conflict",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ELE-T21",
+        "ELE-T40"
+      ],
+      "disposition": "Кронштейн комбинации приборов переводим. Комплект замка зажигания — лишь условный кандидат для ignition key set; конфликт с изображением комбинации приборов не устранён. Основание блокировки: Исходный шаг называет ignition key set (a), но Fig. 11.12.5 показывает комбинацию приборов. Противоречие компонента сохранено."
+    },
+    {
+      "question_id": "Q0333",
+      "categories": [
+        "terminology",
+        "missing_reference"
+      ],
+      "term_ids": [
+        "ELE-T21",
+        "ELE-T41"
+      ],
+      "disposition": "Окружающие названия/действия переводимы; Refer переводится как «См.» с точным сохранением подчёркиваний/дефисов. Пустая ссылка не заполняется, процедура не объявляется проверенной. Основание блокировки: В оригинале незаполненная ссылка Refer------- для подключения комбинации приборов. Целевой раздел неизвестен."
+    },
+    {
+      "question_id": "Q0334",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T19",
+        "ELE-T30"
+      ],
+      "disposition": "Указатель поворота переводим; гайка M12/RH не заменяются по рисунку болта, момент не выбирается. Основание блокировки: В оригинале Hex nut (M12) на RH trafficator, но Fig. 11.1.47 показывает болт; следующий шаг на странице 725 повторяет тот же текст с другим моментом. Крепёж/момент нельзя согласовать по догадке."
+    },
+    {
+      "question_id": "Q0335",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T29"
+      ],
+      "disposition": "Allen socket переводимо; тип крепежа по названию инструмента не исправлять. Основание блокировки: Инструмент 5 mm Allen socket связан с исходным противоречивым шагом Hex nut (M12), Fig. 11.1.47."
+    },
+    {
+      "question_id": "Q0336",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T45"
+      ],
+      "disposition": "Только числовое поле момента: сохраняется буквально; терминологического решения нет. Основание блокировки: Момент 3- 5 Nm / 0.3 - 0.5 kgf-m связан с исходным противоречивым шагом Hex nut (M12); повторный шаг на странице 725 задаёт другой момент."
+    },
+    {
+      "question_id": "Q0337",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T19",
+        "ELE-T30"
+      ],
+      "disposition": "Указатель поворота переводим; повторный шаг и отличающийся момент не дают права переименовать крепёж. Основание блокировки: Исходный шаг Hex nut (M12) на RH trafficator повторяет страницу 724, но Fig. 11.1.48 показывает другое крепление и момент 23- 27 Nm вместо 3- 5 Nm. Не подменять тип/размер крепежа."
+    },
+    {
+      "question_id": "Q0338",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T29"
+      ],
+      "disposition": "Allen socket переводимо; сохраняется 5 mm независимо от спорного M12. Основание блокировки: Инструмент 5 mm Allen socket связан с противоречивым шагом Hex nut (M12), Fig. 11.1.48."
+    },
+    {
+      "question_id": "Q0339",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T45"
+      ],
+      "disposition": "Только числовое поле момента: сохраняется буквально; применимость к детали требует источникового решения. Основание блокировки: Момент 23- 27 Nm / 2.3 - 2.7 kgf-m связан с противоречивым повторным шагом Hex nut (M12); принадлежность крепежу требует уточнения."
+    },
+    {
+      "question_id": "Q0340",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T29",
+        "ELE-T30",
+        "ELE-T39",
+        "ELE-T45"
+      ],
+      "disposition": "Названия фланцевого винта, инструмента и кронштейна переводимы независимо; 8-12Nm / 0.8 - 1.2kgf-m не назначать исправленному по догадке крепежу. Основание блокировки: Исходный шаг Fig.11.5.55 задаёт Hex flanged head screw (M6), но связанная таблица задаёт 5 mm Allen socket with ratchet. Тип головки и инструмент расходятся; применимость 8-12Nm / 0.8 - 1.2kgf-m к однозначно определённому крепежу не подтверждена. Сохранить точный EN; требуется решение производителя."
+    },
+    {
+      "question_id": "Q0341",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T37"
+      ],
+      "disposition": "Положительная (+) клемма переводима; конфликт очередности с p.712/718 остаётся, шаги не переставлены. Основание блокировки: В последовательности сборки отрицательная клемма подключается на странице 718, положительная — только на странице 728. Оригинал сохранён; безопасный порядок подключения требует уточнения источника, шаги не переставлены."
+    },
+    {
+      "question_id": "Q0342",
+      "categories": [
+        "ambiguous_marking"
+      ],
+      "term_ids": [
+        "ELE-T43"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: ECU pin glyph is round O/0 in source; raw 03 retained, not resolved from assumed pin naming."
+    },
+    {
+      "question_id": "Q0343",
+      "categories": [
+        "ambiguous_marking"
+      ],
+      "term_ids": [
+        "ELE-T43"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: ECU pin initial O/0 is visually indistinguishable; O1 transcription remains blocked."
+    },
+    {
+      "question_id": "Q0344",
+      "categories": [
+        "ambiguous_marking"
+      ],
+      "term_ids": [
+        "ELE-T43"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: ECU pin initial O/0 is visually indistinguishable in the source; original 01 transcription is preserved, not resolved by convention."
+    },
+    {
+      "question_id": "Q0345",
+      "categories": [
+        "ambiguous_marking"
+      ],
+      "term_ids": [
+        "ELE-T43"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: ECU pin initial O/0 is visually indistinguishable; O1 transcription remains blocked."
+    },
+    {
+      "question_id": "Q0346",
+      "categories": [
+        "ambiguous_marking"
+      ],
+      "term_ids": [
+        "ELE-T43"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: ECU pin initial O/0 is visually indistinguishable; O2 transcription remains blocked."
+    },
+    {
+      "question_id": "Q0347",
+      "categories": [
+        "source_conflict",
+        "missing_reference"
+      ],
+      "term_ids": [
+        "ELE-T44"
+      ],
+      "disposition": "Только номера оглавления: переводить нечего; все исходные значения сохраняются. Несовпадение страниц словарём не решается. Основание блокировки: Printed contents reference 778 conflicts with the actual section pagination in this 757-page PDF; source value is preserved, not renumbered."
+    },
+    {
+      "question_id": "Q0348",
+      "categories": [
+        "source_conflict",
+        "missing_reference"
+      ],
+      "term_ids": [
+        "ELE-T44"
+      ],
+      "disposition": "Только номера оглавления: переводить нечего; все исходные значения сохраняются. Несовпадение страниц словарём не решается. Основание блокировки: Printed contents reference 782 conflicts with the actual section pagination in this 757-page PDF; source value is preserved, not renumbered."
+    },
+    {
+      "question_id": "Q0349",
+      "categories": [
+        "source_conflict",
+        "missing_reference"
+      ],
+      "term_ids": [
+        "ELE-T44"
+      ],
+      "disposition": "Только номера оглавления: переводить нечего; все исходные значения сохраняются. Несовпадение страниц словарём не решается. Основание блокировки: Printed contents reference 785 conflicts with the actual section pagination in this 757-page PDF; source value is preserved, not renumbered."
+    },
+    {
+      "question_id": "Q0350",
+      "categories": [
+        "ambiguous_marking"
+      ],
+      "term_ids": [
+        "ELE-T43"
+      ],
+      "disposition": "Сохранить точную транскрипцию либо только читаемую подпись Fig. → Рис.; микротекст, код, скрытый знак или O/0 не восстанавливать. Словарного решения для неизвестных символов нет. Основание блокировки: Partially occluded background-window text at the screenshot lower-left edge is not fully readable; raw ds is retained without guessing its hidden continuation."
+    },
+    {
+      "question_id": "Q0351",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T23"
+      ],
+      "disposition": "mlh — спорное обозначение единицы на шкале, не переводить и не исправлять на mph. Основание блокировки: Source dial displays mlh rather than prose mph; preserve the contradictory source speed-unit notation without correcting it by assumption."
+    },
+    {
+      "question_id": "Q0352",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T23"
+      ],
+      "disposition": "426ml сохраняется буквально; словарь единиц не доказывает замену ml на mi. Основание блокировки: Source dial displays 426ml while the prose says miles; preserve the source distance-unit notation without replacing ml by a guessed unit."
+    },
+    {
+      "question_id": "Q0353",
+      "categories": [
+        "terminology",
+        "source_conflict",
+        "source_wording"
+      ],
+      "term_ids": [
+        "ELE-T22",
+        "ELE-T23"
+      ],
+      "disposition": "Одометр и спидометр различаются; можно точно перевести ошибочное утверждение с отдельным замечанием, но не сделать miles единицей скорости. Основание блокировки: Source states that speedometer (mph) units change to miles, conflating speed and distance units; preserve the original statement pending source clarification."
+    },
+    {
+      "question_id": "Q0354",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T24"
+      ],
+      "disposition": "Service interval и Whichever is earlier переводимы; 10000 и 7,500 kms / 12 months остаются в разных исходных полях. Основание блокировки: Source conflict: Fig. 6.3.71 shows Service Due In 10000 km, while the Germany service-interval bullet states 7,500 kms or 12 months. Both are retained exactly; no interval is inferred."
+    },
+    {
+      "question_id": "Q0355",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T22",
+        "ELE-T23"
+      ],
+      "disposition": "ODO Unit is miles → «Единица одометра — мили»; 426ml и ml на экране сохраняются без замены на mi. Основание блокировки: Source unit conflict: the miles heading accompanies 426ml odometer readings and an ml reminder unit. The source glyphs read ml, not mi; preserved exactly without conversion or correction."
+    },
+    {
+      "question_id": "Q0356",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T24"
+      ],
+      "disposition": "Интервал/условие переводимы; 6213 и 4,660 miles (7,500 kms) / 12 months не согласовываются расчётом. Основание блокировки: Source conflict: Fig. 6.3.73 shows Service Due In 6213 ml, while the UK service-interval bullet states 4,660 miles (7,500 kms) or 12 months. Both are retained exactly; no conversion or interval is inferred."
+    },
+    {
+      "question_id": "Q0357",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T22",
+        "ELE-T23"
+      ],
+      "disposition": "ODO Unit is miles переводимо; 426ml и ml остаются исходными обозначениями, а не исправленной метрологией. Основание блокировки: Source unit conflict: the miles heading accompanies 426ml odometer readings and an ml reminder unit. The source glyphs read ml, not mi; preserved exactly without conversion or correction."
+    },
+    {
+      "question_id": "Q0358",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ELE-T24"
+      ],
+      "disposition": "Интервал и рыночное ограничение переводимы; 6213/365, 3106 miles/5000 kms/6 months и 7500 kms/12 months не сводятся к одному расписанию. Основание блокировки: Source conflict: Fig. 6.3.75 shows 6213 ml / 365 days; the US bullet specifies 3106 miles (5000 kms) / 6 months; the note specifies UK/US/Europe 7500 kms / 12 months. All source values are retained; applicable interval needs source clarification."
+    },
+    {
+      "question_id": "Q0359",
+      "categories": [
+        "terminology",
+        "source_wording"
+      ],
+      "term_ids": [
+        "ELE-T02"
+      ],
+      "disposition": "Расшифровка HEGO здесь malformed: Exhaut и отсутствие sensor сохраняются. Корректное имя датчика дано отдельно как термин, не как молчаливое исправление этой ячейки. Основание блокировки: GLOSS-S1: source Hego expansion is “Heated Exhaut Gas Oxygen”, with malformed Exhaut and no sensor noun; exact source/PDF text retained. Intended technical expansion requires clarification, not an inferred replacement."
+    }
+  ]
+}

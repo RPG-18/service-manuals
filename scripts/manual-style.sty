@@ -1,0 +1,122 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{manual-style}[2026/11/19 Source-inspired service manual presentation]
+\RequirePackage{fontspec}
+\setmainfont{Arial Narrow}[Path=/System/Library/Fonts/Supplemental/,Extension=.ttf,UprightFont=*,BoldFont=* Bold,ItalicFont=* Italic,BoldItalicFont=* Bold Italic,Ligatures=TeXOff]
+\newfontfamily\manualdisplay{Georgia}[Path=/System/Library/Fonts/Supplemental/,Extension=.ttf,UprightFont=*,BoldFont=* Bold,ItalicFont=* Italic,BoldItalicFont=* Bold Italic,Ligatures=TeXOff]
+\newfontfamily\manualsymbols{Apple Symbols.ttf}[Path=/System/Library/Fonts/]
+\newfontfamily\manualunicode{Arial Unicode.ttf}[Path=/System/Library/Fonts/Supplemental/,Ligatures=TeXOff]
+\RequirePackage[a4paper,left=14mm,right=14mm,top=19mm,bottom=18mm,headheight=16pt,headsep=5mm]{geometry}
+\RequirePackage{graphicx,xcolor,tabularray,fancyhdr,needspace,pdflscape,multicol}
+% Keep physical PDF sheets in step with geometry, including continuation pages.
+% Unlike pdflscape, manuallandscape does not rotate the body or page furniture.
+\AddToHook{shipout/before}[manual-style/papersize]{%
+  \ifdefined\pagewidth
+    \pagewidth=\paperwidth \pageheight=\paperheight
+  \else\ifdefined\pdfpagewidth
+    \pdfpagewidth=\paperwidth \pdfpageheight=\paperheight
+  \fi\fi
+}
+\ifdefined\XeTeXversion
+  \AddToHook{shipout/background}[manual-style/papersize]{%
+    \special{papersize=\the\paperwidth,\the\paperheight}%
+  }
+\fi
+\newenvironment{manuallandscape}{%
+  \clearpage
+  \savegeometry{manual-before-landscape}%
+  \edef\manual@landscapewidth{\the\paperheight}%
+  \edef\manual@landscapeheight{\the\paperwidth}%
+  % newgeometry ignores paper-size keys and restores the original paper size;
+  % supply the layout size first, then change the physical sheet dimensions.
+  \newgeometry{layoutwidth=\manual@landscapewidth,layoutheight=\manual@landscapeheight,
+    left=14mm,right=14mm,top=19mm,bottom=18mm,headheight=16pt,headsep=5mm}%
+  \setlength{\paperwidth}{\manual@landscapewidth}%
+  \setlength{\paperheight}{\manual@landscapeheight}%
+}{%
+  % Ship every landscape continuation before restoring the preceding layout.
+  \loadgeometry{manual-before-landscape}%
+  % Output routines globally change column height; refresh it after this group's
+  % local geometry assignments unwind, before the first portrait page starts.
+  \aftergroup\Gm@changelayout
+}
+\definecolor{ink}{gray}{0.35}
+\definecolor{rulegray}{gray}{0.25}
+\definecolor{manualred}{RGB}{196,32,38}
+\definecolor{manualcoverbg}{RGB}{35,31,32}
+\definecolor{manualwarningbg}{RGB}{35,31,32}
+\definecolor{manualwarningfg}{gray}{1}
+\definecolor{manualcautionbg}{gray}{0.75}
+\definecolor{manualcautionfg}{gray}{0}
+\definecolor{manualnotebg}{gray}{1}
+\definecolor{manualnotefg}{gray}{0}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\columnsep}{12mm}
+\setlength{\multicolsep}{5pt}
+\setlength{\fboxrule}{0.5pt}
+\pagestyle{fancy}\fancyhf{}
+% The original uses an edge-to-edge heavy/light pair, not running header text.
+\fancyheadoffset[L,R]{14mm}
+% Explicit offsets make fancyhdr recompute each width from the current layout:
+% the header reaches the sheet edges; the footer spans only the text block.
+\fancyfootoffset[L,R]{0pt}
+\fancyhead[C]{\vbox{\hrule width\headwidth height8pt\kern2pt\hrule width\headwidth height2pt}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\newcommand{\manualsep}{\textcolor{manualred}{\rule[-1pt]{0.7pt}{8pt}}}
+\newcommand{\manualfooter}[1]{\fancyfoot[L]{\parbox[b]{0.91\textwidth}{\fontsize{6.5}{8}\selectfont #1}}\fancyfoot[R]{\manualsep\hspace{5pt}{\fontsize{9.5}{11.5}\selectfont\thepage}}}
+\manualfooter{ROYAL ENFIELD - INTERCEPTOR BEAR 650\ \manualsep\ СЕРВИСНОЕ РУКОВОДСТВО}
+\raggedbottom\raggedright
+\hyphenpenalty=300\exhyphenpenalty=300\emergencystretch=2em
+% A heading may wrap, but its lines (and rule) must never split between columns.
+\newcommand{\blockhead}[1]{%
+  \par\Needspace{3\baselineskip}\noindent
+  \parbox[t]{\linewidth}{\raggedright\bfseries #1\par}%
+  \par\nopagebreak\relax
+}
+\newcommand{\procedurehead}[1]{%
+  \par\Needspace{4\baselineskip}\noindent
+  \parbox[t]{\linewidth}{\raggedright\fontsize{10.5}{12.5}\selectfont\bfseries
+    #1\par\vspace{-2pt}\noindent\rule{\linewidth}{0.5pt}\par}%
+  \par\nopagebreak\relax
+}
+\newcommand{\sectionhead}[1]{%
+  \par\Needspace{4\baselineskip}\noindent
+  \parbox[t]{\linewidth}{\raggedright\fontsize{12}{14}\selectfont\bfseries
+    #1\par\vspace{-2pt}\noindent\rule{\linewidth}{0.5pt}\par}%
+  \par\nopagebreak\relax
+}
+\newcommand{\sourcehead}[2]{\par{\fontsize{6.5}{8}\selectfont\color{ink}Источник: физическая страница #1. #2}\par\smallskip}
+\newcommand{\nativefooter}[1]{\par{\fontsize{7}{9}\selectfont\color{ink}#1}\par}
+\newcommand{\fieldnote}[1]{\hyperref[notes-src#1]{\textsuperscript{†}}}
+\newcommand{\manualwarningbody}{\bfseries}
+\newcommand{\manualcautionbody}{\bfseries}
+\newcommand{\manualnotebody}{\itshape}
+% The caller supplies an already proven warning scope and an EN category.
+\newcommand{\manualwarning}[3]{%
+  \par\Needspace{30mm}\noindent\begingroup\setlength{\fboxsep}{0pt}%
+  \fbox{\begin{minipage}{\dimexpr\linewidth-2\fboxrule\relax}%
+    \setlength{\fboxsep}{3pt}%
+    \colorbox{manual#1bg}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\centering\color{manual#1fg}\bfseries\strut #2}}%
+    \par\nointerlineskip\hrule height0.5pt\relax\vspace{3pt}%
+    \noindent\hspace*{4pt}\begin{minipage}{\dimexpr\linewidth-8pt\relax}%
+      \csname manual#1body\endcsname #3\par
+    \end{minipage}\par\vspace{3pt}%
+  \end{minipage}}\endgroup\par
+}
+\newsavebox{\manualcaptionbox}
+\newcommand{\manualfigurelabel}[1]{%
+  \par\nopagebreak\begingroup\fontsize{8}{10}\selectfont\setlength{\fboxsep}{1.5pt}%
+  \sbox{\manualcaptionbox}{\strut #1}%
+  \noindent\hfill\fbox{\ifdim\wd\manualcaptionbox>\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{#1}%
+  \else\usebox{\manualcaptionbox}\fi}\par\endgroup
+}
+\newcommand{\manualstep}[2]{\par\begingroup\hangindent=1.1em\hangafter=1\noindent\makebox[1.1em][l]{#1}#2\par\endgroup}
+\newenvironment{manualcover}{\begin{titlepage}\pagecolor{manualcoverbg}\color{white}\thispagestyle{empty}}{\end{titlepage}\nopagecolor\color{black}}
+\DeclareTblrTemplate{contfoot-text}{ru}{Продолжение таблицы на следующей странице}
+\DeclareTblrTemplate{conthead-text}{ru}{Продолжение таблицы}
+\SetTblrTemplate{contfoot-text}{ru}
+\SetTblrTemplate{conthead-text}{ru}
+\SetTblrTemplate{caption-tag}{empty}
+\SetTblrTemplate{caption-sep}{empty}

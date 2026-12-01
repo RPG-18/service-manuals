@@ -1,0 +1,1 @@
+/translate-manual "manuals/shotgun-650-service-manual.pdf" new

@@ -1,0 +1,1682 @@
+{
+  "retrieved_at": "2026-11-15T09:01:06.625570+00:00",
+  "service": "Google Translate",
+  "endpoint": "https://translate.googleapis.com/translate_a/single",
+  "request_parameters": {
+    "client": "gtx",
+    "sl": "en",
+    "tl": "ru",
+    "dt": "t"
+  },
+  "scope": {
+    "unique_fragments": 17,
+    "native_fields": 19,
+    "physical_pages": 18,
+    "unique_contexts": 16,
+    "requests": 33,
+    "sent": "Only the 17 exact fragments and 16 short original text blocks containing them. No PDF or images."
+  },
+  "source_register": "artifacts/bear650-full-20261113-010323/terminology-application.json",
+  "source_register_sha256": "cbb6a358d8a0a2387e788b0d46914423ecd99186032de82f138e3697575bb35d",
+  "rules_sha256": "9cdc09e045bf611680bc48731bedb38ac111d06fc61257f09741278be2579911",
+  "source_page_hashes": {
+    "15": {
+      "en.json": "ae721081ac82976b25b1b91900c67e2f7bb8e09830799548465ae4b178dc5f3f",
+      "ru.json": "fedb22509fe371675b5b32a1277f463eec708e2db94ebb644b3b74e07a3c368f"
+    },
+    "166": {
+      "en.json": "dad4aa02733dc7953a2ba7d6fe609397bc7b95dc7d64f64f417c4dfa218b6c5c",
+      "ru.json": "374a007a1b9242a55836fc24bfb4a57e50066a774a004dbf5717fdac2b8fe74e"
+    },
+    "263": {
+      "en.json": "8ba60933a8b7c5ac45347caa26d4f95034ffe6df8ce1b735eea91c2b3406a075",
+      "ru.json": "f1c854672565b4be203a5f9358f54cb8258b1e842646fde2df24257329955a08"
+    },
+    "345": {
+      "en.json": "ea418d8fb6a88af71136b995071faac053a5294abbba0e274fe31d9cc0f06268",
+      "ru.json": "335c96b3b4b02b79320b4a1a0eaebff1a2198ef40364326b2a98d976c399b15e"
+    },
+    "353": {
+      "en.json": "0660a94f7df48b03a13ce2f38c0ad3b6e488c717914ff7c175ef3428d8af4768",
+      "ru.json": "284d43c07921806a94b5248e596c22bb8d988280c9f4ff4d9f300ecdfdfe48aa"
+    },
+    "369": {
+      "en.json": "99d12bf4e2526e6b4dd0ffe3f5874413d7a821ebb6ff1934cbc919f69ef163ee",
+      "ru.json": "699116b263d2e2fe603842d059e879289d14ccfb1a8a6fd2f796de205faf1881"
+    },
+    "370": {
+      "en.json": "383beea0d560315637acbc07ee44bdbf39396dbe6e89dc7c0e9e9b8f75c59577",
+      "ru.json": "8243f7069422cb3200f5e93eb9bef13d77f14241f3bf37a190031d03a66dbe46"
+    },
+    "371": {
+      "en.json": "19cc835e0f293a52e02512792271a2a8337ee9fb53525039c6b153abc34ae4a5",
+      "ru.json": "0268ef6543ed4e9f1f125d168de73c9bb0643668624733e1a667c6b0745cf905"
+    },
+    "372": {
+      "en.json": "6277dc9ee7f2d2e4c1cb54433aa474f56a25bea133777a8792ea5047d1cfd0f7",
+      "ru.json": "52089223f38eaae8c02b732a827ea390ea2b299576eb77d54105d1482ea1e7bd"
+    },
+    "374": {
+      "en.json": "33877b1f7a8bd21db1d42f2fe0080182f94f433bb8e6f87354c82ce8e73b5d2f",
+      "ru.json": "730df48abab7029a37455ffc40ef25f11bfdd3baf54d3c7fcdc9969f400b56d4"
+    },
+    "499": {
+      "en.json": "6bbeb5d24ec31c2bde87c1c19ee11ae893ac47eb8381e630137618c2a4dc3e75",
+      "ru.json": "db40f8ae7345b80f392060f133ab5c80567f93c7d5c2c42112e347a6a08d208e"
+    },
+    "515": {
+      "en.json": "61773c5210fdbf21a5757a087209504d7889563dce26fc52992be02806713b6d",
+      "ru.json": "d95ea2b3ec8715e7d843758ec75e8dc539e1c34bffc6c2867a6a3ac96d01c9ae"
+    },
+    "601": {
+      "en.json": "4a8914e29125a6b06623336e13cd38582476d7562b8e51ec3e23745e4d45664a",
+      "ru.json": "3f2b7f328128eee0f4f985059499dd3c4017d084e26fc05a904d3a707230894f"
+    },
+    "665": {
+      "en.json": "0cf35081bfd673ea3928d6dda258aab8c78869712a765aad9c5663c357dee7be",
+      "ru.json": "e91048b4aceffa58c1b24b1bdbbf2f16c4b9017d190c813b3362e0e4baf0cbda"
+    },
+    "668": {
+      "en.json": "396e84f8cf31aa311fd158231f55ac870ca9b41adc6af5ce61a0a3f7e8842f14",
+      "ru.json": "b19ec4b197674458e0f303325b9e60857a761e398d8e63aaf0a33020f3ad5c81"
+    },
+    "703": {
+      "en.json": "c4437cc2ba7da33f34bb17f3ac467527c7bb4ccaa0c8f30444b0823b94662984",
+      "ru.json": "6e2e857bc433fd59e219aababd8b64f846e8352562327ab38f50c2217e4a4f75"
+    },
+    "710": {
+      "en.json": "2137a040528862f55993509989395b7c264891f85bcb9e65b7015a5acabe667f",
+      "ru.json": "b68539d065eb240459d48924d4b9ac88494e0367122173db2f154c4ac1c33898"
+    },
+    "755": {
+      "en.json": "62625bab01e5962d2d45c94699ccba9c367e6150ee7463c49f5c0578c8aad0ea",
+      "ru.json": "d5ffb0c71c989ab5c5ec13da3c61e518bdb6c95cd66a1d57341b3cdaf71eae7f"
+    }
+  },
+  "review_method": "self_review_of_machine_translation_not_independent_review",
+  "applied_to_manual": false,
+  "source_blockers_resolved": 0,
+  "response_storage": "Parsed JSON responses as returned through the static reader; not a byte-for-byte HTTP recording.",
+  "words": [
+    {
+      "source": "CONTA",
+      "google_translation": "КОНТА",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=CONTA",
+      "response_json": [
+        [
+          [
+            "КОНТА",
+            "CONTA",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "assessment": "не восстановлено",
+      "note": "Контекст даёт «ЗАПЕЧАТАННЫЙ КОНТА», а не достоверное восстановление оборванного слова.",
+      "occurrences": [
+        {
+          "physical_page": 374,
+          "pointer": "/texts/7/text"
+        }
+      ]
+    },
+    {
+      "source": "CONTA…",
+      "google_translation": "КОНТА…",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=CONTA%E2%80%A6",
+      "response_json": [
+        [
+          [
+            "КОНТА…",
+            "CONTA…",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "assessment": "не восстановлено",
+      "note": "Google лишь транслитерирует CONTA…; конец слова и исходное требование не восстановлены.",
+      "occurrences": [
+        {
+          "physical_page": 369,
+          "pointer": "/texts/17/text"
+        },
+        {
+          "physical_page": 370,
+          "pointer": "/texts/2/text"
+        },
+        {
+          "physical_page": 371,
+          "pointer": "/texts/17/text"
+        },
+        {
+          "physical_page": 372,
+          "pointer": "/texts/3/text"
+        }
+      ]
+    },
+    {
+      "source": "Ensure",
+      "google_translation": "Гарантировать",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=Ensure",
+      "response_json": [
+        [
+          [
+            "Гарантировать",
+            "Ensure",
+            null,
+            null,
+            10
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "assessment": "обычный глагол понятен, инструкция неполна",
+      "note": "В контексте: «Проверьте уплотнительные кольца (a) и (b).» Вариант полезен для формулировки, но не указывает отсутствующее состояние колец или критерий проверки.",
+      "occurrences": [
+        {
+          "physical_page": 668,
+          "pointer": "/texts/19/text"
+        }
+      ]
+    },
+    {
+      "source": "Exhaut",
+      "google_translation": "Выхлоп",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=Exhaut",
+      "response_json": [
+        [
+          [
+            "Выхлоп",
+            "Exhaut",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "assessment": "предположение об опечатке",
+      "note": "Отдельно получено «Выхлоп». Контекст: «Кислород с подогревом выхлопных газов»; гипотеза exhaust правдоподобна, но ошибка исходного определения не разрешена.",
+      "occurrences": [
+        {
+          "physical_page": 755,
+          "pointer": "/tables/1/data/table_cells/9/text"
+        }
+      ]
+    },
+    {
+      "source": "FR",
+      "google_translation": "фр.",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=FR",
+      "response_json": [
+        [
+          [
+            "фр.",
+            "FR",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "assessment": "не восстановлено",
+      "note": "В контексте остаётся FR; DOT ошибочно переведено как «ТОЧКУ».",
+      "occurrences": [
+        {
+          "physical_page": 374,
+          "pointer": "/texts/7/text"
+        }
+      ]
+    },
+    {
+      "source": "FR…",
+      "google_translation": "ПТ…",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=FR%E2%80%A6",
+      "response_json": [
+        [
+          [
+            "ПТ…",
+            "FR…",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "assessment": "не восстановлено",
+      "note": "Контекст не восстанавливает FR…; одновременно Google переводит защищённое DOT как «ТОЧКА».",
+      "occurrences": [
+        {
+          "physical_page": 369,
+          "pointer": "/texts/17/text"
+        },
+        {
+          "physical_page": 370,
+          "pointer": "/texts/2/text"
+        },
+        {
+          "physical_page": 371,
+          "pointer": "/texts/17/text"
+        },
+        {
+          "physical_page": 372,
+          "pointer": "/texts/3/text"
+        }
+      ]
+    },
+    {
+      "source": "Sprang",
+      "google_translation": "Спранг",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=Sprang",
+      "response_json": [
+        [
+          [
+            "Спранг",
+            "Sprang",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "assessment": "не применять",
+      "note": "В контексте Google пишет «пружина»; тождество Sprang и конкретной детали не подтверждено.",
+      "occurrences": [
+        {
+          "physical_page": 15,
+          "pointer": "/texts/70/text"
+        }
+      ]
+    },
+    {
+      "source": "button heat",
+      "google_translation": "кнопка обогрева",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=button+heat",
+      "response_json": [
+        [
+          [
+            "кнопка обогрева",
+            "button heat",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "assessment": "не применять",
+      "note": "В контексте: «болт нагрева кнопки», а также замена латинских M6/(a) на кириллические М6/(а). Вид головки не установлен.",
+      "occurrences": [
+        {
+          "physical_page": 703,
+          "pointer": "/texts/6/text"
+        }
+      ]
+    },
+    {
+      "source": "cap crew",
+      "google_translation": "кепка экипажа",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=cap+crew",
+      "response_json": [
+        [
+          [
+            "кепка экипажа",
+            "cap crew",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "assessment": "не применять",
+      "note": "В контексте Google предлагает снять «шестигранную головку», потеряв название крепежа. Не подтверждает предполагаемое cap screw.",
+      "occurrences": [
+        {
+          "physical_page": 665,
+          "pointer": "/texts/7/text"
+        }
+      ]
+    },
+    {
+      "source": "cub washers",
+      "google_translation": "шайбы для детенышей",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=cub+washers",
+      "response_json": [
+        [
+          [
+            "шайбы для детенышей",
+            "cub washers",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "assessment": "не уточняет термин",
+      "note": "В контексте Google даёт «монтажные шайбы», опуская cub. Общее слово washers уже переведено; форма/тип шайбы остаётся неясным.",
+      "occurrences": [
+        {
+          "physical_page": 345,
+          "pointer": "/tables/0/data/table_cells/13/text"
+        },
+        {
+          "physical_page": 345,
+          "pointer": "/tables/0/data/table_cells/14/text"
+        }
+      ]
+    },
+    {
+      "source": "distraction",
+      "google_translation": "отвлечение",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=distraction",
+      "response_json": [
+        [
+          [
+            "отвлечение",
+            "distraction",
+            null,
+            null,
+            10
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "assessment": "не применять",
+      "note": "В контексте получено «отвлекающие факторы» как дефект отражателя. Это не пригодный технический критерий замены.",
+      "occurrences": [
+        {
+          "physical_page": 710,
+          "pointer": "/texts/18/text"
+        }
+      ]
+    },
+    {
+      "source": "drive shaft push",
+      "google_translation": "толкание приводного вала",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=drive+shaft+push",
+      "response_json": [
+        [
+          [
+            "толкание приводного вала",
+            "drive shaft push",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "assessment": "не применять",
+      "note": "В контексте получено «толкатель приводного вала». Тип детали из повреждённого push не установлен.",
+      "occurrences": [
+        {
+          "physical_page": 353,
+          "pointer": "/tables/0/data/table_cells/17/text"
+        }
+      ]
+    },
+    {
+      "source": "frame bed axle",
+      "google_translation": "ось каркасной кровати",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=frame+bed+axle",
+      "response_json": [
+        [
+          [
+            "ось каркасной кровати",
+            "frame bed axle",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "assessment": "контекстный кандидат",
+      "note": "В предложении получено «ось станины рамы». Буквальное название, не подтверждение конструкции или идентичности крепежа.",
+      "occurrences": [
+        {
+          "physical_page": 166,
+          "pointer": "/texts/2/text"
+        }
+      ]
+    },
+    {
+      "source": "journal beari",
+      "google_translation": "журнал медвежонок",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=journal+beari",
+      "response_json": [
+        [
+          [
+            "журнал медвежонок",
+            "journal beari",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "assessment": "предположение о повреждённом слове",
+      "note": "В контексте получено «подшипник шейки балансирного вала». Ответ достраивает beari; утраченный хвост исходника не восстановлен доказательством.",
+      "occurrences": [
+        {
+          "physical_page": 263,
+          "pointer": "/texts/2/text"
+        }
+      ]
+    },
+    {
+      "source": "ower",
+      "google_translation": "цветок",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=ower",
+      "response_json": [
+        [
+          [
+            "цветок",
+            "ower",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "assessment": "не применять",
+      "note": "В контексте Google пишет «в траверсе правой розетки». Положение траверсы не установлено.",
+      "occurrences": [
+        {
+          "physical_page": 515,
+          "pointer": "/texts/13/text"
+        }
+      ]
+    },
+    {
+      "source": "tapper",
+      "google_translation": "тапер",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=tapper",
+      "response_json": [
+        [
+          [
+            "тапер",
+            "tapper",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "assessment": "предположение об опечатке",
+      "note": "В контексте получено «конического роликоподшипника». Это подсказка к возможному taper, но не подтверждение исправления tapper; предложение также неверно передаёт headstock и назначение специнструмента.",
+      "occurrences": [
+        {
+          "physical_page": 499,
+          "pointer": "/texts/1/text"
+        }
+      ]
+    },
+    {
+      "source": "which effectively from locking",
+      "google_translation": "что эффективно от блокировки",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=which+effectively+from+locking",
+      "response_json": [
+        [
+          [
+            "что эффективно от блокировки",
+            "which effectively from locking",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "assessment": "достроена отсутствующая связь",
+      "note": "В контексте Google добавляет «предотвращает блокировку». В исходном фрагменте нет такого сказуемого; автоматически переносить нельзя.",
+      "occurrences": [
+        {
+          "physical_page": 601,
+          "pointer": "/texts/10/text"
+        }
+      ]
+    }
+  ],
+  "contexts": [
+    {
+      "source": "Check the Kick start and Self starting to ensure Battery and Sprang",
+      "google_translation": "Проверьте кикстартер и самозапуск, чтобы убедиться, что аккумулятор и пружина",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=Check+the+Kick+start+and+Self+starting+to+ensure+Battery+and+Sprang",
+      "response_json": [
+        [
+          [
+            "Проверьте кикстартер и самозапуск, чтобы убедиться, что аккумулятор и пружина",
+            "Check the Kick start and Self starting to ensure Battery and Sprang",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "occurrences": [
+        {
+          "physical_page": 15,
+          "pointer": "/texts/70/text"
+        }
+      ]
+    },
+    {
+      "source": "Loosen and remove frame bed axle (M10) (a) along with washer from RH top mainframe.",
+      "google_translation": "Ослабьте и снимите ось станины рамы (M10) (a) вместе с шайбой с правой верхней части основной рамы.",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=Loosen+and+remove+frame+bed+axle+%28M10%29+%28a%29+along+with+washer+from+RH+top+mainframe.",
+      "response_json": [
+        [
+          [
+            "Ослабьте и снимите ось станины рамы (M10) (a) вместе с шайбой с правой верхней части основной рамы.",
+            "Loosen and remove frame bed axle (M10) (a) along with washer from RH top mainframe.",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "occurrences": [
+        {
+          "physical_page": 166,
+          "pointer": "/texts/2/text"
+        }
+      ]
+    },
+    {
+      "source": "Hence, balancer shaft journal beari",
+      "google_translation": "Следовательно, подшипник шейки балансирного вала",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=Hence%2C+balancer+shaft+journal+beari",
+      "response_json": [
+        [
+          [
+            "Следовательно, подшипник шейки балансирного вала",
+            "Hence, balancer shaft journal beari",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "occurrences": [
+        {
+          "physical_page": 263,
+          "pointer": "/texts/2/text"
+        }
+      ]
+    },
+    {
+      "source": "Inspect silencer (LH/ RH) mountings, mounting cub washers and brackets for cracks OR loose ends. Inspect if tightening torque with cylinder head and silencer pipe brackets to frame torque is as per specs",
+      "google_translation": "Осмотрите крепления глушителя (левый/правый), монтажные шайбы и кронштейны на наличие трещин ИЛИ незакрепленных концов. Проверьте, соответствует ли момент затяжки кронштейнов головки блока цилиндров и трубы глушителя к раме техническим характеристикам.",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=Inspect+silencer+%28LH%2F+RH%29+mountings%2C+mounting+cub+washers+and+brackets+for+cracks+OR+loose+ends.+Inspect+if+tightening+torque+with+cylinder+head+and+silencer+pipe+brackets+to+frame+torque+is+as+per+specs",
+      "response_json": [
+        [
+          [
+            "Осмотрите крепления глушителя (левый/правый), монтажные шайбы и кронштейны на наличие трещин ИЛИ незакрепленных концов. ",
+            "Inspect silencer (LH/ RH) mountings, mounting cub washers and brackets for cracks OR loose ends. ",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ],
+          [
+            "Проверьте, соответствует ли момент затяжки кронштейнов головки блока цилиндров и трубы глушителя к раме техническим характеристикам.",
+            "Inspect if tightening torque with cylinder head and silencer pipe brackets to frame torque is as per specs",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "occurrences": [
+        {
+          "physical_page": 345,
+          "pointer": "/tables/0/data/table_cells/13/text"
+        }
+      ]
+    },
+    {
+      "source": "Ensure silencer (LH/ RH) mountings points, mounting cub washers and brackets are free of cracks OR loose ends. Tighten all mounting fasteners to specified torque. Ensure exhaust pipe mounting flange nuts are correctly tightened to cylinder head.",
+      "google_translation": "Убедитесь, что в точках крепления глушителя (левый/правый), монтажных шайбах и кронштейнах нет трещин ИЛИ незакрепленных концов. Затяните все крепежные детали с указанным моментом затяжки. Убедитесь, что гайки фланца крепления выхлопной трубы правильно затянуты на головке блока цилиндров.",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=Ensure+silencer+%28LH%2F+RH%29+mountings+points%2C+mounting+cub+washers+and+brackets+are+free+of+cracks+OR+loose+ends.+Tighten+all+mounting+fasteners+to+specified+torque.+Ensure+exhaust+pipe+mounting+flange+nuts+are+correctly+tightened+to+cylinder+head.",
+      "response_json": [
+        [
+          [
+            "Убедитесь, что в точках крепления глушителя (левый/правый), монтажных шайбах и кронштейнах нет трещин ИЛИ незакрепленных концов. ",
+            "Ensure silencer (LH/ RH) mountings points, mounting cub washers and brackets are free of cracks OR loose ends. ",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ],
+          [
+            "Затяните все крепежные детали с указанным моментом затяжки. ",
+            "Tighten all mounting fasteners to specified torque. ",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ],
+          [
+            "Убедитесь, что гайки фланца крепления выхлопной трубы правильно затянуты на головке блока цилиндров.",
+            "Ensure exhaust pipe mounting flange nuts are correctly tightened to cylinder head.",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "occurrences": [
+        {
+          "physical_page": 345,
+          "pointer": "/tables/0/data/table_cells/14/text"
+        }
+      ]
+    },
+    {
+      "source": "Remove, inspect and replace drive shaft push.",
+      "google_translation": "Снимите, осмотрите и замените толкатель приводного вала.",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=Remove%2C+inspect+and+replace+drive+shaft+push.",
+      "response_json": [
+        [
+          [
+            "Снимите, осмотрите и замените толкатель приводного вала.",
+            "Remove, inspect and replace drive shaft push.",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "occurrences": [
+        {
+          "physical_page": 353,
+          "pointer": "/tables/0/data/table_cells/17/text"
+        }
+      ]
+    },
+    {
+      "source": "… ONLY DOT … / BRAKE FLUID FR… / A SEALED CONTA…",
+      "google_translation": "… ТОЛЬКО ТОЧКА … / ТОРМОЗНАЯ ЖИДКОСТЬ FR… / ГЕРМЕТИЧНАЯ КОНТА…",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=%E2%80%A6+ONLY+DOT+%E2%80%A6+%2F+BRAKE+FLUID+FR%E2%80%A6+%2F+A+SEALED+CONTA%E2%80%A6",
+      "response_json": [
+        [
+          [
+            "… ТОЛЬКО ТОЧКА … / ТОРМОЗНАЯ ЖИДКОСТЬ FR… / ГЕРМЕТИЧНАЯ КОНТА…",
+            "… ONLY DOT … / BRAKE FLUID FR… / A SEALED CONTA…",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "occurrences": [
+        {
+          "physical_page": 369,
+          "pointer": "/texts/17/text"
+        },
+        {
+          "physical_page": 370,
+          "pointer": "/texts/2/text"
+        },
+        {
+          "physical_page": 371,
+          "pointer": "/texts/17/text"
+        },
+        {
+          "physical_page": 372,
+          "pointer": "/texts/3/text"
+        }
+      ]
+    },
+    {
+      "source": "FILLER CAP\nBEFORE REMOVING\nUSE ONLY DOT\nBRAKE FLUID FR\nA SEALED CONTA",
+      "google_translation": "КРЫШКА НАЛИВНОЙ ЗАПРАВКИ\nПЕРЕД УДАЛЕНИЕМ\nИСПОЛЬЗУЙТЕ ТОЛЬКО ТОЧКУ\nТОРМОЗНАЯ ЖИДКОСТЬ FR\nЗАПЕЧАТАННЫЙ КОНТА",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=FILLER+CAP%0ABEFORE+REMOVING%0AUSE+ONLY+DOT%0ABRAKE+FLUID+FR%0AA+SEALED+CONTA",
+      "response_json": [
+        [
+          [
+            "КРЫШКА НАЛИВНОЙ ЗАПРАВКИ\n",
+            "FILLER CAP\n",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ],
+                true
+              ]
+            ]
+          ],
+          [
+            "ПЕРЕД УДАЛЕНИЕМ\n",
+            "BEFORE REMOVING\n",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ],
+                true
+              ]
+            ]
+          ],
+          [
+            "ИСПОЛЬЗУЙТЕ ТОЛЬКО ТОЧКУ\n",
+            "USE ONLY DOT\n",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ],
+                true
+              ]
+            ]
+          ],
+          [
+            "ТОРМОЗНАЯ ЖИДКОСТЬ FR\n",
+            "BRAKE FLUID FR\n",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ],
+                true
+              ]
+            ]
+          ],
+          [
+            "ЗАПЕЧАТАННЫЙ КОНТА",
+            "A SEALED CONTA",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "occurrences": [
+        {
+          "physical_page": 374,
+          "pointer": "/texts/7/text"
+        }
+      ]
+    },
+    {
+      "source": "Top headstock tube ball bearing outer race and bottom headstock tapper roller bearing outer race removing special tool.",
+      "google_translation": "Снять наружное кольцо шарикового подшипника верхней трубы передней бабки и наружное кольцо конического роликоподшипника нижней бабки, сняв специальный инструмент.",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=Top+headstock+tube+ball+bearing+outer+race+and+bottom+headstock+tapper+roller+bearing+outer+race+removing+special+tool.",
+      "response_json": [
+        [
+          [
+            "Снять наружное кольцо шарикового подшипника верхней трубы передней бабки и наружное кольцо конического роликоподшипника нижней бабки, сняв специальный инструмент.",
+            "Top headstock tube ball bearing outer race and bottom headstock tapper roller bearing outer race removing special tool.",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "occurrences": [
+        {
+          "physical_page": 499,
+          "pointer": "/texts/1/text"
+        }
+      ]
+    },
+    {
+      "source": "Locate and tighten 4 Nos.cap bolts (M8) (a) into RHS ower yoke.",
+      "google_translation": "Найдите и затяните 4 болта № колпачка (M8) (a) в траверсе правой розетки.",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=Locate+and+tighten+4+Nos.cap+bolts+%28M8%29+%28a%29+into+RHS+ower+yoke.",
+      "response_json": [
+        [
+          [
+            "Найдите и затяните 4 болта № колпачка (M8) (a) в траверсе правой розетки.",
+            "Locate and tighten 4 Nos.cap bolts (M8) (a) into RHS ower yoke.",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "occurrences": [
+        {
+          "physical_page": 515,
+          "pointer": "/texts/13/text"
+        }
+      ]
+    },
+    {
+      "source": "Whenever front and/or rear brakes are applied with great force/suddenly, the braking management system gets input of the wheels speed through a wheel speed sensor and commands the modulator in the braking system to modulate the hydraulic fluid force such that the brake pads do not lock on the brake disc which effectively from locking and provide better traction to prevent the motor cycle from shifting and/or loss of control.",
+      "google_translation": "Всякий раз, когда передние и/или задние тормоза задействуются с большой силой/внезапно, система управления торможением получает информацию о скорости колес через датчик скорости колеса и дает команду модулятору в тормозной системе модулировать силу гидравлической жидкости таким образом, чтобы тормозные колодки не блокировались на тормозном диске, который эффективно предотвращает блокировку и обеспечивает лучшее сцепление, предотвращая смещение мотоцикла и/или потерю управления.",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=Whenever+front+and%2For+rear+brakes+are+applied+with+great+force%2Fsuddenly%2C+the+braking+management+system+gets+input+of+the+wheels+speed+through+a+wheel+speed+sensor+and+commands+the+modulator+in+the+braking+system+to+modulate+the+hydraulic+fluid+force+such+that+the+brake+pads+do+not+lock+on+the+brake+disc+which+effectively+from+locking+and+provide+better+traction+to+prevent+the+motor+cycle+from+shifting+and%2For+loss+of+control.",
+      "response_json": [
+        [
+          [
+            "Всякий раз, когда передние и/или задние тормоза задействуются с большой силой/внезапно, система управления торможением получает информацию о скорости колес через датчик скорости колеса и дает команду модулятору в тормозной системе модулировать силу гидравлической жидкости таким образом, чтобы тормозные колодки не блокировались на тормозном диске, который эффективно предотвращает блокировку и обеспечивает лучшее сцепление, предотвращая смещение мотоцикла и/или потерю управления.",
+            "Whenever front and/or rear brakes are applied with great force/suddenly, the braking management system gets input of the wheels speed through a wheel speed sensor and commands the modulator in the braking system to modulate the hydraulic fluid force such that the brake pads do not lock on the brake disc which effectively from locking and provide better traction to prevent the motor cycle from shifting and/or loss of control.",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "occurrences": [
+        {
+          "physical_page": 601,
+          "pointer": "/texts/10/text"
+        }
+      ]
+    },
+    {
+      "source": "Loosen and remove hex head cap crew (M6) (a) from side stand switch .",
+      "google_translation": "Ослабьте и снимите шестигранную головку (M6) (a) с переключателя боковой подставки.",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=Loosen+and+remove+hex+head+cap+crew+%28M6%29+%28a%29+from+side+stand+switch+.",
+      "response_json": [
+        [
+          [
+            "Ослабьте и снимите шестигранную головку (M6) (a) с переключателя боковой подставки.",
+            "Loosen and remove hex head cap crew (M6) (a) from side stand switch .",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "occurrences": [
+        {
+          "physical_page": 665,
+          "pointer": "/texts/7/text"
+        }
+      ]
+    },
+    {
+      "source": "Ensure the O-rings (a) and (b).",
+      "google_translation": "Проверьте уплотнительные кольца (a) и (b).",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=Ensure+the+O-rings+%28a%29+and+%28b%29.",
+      "response_json": [
+        [
+          [
+            "Проверьте уплотнительные кольца (a) и (b).",
+            "Ensure the O-rings (a) and (b).",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "occurrences": [
+        {
+          "physical_page": 668,
+          "pointer": "/texts/19/text"
+        }
+      ]
+    },
+    {
+      "source": "Remove the button heat bolt (M6) (a) from tail lamp housing.",
+      "google_translation": "Снимите болт нагрева кнопки (М6) (а) с корпуса заднего фонаря.",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=Remove+the+button+heat+bolt+%28M6%29+%28a%29+from+tail+lamp+housing.",
+      "response_json": [
+        [
+          [
+            "Снимите болт нагрева кнопки (М6) (а) с корпуса заднего фонаря.",
+            "Remove the button heat bolt (M6) (a) from tail lamp housing.",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "occurrences": [
+        {
+          "physical_page": 703,
+          "pointer": "/texts/6/text"
+        }
+      ]
+    },
+    {
+      "source": "Inspect and replace reflector if it has any damages and/or distraction.",
+      "google_translation": "Осмотрите и замените отражатель, если он имеет какие-либо повреждения и/или отвлекающие факторы.",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=Inspect+and+replace+reflector+if+it+has+any+damages+and%2For+distraction.",
+      "response_json": [
+        [
+          [
+            "Осмотрите и замените отражатель, если он имеет какие-либо повреждения и/или отвлекающие факторы.",
+            "Inspect and replace reflector if it has any damages and/or distraction.",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "occurrences": [
+        {
+          "physical_page": 710,
+          "pointer": "/texts/18/text"
+        }
+      ]
+    },
+    {
+      "source": "Heated Exhaut Gas Oxygen",
+      "google_translation": "Кислород с подогревом выхлопных газов",
+      "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=Heated+Exhaut+Gas+Oxygen",
+      "response_json": [
+        [
+          [
+            "Кислород с подогревом выхлопных газов",
+            "Heated Exhaut Gas Oxygen",
+            null,
+            null,
+            3,
+            null,
+            null,
+            [
+              []
+            ],
+            [
+              [
+                [
+                  "8e6adaf1f9ae06bcb9663531e5521abb",
+                  "en_ru_2023q1.md"
+                ]
+              ]
+            ]
+          ]
+        ],
+        null,
+        "en",
+        null,
+        null,
+        null,
+        null,
+        []
+      ],
+      "occurrences": [
+        {
+          "physical_page": 755,
+          "pointer": "/tables/1/data/table_cells/9/text"
+        }
+      ]
+    }
+  ]
+}

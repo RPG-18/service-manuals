@@ -1,0 +1,1740 @@
+{
+  "schema_version": 1,
+  "scope": {
+    "source_pdf": "manuals/INT Bear 650 Service manual- EURO V,ROW & USA - navigable.pdf",
+    "source_pdf_sha256_from_base_manifest": "299112315ec37163cb1bb9e4dd6589b49058b82ead16438554326c26dd02f914",
+    "source_pdf_digest_recomputed": false,
+    "source_layout": "references/layout/full-manual-layout.json",
+    "source_layout_sha256": "ec70fad1008fafa54ef33ec3f4bde4fe14ac779caa82da2e4cbebaf79ec864ae",
+    "base_run": "artifacts/bear650-full-20261113-010323",
+    "overlay_run": "artifacts/bear650-errata-reviewed-20261115-01",
+    "page_basis": "1-based physical source PDF page, never a printed Contents number or rebuilt PDF page",
+    "native_body_unchanged": true,
+    "review_method": "Native RU heading and Contents-field inspection; no new visual PDF/OCR review, compile or destination verification."
+  },
+  "contract": {
+    "entries": "Complete explicit replacement for automatic numbered-section_header TOC discovery; preserve list order.",
+    "ref": "Existing native self_ref in the selected RU document for page; hook every matching rendered native block, including label=text, not only section_header.",
+    "synthetic_false": "Add navigation at the native anchor; do not replace, renumber, suppress or duplicate its body text.",
+    "synthetic_true": "Insert the mapped title as a presentation-only heading immediately BEFORE the native anchor, add navigation there, then render the original native block unchanged.",
+    "title_source": "RFC 6901 JSON pointer in selected RU document for title_source.page. Synthetic titles remove Contents dot leaders only. Page 384 navigation alone takes the literal substring Руль.",
+    "destinations": "Compute rebuilt-PDF destinations during rendering; do not use source Contents page-number cells.",
+    "hierarchy": "section entries are actual major chapters or final standalone reference sections; subsection entries belong to the most recent section. No inferred numbering or third-level/component/step-list entries."
+  },
+  "source_ids": {
+    "7": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0007/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0007/ru.json",
+      "en_sha256": "a74baeac1fe895bdf42ada2e8098c2443e9b4e697a263a0e907ec1776459c92e",
+      "ru_sha256": "e35ef7379101e3dc706fd78585c9aca4d47210b0b17f8370159166ebf0e722e3"
+    },
+    "11": {
+      "en": "artifacts/bear650-errata-reviewed-20261115-01/pages/page-0011/en.json",
+      "ru": "artifacts/bear650-errata-reviewed-20261115-01/pages/page-0011/ru.json",
+      "en_sha256": "f153455e48a7193bcac126b84c627104d62dd0f831757ddc07025778d594646e",
+      "ru_sha256": "e5b65e70348cdbc1f973efa2ada91a1fbdf008662c8f27bdf380af0204bf1b6b"
+    },
+    "12": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0012/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0012/ru.json",
+      "en_sha256": "68c2aed46524af2c64f5eb0695e67376def73848fb5506b07e2d598a4874047d",
+      "ru_sha256": "ade9864c77ca6048b271bc63fe50468d1e9aabc24fcad70c58f0c09be77d7833"
+    },
+    "13": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0013/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0013/ru.json",
+      "en_sha256": "3693ca0a6ce02e12126872a066d0f251cf1c08e9f97f83b3997f931972533c50",
+      "ru_sha256": "839685a8a579e9f1ddf9d1a80b413567be24c02a7fb0d1dd43b4f97bd5ef2f71"
+    },
+    "14": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0014/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0014/ru.json",
+      "en_sha256": "8155d6bbc7b53ba5b0f8db761731ba8ee81df75696d4c65098f69602d5b4b215",
+      "ru_sha256": "e5f481b6ac98f5f4b19134158f29137fde449d61446e6cadd1f86800e955df12"
+    },
+    "25": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0025/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0025/ru.json",
+      "en_sha256": "6fba72c62310eea81cd043d9967ccfc4dec27e189e79eeac5db4b72f12423828",
+      "ru_sha256": "09d9068c7acfe9772180f99c02dbb5a3ca87bc99e50a5f9e3edc0619cb9f01e9"
+    },
+    "36": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0036/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0036/ru.json",
+      "en_sha256": "60bd0edfa8d42caefc608aadb6115c54b7c58686eb1d11d22a0e8b3ce7edb62d",
+      "ru_sha256": "7f175a8e55dae5bcf71cabb8881ae0755a68aa791f42c063c08722a56c2ba3df"
+    },
+    "45": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0045/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0045/ru.json",
+      "en_sha256": "d88478cb8fa291a8f0b8cd85d91853783d7370c201ef434b5b9697530e99415d",
+      "ru_sha256": "46d0c0f351b311683a0f401b34fcebe62946ee560692c78195f996edec161c30"
+    },
+    "48": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0048/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0048/ru.json",
+      "en_sha256": "7932ac72bbb2a5a956550a334f8bf7c47d9e8b0dbd39e1fb9369e45bfcac9060",
+      "ru_sha256": "985b59a9364f13d8383e55c7ba9ae3e1fe8d799f78232266a8b4c53f4f0de2f3"
+    },
+    "51": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0051/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0051/ru.json",
+      "en_sha256": "a4e8abcc4ac58f3dd79a683a24f38d83c3313ab7420998caa273027dbef05d68",
+      "ru_sha256": "a11619d0b95bd81afc5f6d78b4449e63d0dc4a4123de29c74daf8678386770c4"
+    },
+    "62": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0062/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0062/ru.json",
+      "en_sha256": "84d3a4316c309aa478f49fb6fa93342562b7f84d2adcb8866fcbe3c11f6331d0",
+      "ru_sha256": "36f2fa151dafb41e7a2a97881c1431cb38ac6906e411659c11e1a0a45e66606c"
+    },
+    "95": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0095/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0095/ru.json",
+      "en_sha256": "267e0338dd4959e4acb5293cf778a8f65a9280429fee4af8a13a96aa0d2980dc",
+      "ru_sha256": "ef2df55fbf6b59a37ef6720b0087ab8072cef1c964371904615fbc9b5b0e85fe"
+    },
+    "148": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0148/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0148/ru.json",
+      "en_sha256": "e9280492f8339519762b20281755a98924420d5ff2eaa9d644e79ef2d0a99da1",
+      "ru_sha256": "6834ea0ece31f131c105e55e2c9ffcb28876fb47896a1c202421ad77997355ec"
+    },
+    "179": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0179/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0179/ru.json",
+      "en_sha256": "a7968313e5c7d52cb7f9ac4ee130a65ebc7a74378e85d6d0cc630dd0334222d7",
+      "ru_sha256": "304130c2144ffc74b0372336b7542090850262727d7ccaee8c72e03e62331c2c"
+    },
+    "208": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0208/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0208/ru.json",
+      "en_sha256": "7283630bc177ad2f22218135949c20fe77992eaa887788cebc20dfb4aeeda310",
+      "ru_sha256": "05a52b34c5c15e139399c7a44534f0914fd1bbcb55c40612ba516120a80d0336"
+    },
+    "248": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0248/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0248/ru.json",
+      "en_sha256": "d4afcaf6c27eb1a745fb63d3c08ec7bbfe58170f9fb58a516243e5611702cbe5",
+      "ru_sha256": "ca56f2c10f20c015c648db2f5b1e2a4c0d622f5e4cd94799fe618506db25da95"
+    },
+    "260": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0260/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0260/ru.json",
+      "en_sha256": "e109d609fdb5c18598f94cbaf16711e8cca2abbee850033817953eea3fb6b6ad",
+      "ru_sha256": "7fbf6f97a97577560766652fb834d22f75f3f23e85b0f78121697bffc35aec50"
+    },
+    "269": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0269/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0269/ru.json",
+      "en_sha256": "319d6ab516409fe877f21d7548c6d655330f19ede38a6d707fd0e2edf287bcf2",
+      "ru_sha256": "9a9cb2ee3ba748191216e40d1c81b5f9b356432049588e48c53252b2e49b8c47"
+    },
+    "334": {
+      "en": "artifacts/bear650-errata-reviewed-20261115-01/pages/page-0334/en.json",
+      "ru": "artifacts/bear650-errata-reviewed-20261115-01/pages/page-0334/ru.json",
+      "en_sha256": "715a3a34dd901f9835d02624f1ff8430ef1f9915dbdc57e03b37f6e0dae5f271",
+      "ru_sha256": "a7b20741fb93c267d0b4f9d17d1f43d02297eb7d6cff0586fbf305d399d4d243"
+    },
+    "354": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0354/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0354/ru.json",
+      "en_sha256": "72bc0f17bc8877edf0a1cbe0c95f8141a673977e66ade74db3b212e1b2eedb6e",
+      "ru_sha256": "37175014324bcd1800c6d762fd2e018619f4315628486bb6a269e23af71272cb"
+    },
+    "356": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0356/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0356/ru.json",
+      "en_sha256": "885fdf0c3a8058e671fb556594a55650501a48cd32e3b23dd09d80c685bc7b3c",
+      "ru_sha256": "8cce9778c4f3050c9279176e1ac64015e8cdcea1206a628bfde83d5c29f39d81"
+    },
+    "365": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0365/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0365/ru.json",
+      "en_sha256": "f6e9b28ca93ecc92cbf454c2f2754a09e272a316cdde0d099bbd10a180d6f7d2",
+      "ru_sha256": "b78476128739d81fbccda6642b261dff60746bf9bf655f5c75cadda82e270f35"
+    },
+    "366": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0366/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0366/ru.json",
+      "en_sha256": "5ec73d7b54721d6684cc0f99b25c4929df3f71355a2e482fc537bfa71e641741",
+      "ru_sha256": "29950203b2a12e2883d5a7289476da59e809cd470fff8adcd1946d62752907f8"
+    },
+    "384": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0384/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0384/ru.json",
+      "en_sha256": "9927f4402d15b58a0a944641f2b0f247028b1d2d592e2941dd48e862217aa054",
+      "ru_sha256": "dab05eb3d68337673911e0a1506950c5a735ab1401a77ab27da76d9a34cbddd9"
+    },
+    "400": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0400/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0400/ru.json",
+      "en_sha256": "3c8d0bdb5653e2b58a4bafcd1a863d291db9f3e288eaa665caeb2bcecb3dabf3",
+      "ru_sha256": "2c4ce06d03fa5cd11a9af47a75f30e1448b613d13f232228bc95eec8211dd45f"
+    },
+    "416": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0416/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0416/ru.json",
+      "en_sha256": "ef243f37804ae3b1e7eda19cca6fc9539bf83456b7ced28a2e3768eea78d810c",
+      "ru_sha256": "d1cf03a16287b4a151b0a74e0e1c9b98303645fc4583aab9809fd95bb993ede4"
+    },
+    "437": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0437/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0437/ru.json",
+      "en_sha256": "9029c7d155f0972f294da90f0e5b54a267b118e8142ba38af9bb0c5f635c0347",
+      "ru_sha256": "238ec035487a4bafcc710a3fae810031670c43a45e7488984fd5f266b7412b8c"
+    },
+    "456": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0456/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0456/ru.json",
+      "en_sha256": "5826b56a77582fc8f70ac667cd844311b37083ff55d5c5bb28da818e7c11549a",
+      "ru_sha256": "285dfc1e02b8f3843746e6ef01b7f3df208a37a401f9df8c74bd9326cdf00b80"
+    },
+    "467": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0467/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0467/ru.json",
+      "en_sha256": "fba56b0c559e3615d383bb3fcb76e235f585258350aef470a703415f4fc6841a",
+      "ru_sha256": "4e8b73eaf6cb2b8d7af26c21cce78e30c0dafd26a2209d8d44b8caa232607c4d"
+    },
+    "497": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0497/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0497/ru.json",
+      "en_sha256": "61a345baf1f3c9cf39c6a278a1c13c36dfc7fce1c8c6c0c3a01ec2e2d16be58e",
+      "ru_sha256": "145a03401aaaa6b70eaba514cfe7cb25687f20f7e19f449f34e86d0cd06ace56"
+    },
+    "525": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0525/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0525/ru.json",
+      "en_sha256": "bbe6522c418ef5df69cc5959c2f0db4c90decdd5851e16b28ec2260f14122a6f",
+      "ru_sha256": "76acea224c06586b67b6f111425e6ed8e8066367224d3f76ea8c88f719f4fb9f"
+    },
+    "543": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0543/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0543/ru.json",
+      "en_sha256": "1bb5b794ac90fb3b05757c7d55c2a84f42c61d2b30330d2386d791dd77f7ccf6",
+      "ru_sha256": "d530417f6035b79722e8e8d043763b8f614af66b47a37bd4a000e8dae1abd652"
+    },
+    "545": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0545/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0545/ru.json",
+      "en_sha256": "cf3b5e6609d487fec23b7b3f586ed97f21a04995fda4ec62237843f0c158d0d4",
+      "ru_sha256": "271a9aa41b7d687a75f6bb42faa1af29cfda9545276a7cd90979a47d7dc922c5"
+    },
+    "559": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0559/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0559/ru.json",
+      "en_sha256": "4ffa838d6da6519f47a78eb92cf99dc8602037e9f12620a60eafd6c0b5a9b035",
+      "ru_sha256": "685972365ff0ff5b7ae00e1d7b2f0f487cfddc22f03616083932cdb31a4e5ed0"
+    },
+    "560": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0560/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0560/ru.json",
+      "en_sha256": "5300a75d7b339090151c69bb939a09e3ad1c0d5bcf48298367f3746b6631ba34",
+      "ru_sha256": "ae8583b87bab0b19a048241fa542d1efb1482915e361e99671d677d18d4ed368"
+    },
+    "573": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0573/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0573/ru.json",
+      "en_sha256": "6e5b9a9b89484d227ab15bc61707c2506758036453f50163e3bf7137d615c912",
+      "ru_sha256": "fe878f491c6d1e9c23cf467e47e0dd7455433f7b6cbe6b5d7cde9c1158c3206a"
+    },
+    "579": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0579/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0579/ru.json",
+      "en_sha256": "b9f0823f61c565184ccb8c173590bd070c313fedeb8f64d1bcc334cabff2108a",
+      "ru_sha256": "a5aa61776dfba4aae96026f713f95143a1497e00f1cde0b33134edcd2032eff2"
+    },
+    "588": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0588/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0588/ru.json",
+      "en_sha256": "68d9b17d133f12ca9025ad9bc298b61b56fcfef3bd9c373ffa2b33855874880c",
+      "ru_sha256": "19a979e725ccc807d12e0880622851be67013eaf5e4d1c4f9a498d276a36cac4"
+    },
+    "595": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0595/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0595/ru.json",
+      "en_sha256": "4b44bde0e0c1e895540d2e1873f4e617460d66778a5473fb83206f37e9fbc1c8",
+      "ru_sha256": "b9ae8185d892d14c1281f96fc3acafa7a35ed4b33bd6042d046e435f62586baa"
+    },
+    "601": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0601/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0601/ru.json",
+      "en_sha256": "4a8914e29125a6b06623336e13cd38582476d7562b8e51ec3e23745e4d45664a",
+      "ru_sha256": "3f2b7f328128eee0f4f985059499dd3c4017d084e26fc05a904d3a707230894f"
+    },
+    "623": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0623/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0623/ru.json",
+      "en_sha256": "920bc1d7e69b0308bf8c77e8fb0d21a2387fca90f6c8102723f41b850125e64f",
+      "ru_sha256": "b7bcda44079f5a7ddd76296ee8d70216f34297123d474897d3f11775a0a800bd"
+    },
+    "629": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0629/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0629/ru.json",
+      "en_sha256": "5b363fb55150c10fb9e40f31c26edaa29f52004d51a918f809a0aec7593f2a1a",
+      "ru_sha256": "39ce453bfccb3e25b20b1657a0563632bf771bfb7a39c2cac6818e1408aec967"
+    },
+    "642": {
+      "en": "artifacts/bear650-errata-reviewed-20261115-01/pages/page-0642/en.json",
+      "ru": "artifacts/bear650-errata-reviewed-20261115-01/pages/page-0642/ru.json",
+      "en_sha256": "d7452055159798d83d2c3c43138be3df62738bb1ff2cb94e58c58971a68687c6",
+      "ru_sha256": "6628887b247d9d425e62e1b04c0caa2bfcfbec527c0c600f519b743e20dc488c"
+    },
+    "650": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0650/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0650/ru.json",
+      "en_sha256": "aa8ab82653db06b01020de025d0bf5af16ba246cb0703d6730bf1a0024c2082a",
+      "ru_sha256": "288922179c06b490f396b36bca27d9be222927e821df4105fe3fc7c436727c28"
+    },
+    "688": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0688/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0688/ru.json",
+      "en_sha256": "db5ab4cf581eeb34063da5e8a7d17fbebf3ecd0a57baec1db85c98bf5c5c45cf",
+      "ru_sha256": "f57d49adf3a8dfe0c9316f4c911026d180c695729e19976fa7b3ffa4c809f0e5"
+    },
+    "693": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0693/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0693/ru.json",
+      "en_sha256": "1a057a7096f6ee1a5659258dcbbbeb22bb8e027a267384752ed6abd3bddfd607",
+      "ru_sha256": "602c4acdc1c6208544bd79e0500b7384632e84d6446098866a83c1d10115165a"
+    },
+    "695": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0695/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0695/ru.json",
+      "en_sha256": "897c425aa1a38bdd03eb027c27a86f99d0c68e5015831d6c41fb6394853095e4",
+      "ru_sha256": "efbfca3be7fd7208524e9700a70b6917b02db0371b5427750e655019364cb7c5"
+    },
+    "697": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0697/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0697/ru.json",
+      "en_sha256": "cdf3894bcd73843f4859583454b028a0bd81b0a86f3d3bbdcc0757d3ac758588",
+      "ru_sha256": "732ffeb0146378ad7e78a72b96672ca2b67939c5bd30e848862531f71603625b"
+    },
+    "698": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0698/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0698/ru.json",
+      "en_sha256": "1231b38d076d1eda8cdf97c4de6a6d069b08ddbf385349ad5c18d9e98b598a5e",
+      "ru_sha256": "b6d196d3392cd15dfacc71a963e3ce6722370067e894dad4e7230cf4e34ea3f7"
+    },
+    "699": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0699/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0699/ru.json",
+      "en_sha256": "27c38354d595def8bd132e8fa4ccfe144296663f99fcf57c0a395d9306f99de6",
+      "ru_sha256": "572b8764d7ff42c58cf3cafda1952a3d1590952f04f3f498e544b4c53bb81b3c"
+    },
+    "700": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0700/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0700/ru.json",
+      "en_sha256": "85c519fe67e301696cfc261647e32abfb6cca14e62b7e57805abe6c31fa70e64",
+      "ru_sha256": "488fc8b6b493471ea4d5c269b2eef704690e323959aaa980db7b3dc3b1bc862e"
+    },
+    "702": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0702/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0702/ru.json",
+      "en_sha256": "a366a0e701e543911c2174f5ed7e6030347f0182eb1ef4f35de1b382be2ed0fb",
+      "ru_sha256": "522e4e4613a54a8125e35e967c2c1d91b247045d831738a0850e1d008ef1fd52"
+    },
+    "703": {
+      "en": "artifacts/bear650-errata-reviewed-20261115-01/pages/page-0703/en.json",
+      "ru": "artifacts/bear650-errata-reviewed-20261115-01/pages/page-0703/ru.json",
+      "en_sha256": "3ab5e68bc4a184daadfa45c44dd25de73aee1895c96fd379cd9f8d465c60a97c",
+      "ru_sha256": "f7543498fafbd4c8240bd4ec3f2824a58d8453e5b57353a6635a15049934bc94"
+    },
+    "704": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0704/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0704/ru.json",
+      "en_sha256": "a53c7d2f6a8e8d6d573f37719d2c6cffa93e014a4395fb56fcdf0bcf799d8141",
+      "ru_sha256": "ad5719bd67a118fb5af3a43b66edfeee2645b69a9f245ee4dcb73730c2d7b6df"
+    },
+    "705": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0705/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0705/ru.json",
+      "en_sha256": "3e81c955625d5cc53280354af2c9a14e67b22e9132604799bb6c7ca635dc7815",
+      "ru_sha256": "6a2478940cd44942d72ba029a0d73906a1ce06f69e5990d3e76959f48a4eec70"
+    },
+    "711": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0711/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0711/ru.json",
+      "en_sha256": "40b3054acd2006398eda8dd29d2271412cd00d0e0b5ac97cdc1b5a6bf7dfb32c",
+      "ru_sha256": "c895def3faeb1b155af3cc29fc3023ff41cac13642956a20362c7cc0b8a1e53c"
+    },
+    "716": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0716/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0716/ru.json",
+      "en_sha256": "00f3121add29a18b5eec58fce89edc6d259bfcf385e3ca7b9765ff7c3ecab846",
+      "ru_sha256": "94aa5cba38d8ca4adf1f8a8484ed3339351dab0c7dd118b527c2596200f5b080"
+    },
+    "717": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0717/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0717/ru.json",
+      "en_sha256": "db1ebb7334225eb227a5be5fd0981a07d2bbd7861f9bc02b3f6bbbf83922de3b",
+      "ru_sha256": "19e639cbc27e0382d6295113c34481c57e08d8dcd89de2241924e92780946233"
+    },
+    "718": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0718/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0718/ru.json",
+      "en_sha256": "9c511566064d83e2a2e115d2d22d8829aaf8b47a3da764be0b7ac3162f5cadc4",
+      "ru_sha256": "cff7f1bd514a8beb40798cda52c9f1b2c26c17cabf350933acba9c9d55801d97"
+    },
+    "720": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0720/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0720/ru.json",
+      "en_sha256": "f7648b048bec8f0fce309068adf3cf4ee7fc182f353e8b5b4f225758042cb827",
+      "ru_sha256": "fde94b125db1b8370806fe73ef0f64496f555beaf3417c3f874c53452e4f8d04"
+    },
+    "722": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0722/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0722/ru.json",
+      "en_sha256": "2c4c8d53b43581ee408953f4ec0de93223b89602ec4536b71bc1c7b7fa44375c",
+      "ru_sha256": "d7d4ed5972d729f91e198b642d36929639f4a9bddf28af1907c487ff086150d8"
+    },
+    "723": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0723/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0723/ru.json",
+      "en_sha256": "c044f38ad570e329db706df387a2984e9af3f1777cccc636ee19c3d98035b28a",
+      "ru_sha256": "2248a8914c4726bc74de19713200f1ad0b70f9320f467914c79ced47b85c3bdd"
+    },
+    "724": {
+      "en": "artifacts/bear650-errata-reviewed-20261115-01/pages/page-0724/en.json",
+      "ru": "artifacts/bear650-errata-reviewed-20261115-01/pages/page-0724/ru.json",
+      "en_sha256": "f32e2c328723edfb57608e11a085347a103be0c92a8eee0e19a9641a2e81936f",
+      "ru_sha256": "19e8c7d02b032cdf4ae9df2489c269fba756636c28951c53330bee556068dd5b"
+    },
+    "725": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0725/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0725/ru.json",
+      "en_sha256": "0bb90a6ad4a23a9cf57e54cc07983ef59518714a67fa17b8544f9f40e0be6db2",
+      "ru_sha256": "38304d9b370f57092298c4081d7cda7047ddee32c880685fc3eb239c800fb3d9"
+    },
+    "727": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0727/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0727/ru.json",
+      "en_sha256": "5beb3e0906a867e7d6ea2f53dc95a006590047513a4a6a7a9b4188e1b8ec6df3",
+      "ru_sha256": "1ead72881f972c619271b02ec1c19893b3c3a96d254e20778c895b61b912203d"
+    },
+    "729": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0729/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0729/ru.json",
+      "en_sha256": "4d418b2f453f6e65bec234d10e5596127e37a650af324d59f6c8bccbbf9919c5",
+      "ru_sha256": "d5cb1bb8d26c99cc4708149ba9d0479d1f87f2802efce05483407191b9e23b6a"
+    },
+    "730": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0730/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0730/ru.json",
+      "en_sha256": "4e7c8e016d19846ce63ce6a17751dc3ea8f7e9ad1d54b165f257528bd677164e",
+      "ru_sha256": "c14e2e506f227e1b455f1ee283cd9076d26d2d1fca54ef61f78db690c512b588"
+    },
+    "731": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0731/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0731/ru.json",
+      "en_sha256": "979e1100b130e066fc06d9d04e23ebc6fbcfd30155b9733267519fbba5360357",
+      "ru_sha256": "c4f7d36e27a92f68efaae4af6d3ac23c2449006ab017cddb48498a183d3e244b"
+    },
+    "732": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0732/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0732/ru.json",
+      "en_sha256": "5d4547f9218d162e87c058b6465b1fe43b711df236cdab11025fcb46d75e4289",
+      "ru_sha256": "0c55ff75d26dece7089a65360ea88ebaad5a41d774346cad5c392ac0c7515275"
+    },
+    "733": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0733/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0733/ru.json",
+      "en_sha256": "7c45b9ed745a7b37d3a2faf3a4dfec31bf8162797615ce91a28f133155125482",
+      "ru_sha256": "7e7c5341b6e47a4a08aade6f5aa48ebe141162ce6520d6ebc8b7ff345ce53694"
+    },
+    "734": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0734/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0734/ru.json",
+      "en_sha256": "c45675702b4d80dde3fb099a52a8b67294df4f34759a24e6d9be9cce5ce29f99",
+      "ru_sha256": "79ca85f33e86ec3d4d4322193d3c2de020a8fadaf857b1302fb8267c7b17d695"
+    },
+    "735": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0735/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0735/ru.json",
+      "en_sha256": "27f0ab64f0eb6495c0622ec885398c9695953d058aa0eb709021cef957706934",
+      "ru_sha256": "03b12535b414973478b937db863c21a20332e72d0a02d6b322c7c76d6f127393"
+    },
+    "736": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0736/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0736/ru.json",
+      "en_sha256": "e88ebf8ddcc3a2e9de93f0beb5b7e93df45e0d3e0d22e93827f884837e94a4e1",
+      "ru_sha256": "17feb507f13439c49bff1eb0785604b10921e0dfd626bddda2cde2b9bebd8324"
+    },
+    "737": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0737/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0737/ru.json",
+      "en_sha256": "510513c73b9b0feaf6facaf639abcfcbd809f2c6ec155e42ef285fc390b17d10",
+      "ru_sha256": "e9234438184798259c6fb52493b06bbdc798d02456b9758bcb171d3573dae9de"
+    },
+    "740": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0740/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0740/ru.json",
+      "en_sha256": "59d44e1dd77a411a8cab5866391746f2b098ea9a4065c9817d7bf42ea9479459",
+      "ru_sha256": "2667b71b6ae5404e80501822b23c5f2d2b98305d1bef816fa14541dea7af0f22"
+    },
+    "744": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0744/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0744/ru.json",
+      "en_sha256": "89195e949379bf8375373aa23e6ec2025c2c1999a2a3c13f1f3949fbbb0b5d8f",
+      "ru_sha256": "e425db07d88742638f3c39653f2e94e19244be511c518c6202dc81eca1668d0e"
+    },
+    "747": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0747/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0747/ru.json",
+      "en_sha256": "ee9fad7e19468a0562d911fa1595cc9e8b91e56b69733a9fb7c2220e700862f6",
+      "ru_sha256": "a29f15050c8a37db8769e31cbd885494f34fd24ee259496ee23d76ef540ec4e2"
+    },
+    "751": {
+      "en": "artifacts/bear650-full-20261113-010323/pages/page-0751/en.json",
+      "ru": "artifacts/bear650-full-20261113-010323/pages/page-0751/ru.json",
+      "en_sha256": "a00113ad0745a219189729b68f3aef13f5143f0781facdb70a9fc91bc2c99c2a",
+      "ru_sha256": "fbfa59f238070a021129f9c7668e20f0237cca7953c871ecd69617e0a3d57290"
+    },
+    "755": {
+      "en": "artifacts/bear650-errata-reviewed-20261115-01/pages/page-0755/en.json",
+      "ru": "artifacts/bear650-errata-reviewed-20261115-01/pages/page-0755/ru.json",
+      "en_sha256": "0afa715cfed4e99706a21d77e6c832ef6a45ddf6d2f2b682335b2d2f7df2346b",
+      "ru_sha256": "fa46c09e9f38e85d710417615cf2334b9cc11fb9dfaff08b72994529091ac1fd"
+    }
+  },
+  "excluded_source_contents_pages": [
+    5,
+    6,
+    7,
+    8,
+    10,
+    24,
+    44,
+    58,
+    60,
+    61,
+    93,
+    94,
+    140,
+    141,
+    171,
+    172,
+    206,
+    207,
+    247,
+    259,
+    267,
+    268,
+    355,
+    365,
+    383,
+    399,
+    415,
+    436,
+    455,
+    466,
+    496,
+    524,
+    544,
+    558,
+    571,
+    572,
+    640,
+    641,
+    691,
+    692,
+    739
+  ],
+  "entries": [
+    {
+      "page": 11,
+      "ref": "#/texts/0",
+      "title": "1. Общая информация",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 11,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 1 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 11,
+      "ref": "#/texts/1",
+      "title": "1.1 Об этом руководстве",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 11,
+        "pointer": "/texts/1/text"
+      },
+      "reason": "Exact native heading within actual chapter 1 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 12,
+      "ref": "#/texts/0",
+      "title": "1.2 Как пользоваться этим руководством",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 12,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 1 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 13,
+      "ref": "#/texts/0",
+      "title": "1.3 Важная информация",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 13,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 1 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 13,
+      "ref": "#/texts/2",
+      "title": "1.4 Общие меры предосторожности",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 13,
+        "pointer": "/texts/2/text"
+      },
+      "reason": "Exact native heading within actual chapter 1 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 14,
+      "ref": "#/texts/0",
+      "title": "1.5 Перед обслуживанием",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 14,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 1 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 25,
+      "ref": "#/texts/0",
+      "title": "2. Технические характеристики",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 25,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 2 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 36,
+      "ref": "#/texts/0",
+      "title": "3. График периодического технического обслуживания (PMS)",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 36,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 3 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 45,
+      "ref": "#/texts/0",
+      "title": "4. Инструменты общего назначения и специальные инструменты",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 45,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 4 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 45,
+      "ref": "#/texts/1",
+      "title": "4.1 Инструменты общего назначения",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 45,
+        "pointer": "/texts/1/text"
+      },
+      "reason": "Exact native heading within actual chapter 4 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 48,
+      "ref": "#/texts/0",
+      "title": "4.2 Измерительные инструменты",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 48,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 4 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 51,
+      "ref": "#/texts/0",
+      "title": "4.3 Специальные инструменты",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 51,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 4 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 62,
+      "ref": "#/texts/0",
+      "title": "5. ДВИГАТЕЛЬ",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 62,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 5 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 62,
+      "ref": "#/texts/1",
+      "title": "5.1 Снятие компонентов с двигателя",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 62,
+        "pointer": "/texts/1/text"
+      },
+      "reason": "Exact native heading within actual chapter 5 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 95,
+      "ref": "#/texts/0",
+      "title": "5.2 Установка компонентов на двигатель",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 95,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 5 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 148,
+      "ref": "#/texts/0",
+      "title": "5.3 Снятие двигателя с основной рамы",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 148,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 5 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 179,
+      "ref": "#/texts/0",
+      "title": "5.4. УСТАНОВКА ДВИГАТЕЛЯ В РАМУ",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 179,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 5 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 208,
+      "ref": "#/texts/0",
+      "title": "5.5 Разборка двигателя",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 208,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 5 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 248,
+      "ref": "#/texts/0",
+      "title": "5.6 Проверка двигателя",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 248,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 5 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 260,
+      "ref": "#/texts/0",
+      "title": "5.7 Таблица подбора подшипников шеек валов",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 260,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 5 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 269,
+      "ref": "#/texts/0",
+      "title": "5.8 Сборка двигателя",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 269,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 5 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 334,
+      "ref": "#/texts/0",
+      "title": "5.9 Поиск и устранение неисправностей двигателя",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 334,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 5 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 354,
+      "ref": "#/texts/0",
+      "title": "6. ШАССИ",
+      "level": "section",
+      "synthetic": true,
+      "title_source": {
+        "page": 7,
+        "pointer": "/tables/0/data/table_cells/6/text"
+      },
+      "reason": "Chapter 6 has no native main heading. Insert the source-backed title before the native air-filter cover block at the actual chassis boundary; trim Contents dot leaders only."
+    },
+    {
+      "page": 356,
+      "ref": "#/texts/0",
+      "title": "6.1 Корпус воздушного фильтра в сборе",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 356,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 6 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 366,
+      "ref": "#/texts/0",
+      "title": "6.2 Тросы управления",
+      "level": "subsection",
+      "synthetic": true,
+      "title_source": {
+        "page": 365,
+        "pointer": "/tables/0/data/table_cells/2/text"
+      },
+      "reason": "Native body begins with Разборка and 6.2.1, but lacks 6.2. Insert the title from local RU Contents before the native Разборка anchor; trim dot leaders only; ignore printed page-number cells."
+    },
+    {
+      "page": 384,
+      "ref": "#/texts/0",
+      "title": "Руль",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 384,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Literal substring of native 19. Руль, inside chapter 6. Remove the wrong 19. prefix for navigation only; retain original body text unchanged. Do not invent 6.3 or export 19.2/19.3/19.7/19.8 or stray 9.6 as chapter sections."
+    },
+    {
+      "page": 400,
+      "ref": "#/texts/0",
+      "title": "6.4. Выпускные трубы и глушитель",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 400,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 6 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 416,
+      "ref": "#/texts/0",
+      "title": "6.5. Подножки/подставки/защита от попадания сари",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 416,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 6 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 437,
+      "ref": "#/texts/0",
+      "title": "6.6 Крылья/номерные знаки/поручень",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 437,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 6 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 456,
+      "ref": "#/texts/0",
+      "title": "6.7 Боковые панели и сиденье",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 456,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 6 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 467,
+      "ref": "#/texts/0",
+      "title": "6.8 Колёса",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 467,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 6 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 497,
+      "ref": "#/texts/0",
+      "title": "6.9 Подвеска",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 497,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 6 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 525,
+      "ref": "#/texts/0",
+      "title": "6.10. Подвеска USD",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 525,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 6 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 543,
+      "ref": "#/texts/0",
+      "title": "7. Топливная система",
+      "level": "section",
+      "synthetic": true,
+      "title_source": {
+        "page": 7,
+        "pointer": "/tables/0/data/table_cells/18/text"
+      },
+      "reason": "Chapter 7 has a native unnumbered cover but no main numbered heading. Insert the source-backed title before that cover; trim Contents dot leaders only."
+    },
+    {
+      "page": 545,
+      "ref": "#/texts/0",
+      "title": "7.1. Компоненты топливной системы",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 545,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 7 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 559,
+      "ref": "#/texts/0",
+      "title": "8. Система улавливания паров топлива (EVAP)",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 559,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 8 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 560,
+      "ref": "#/texts/19",
+      "title": "8.1. Система улавливания паров топлива (EVAP)",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 560,
+        "pointer": "/texts/19/text"
+      },
+      "reason": "Exact native heading within actual chapter 8 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 573,
+      "ref": "#/texts/0",
+      "title": "9. Тормоза и ABS",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 573,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 9 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 573,
+      "ref": "#/texts/2",
+      "title": "9.1. Передний тормоз",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 573,
+        "pointer": "/texts/2/text"
+      },
+      "reason": "Exact native heading within actual chapter 9 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 579,
+      "ref": "#/texts/0",
+      "title": "9.2. Задний тормоз",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 579,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 9 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 588,
+      "ref": "#/texts/19",
+      "title": "9.3. Задний тормоз",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 588,
+        "pointer": "/texts/19/text"
+      },
+      "reason": "Exact native heading within actual chapter 9 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 595,
+      "ref": "#/texts/14",
+      "title": "9.4. Тормоз — передний",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 595,
+        "pointer": "/texts/14/text"
+      },
+      "reason": "Exact native heading within actual chapter 9 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 601,
+      "ref": "#/texts/0",
+      "title": "9.5 Антиблокировочная тормозная система (ABS)",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 601,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 9 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 623,
+      "ref": "#/texts/0",
+      "title": "9.6. Прокачка гидравлической тормозной системы с помощью прибора DOL (передний и задний тормоза)",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 623,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 9 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 629,
+      "ref": "#/texts/0",
+      "title": "9.7. Прокачка тормозной системы",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 629,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 9 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 642,
+      "ref": "#/texts/0",
+      "title": "10. Система управления двигателем (EMS)",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 642,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 10 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 650,
+      "ref": "#/texts/0",
+      "title": "10.1 Система управления двигателем (EMS)",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 650,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 10 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 688,
+      "ref": "#/texts/0",
+      "title": "10.2. Процедура адаптации EMS",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 688,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 10 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 693,
+      "ref": "#/texts/0",
+      "title": "11. Электрооборудование",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 693,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 693,
+      "ref": "#/texts/2",
+      "title": "11.1 Клеммы аккумуляторной батареи",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 693,
+        "pointer": "/texts/2/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 693,
+      "ref": "#/texts/17",
+      "title": "11.2 Инструментальный ящик",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 693,
+        "pointer": "/texts/17/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 695,
+      "ref": "#/texts/0",
+      "title": "11.3 Поддон аккумуляторной батареи",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 695,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 695,
+      "ref": "#/texts/14",
+      "title": "11.4 Снятие отражателя фары из корпуса",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 695,
+        "pointer": "/texts/14/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 697,
+      "ref": "#/texts/0",
+      "title": "11.5 Адаптер USB типа C",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 697,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 697,
+      "ref": "#/texts/8",
+      "title": "11.6 Снятие указателей поворота с держателя фары",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 697,
+        "pointer": "/texts/8/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 698,
+      "ref": "#/texts/3",
+      "title": "11.7 Комбинация приборов в сборе",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 698,
+        "pointer": "/texts/3/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 699,
+      "ref": "#/texts/0",
+      "title": "11.8 Замок зажигания с блокировкой рулевого управления",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 699,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 699,
+      "ref": "#/texts/10",
+      "title": "11.9 Снятие звукового сигнала",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 699,
+        "pointer": "/texts/10/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 700,
+      "ref": "#/texts/0",
+      "title": "11.10 Снятие заднего фонаря",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 700,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 702,
+      "ref": "#/texts/11",
+      "title": "11.11 Задние указатели поворота",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 702,
+        "pointer": "/texts/11/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 703,
+      "ref": "#/texts/13",
+      "title": "11.12 Фонарь освещения номерного знака",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 703,
+        "pointer": "/texts/13/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 704,
+      "ref": "#/texts/3",
+      "title": "11.13 Реле стартера",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 704,
+        "pointer": "/texts/3/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 704,
+      "ref": "#/texts/13",
+      "title": "11.14 Блок RR",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 704,
+        "pointer": "/texts/13/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 705,
+      "ref": "#/texts/5",
+      "title": "11.15 Снятие жгута проводов в сборе",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 705,
+        "pointer": "/texts/5/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 711,
+      "ref": "#/texts/7",
+      "title": "11.16 Установка жгута проводов в сборе",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 711,
+        "pointer": "/texts/7/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 716,
+      "ref": "#/texts/36",
+      "title": "11.17 Блок RR",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 716,
+        "pointer": "/texts/36/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 717,
+      "ref": "#/texts/6",
+      "title": "11.18 Реле стартера",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 717,
+        "pointer": "/texts/6/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 718,
+      "ref": "#/texts/0",
+      "title": "11.19 Клеммы аккумуляторной батареи",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 718,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 718,
+      "ref": "#/texts/9",
+      "title": "11.20 Указатель поворота",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 718,
+        "pointer": "/texts/9/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 718,
+      "ref": "#/texts/16",
+      "title": "11.21 Задние указатели поворота",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 718,
+        "pointer": "/texts/16/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 720,
+      "ref": "#/texts/6",
+      "title": "11.22 Задний фонарь",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 720,
+        "pointer": "/texts/6/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 722,
+      "ref": "#/texts/8",
+      "title": "11.23 Установка звукового сигнала",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 722,
+        "pointer": "/texts/8/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 723,
+      "ref": "#/texts/0",
+      "title": "11.24 Выключатель зажигания с замком рулевого управления",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 723,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 723,
+      "ref": "#/texts/13",
+      "title": "11.25 Установка комбинации приборов",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 723,
+        "pointer": "/texts/13/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 724,
+      "ref": "#/texts/11",
+      "title": "11.26 Указатели поворота в держателе фары",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 724,
+        "pointer": "/texts/11/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 725,
+      "ref": "#/texts/3",
+      "title": "11.27 Адаптер USB типа C",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 725,
+        "pointer": "/texts/3/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 725,
+      "ref": "#/texts/13",
+      "title": "11.28 Отражатель фары из корпуса",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 725,
+        "pointer": "/texts/13/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 727,
+      "ref": "#/texts/0",
+      "title": "11.29 Лоток аккумуляторной батареи",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 727,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 727,
+      "ref": "#/texts/9",
+      "title": "11.30 Инструментальный ящик",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 727,
+        "pointer": "/texts/9/text"
+      },
+      "reason": "Exact native heading within actual chapter 11 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 729,
+      "ref": "#/texts/0",
+      "title": "ЭЛЕКТРИЧЕСКИЕ СХЕМЫ",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 729,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native wiring-diagram heading under chapter 11; no invented subsection number."
+    },
+    {
+      "page": 730,
+      "ref": "#/texts/0",
+      "title": "Система освещения",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 730,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native wiring-diagram heading under chapter 11; no invented subsection number."
+    },
+    {
+      "page": 731,
+      "ref": "#/texts/0",
+      "title": "Система ABS",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 731,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native wiring-diagram heading under chapter 11; no invented subsection number."
+    },
+    {
+      "page": 732,
+      "ref": "#/texts/0",
+      "title": "Цепь дополнительного оборудования",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 732,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native wiring-diagram heading under chapter 11; no invented subsection number."
+    },
+    {
+      "page": 733,
+      "ref": "#/texts/0",
+      "title": "Система зарядки",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 733,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native wiring-diagram heading under chapter 11; no invented subsection number."
+    },
+    {
+      "page": 734,
+      "ref": "#/texts/0",
+      "title": "Система звукового сигнала",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 734,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native wiring-diagram heading under chapter 11; no invented subsection number."
+    },
+    {
+      "page": 735,
+      "ref": "#/texts/0",
+      "title": "Система зажигания",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 735,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native wiring-diagram heading under chapter 11; no invented subsection number."
+    },
+    {
+      "page": 736,
+      "ref": "#/texts/0",
+      "title": "Система сигнализации",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 736,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native wiring-diagram heading under chapter 11; no invented subsection number."
+    },
+    {
+      "page": 737,
+      "ref": "#/texts/0",
+      "title": "Система пуска",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 737,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native wiring-diagram heading under chapter 11; no invented subsection number."
+    },
+    {
+      "page": 740,
+      "ref": "#/texts/0",
+      "title": "12. Выбор страны на приборной панели:",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 740,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 12 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 740,
+      "ref": "#/texts/9",
+      "title": "12.1. Установка версии программного обеспечения DOL:",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 740,
+        "pointer": "/texts/9/text"
+      },
+      "reason": "Exact native heading within actual chapter 12 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 744,
+      "ref": "#/texts/0",
+      "title": "12.2. Обновление программного обеспечения ECU:",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 744,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 12 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 747,
+      "ref": "#/texts/0",
+      "title": "12.3. Страны, единицы измерения и напоминания о втором ТО:",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 747,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Exact native heading within actual chapter 12 body; destination is the native block, not a Contents page number."
+    },
+    {
+      "page": 751,
+      "ref": "#/texts/0",
+      "title": "ПРЕДМЕТНЫЙ УКАЗАТЕЛЬ",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 751,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Standalone final reference section at its actual native block; retain the source title and any existing prefix without inventing a parent chapter or using obsolete Contents numbering."
+    },
+    {
+      "page": 755,
+      "ref": "#/texts/0",
+      "title": "13.2 Глоссарий",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 755,
+        "pointer": "/texts/0/text"
+      },
+      "reason": "Standalone final reference section at its actual native block; retain the source title and any existing prefix without inventing a parent chapter or using obsolete Contents numbering."
+    }
+  ],
+  "navigation_only_exclusions": [
+    {
+      "page": 39,
+      "refs": [
+        "#/texts/0"
+      ],
+      "reason": "The native 4. PMS title is retained in body but is not chapter 4. The real tools chapter is anchored at source page 45."
+    },
+    {
+      "page": 387,
+      "refs": [
+        "#/texts/10"
+      ],
+      "reason": "19.2 is an internal handlebar procedure label inside chapter 6, not a second-level section under a real chapter 19."
+    },
+    {
+      "page": 389,
+      "refs": [
+        "#/texts/0",
+        "#/texts/18"
+      ],
+      "reason": "19.3 and stray 9.6 remain native body labels inside the handlebar procedure; neither is exported to navigation."
+    },
+    {
+      "page": 390,
+      "refs": [
+        "#/texts/9"
+      ],
+      "reason": "19.7 is an internal handlebar procedure label; preserve in body only."
+    },
+    {
+      "page": 392,
+      "refs": [
+        "#/texts/3"
+      ],
+      "reason": "19.8 is an internal handlebar procedure label; preserve in body only."
+    },
+    {
+      "page_range": [
+        643,
+        649
+      ],
+      "reason": "Numbered EMS components 1–16 are not chapter headings; preserve body without TOC entries."
+    },
+    {
+      "page": 623,
+      "refs": [
+        "#/texts/1"
+      ],
+      "reason": "9.6. 1. Подготовка is a third-level preparation heading, not another 9.6 subsection."
+    },
+    {
+      "page_range": [
+        747,
+        749
+      ],
+      "reason": "Country-list items 1. Германия, 2. Великобритания, 3. США are not new chapters."
+    }
+  ],
+  "summary": {
+    "entry_count": 94,
+    "section_count": 14,
+    "subsection_count": 80,
+    "synthetic_count": 3,
+    "body_title_override_count": 0,
+    "navigation_substring_only_count": 1
+  }
+}

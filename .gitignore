@@ -1,0 +1,19 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+.venv/
+
+# Generated manual processing data and source PDFs
+/artifacts/
+/manuals/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Workstation and editor state
+.DS_Store
+.idea/
+.omp/*.lock

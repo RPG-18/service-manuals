@@ -1,0 +1,63 @@
+{
+  "kind": "native-manual-publication",
+  "schema_version": 1,
+  "base_run": "artifacts/shotgun650-full-20261120-235313",
+  "overlay": null,
+  "output_stem": "shotgun650-ru",
+  "title": "Royal Enfield Shotgun 650 — сервисное руководство на русском",
+  "model": "SHOTGUN 650",
+  "market": "ROW — остальные страны мира",
+  "edition": "V1 - DEC2023",
+  "footer": "ROYAL ENFIELD — SHOTGUN 650 — СЕРВИСНОЕ РУКОВОДСТВО",
+  "layout_mapping": "references/layout/shotgun650-layout.json",
+  "navigation": "references/layout/shotgun650-navigation.json",
+  "warning_mapping": "references/layout/shotgun650-warnings.json",
+  "presentation_mapping": "references/layout/shotgun650-presentation.json",
+  "acceptance_file": "acceptance.json",
+  "index": {
+    "source_pages": [707, 708],
+    "heading_picture_refs": [[708, "#/pictures/0"], [708, "#/pictures/1"], [708, "#/pictures/2"]],
+    "entry_parts": [
+      {
+        "page": 708,
+        "pointer": "/texts/42/text",
+        "source_text": "Wheel speed sensor assembly\nWheels",
+        "text": "Датчик частоты вращения колеса в сборе\nКолёса",
+        "parts": [
+          {
+            "source_span": [
+              0,
+              27
+            ],
+            "text_span": [
+              0,
+              38
+            ]
+          },
+          {
+            "source_span": [
+              28,
+              34
+            ],
+            "text_span": [
+              39,
+              45
+            ]
+          }
+        ],
+        "en_sha256": "0ea61f7aa3b6136386fa6734ad4d4ba0577b8e40b073af65206e6059861870a1",
+        "ru_sha256": "42bdf15027c1ca6f01aa7b446db07d1829fe0ca14344ef39a8483abebdbc6853",
+        "evidence": {
+          "source_raster": "artifacts/shotgun650-full-20261120-235313/pages/page-0708/source.webp",
+          "source_raster_sha256": "f81e8835e0c3587481708befc58a00ebbdb98041c0dd0ea277313af1d357b870",
+          "source_pdf_sha256": "a0f4d7895b040a21bd620cc0f767cd32dac76fe1beac59d879181626f4e96185",
+          "reviewer": "Main",
+          "method": "Direct fresh visual comparison of original page708 at readable scale",
+          "reason": "Under W, Wheel speed sensor assembly and Wheels are visibly distinct index lines. Their current EN/RU native field combines them with a newline. Preserve full native field and each exact text span; independently sort Датчик and Колёса. No inferred destinations.",
+          "native_inputs_unchanged": true
+        }
+      }
+    ]
+  },
+  "pilot_pages": [1, 2, 3, 4, 5, 7, 9, 13, 27, 35, 40, 41, 42, 43, 45, 46, 47, 48, 49, 55, 77, 137, 139, 233, 234, 341, 359, 396, 397, 425, 554, 632, 677, 678, 679, 684, 688, 689, 706, 707, 708, 709, 710, 711, 712]
+}

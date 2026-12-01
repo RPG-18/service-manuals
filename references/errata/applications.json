@@ -1,0 +1,1010 @@
+{
+  "kind": "manual-errata-application-v1",
+  "source_run": "artifacts/bear650-full-20261113-010323",
+  "manifest_sha256": "55420ba5ce6975d3d9d159e630394902a62f6efcdcbab6e37471eab6b34c8bbc",
+  "source_pdf_sha256": "299112315ec37163cb1bb9e4dd6589b49058b82ead16438554326c26dd02f914",
+  "scope": "Explicit editorial corrections only; no numeric/engineering corrections; original RUN retained.",
+  "catalogs": {
+    "references/errata/bear650.json": "0837e05830ae788548d23dcec9dd379cb6b2eaeadf9e69bd556b30eacbbbe24b",
+    "references/errata/external.json": "fafad25cdb0b42210949a6bd2de0b7bbda2f4a7ed3cf93da322a1875f1178b7e",
+    "references/errata/review-early.json": "743249dd38d30bfbdd680ba4480fd2cbe35b1b5be17a7fa0bc9311c77f64e49b",
+    "references/errata/review-late.json": "6dc0d467ad9f693695e299ea565d2a6156da253c5800151db0bf3ccf1b821f4a",
+    "artifacts/bear650-errata-evidence-20261115-130723-310777/report.json": "a4c9013d457137fa951a04fe50aee240561358a0b98f3449121b7eb15a3fc3a5",
+    "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/manifest.json": "f6f647ac4ebf50ae2da3e0f8d22b83e7cde1d3d8e6560e30e4410f025b5e2676",
+    "artifacts/bear650-source-check-ower-20261115-123832-472353/report.json": "63d78bab5f5caa01effd0b537936253520e275b282f821592d7a86cd77668f42"
+  },
+  "editorial_authorization": {
+    "source": "user_in_conversation",
+    "scope": [
+      "APPLY-001",
+      "APPLY-002",
+      "APPLY-003"
+    ],
+    "washer_proposal": "вместо cup washers (чашеобразные / тарельчатые шайбы) напечатано cub washers",
+    "application_request": "Исползуй этот справочник об опечатка, для исправления текста и перевода",
+    "decision": "Apply the user-proposed reading as a disclosed editorial interpretation under the current application request; not manufacturer-approved nomenclature."
+  },
+  "pages": {
+    "3": {
+      "en_sha256": "9a9143d5e57386b05a2be20fac630b93efad7aa23063ba2c46374524ec0c0648",
+      "ru_sha256": "7000c14fa58994891943f8761724855836e743fa570b0f2cbb92636c5f31a671"
+    },
+    "11": {
+      "en_sha256": "729d7e72bd0c3070f8b759f4a80a28a71a74850bc2ce7f3e1b4e5fa4ddedb2ea",
+      "ru_sha256": "e5b65e70348cdbc1f973efa2ada91a1fbdf008662c8f27bdf380af0204bf1b6b"
+    },
+    "18": {
+      "en_sha256": "2a9f9580847def200444f720b908f03f7466de1a4eb58f30955d7475275e3af4",
+      "ru_sha256": "2fc215300a71867990a6e9e4919a674add8ae76944e2f9e8ffe947575a163ae3"
+    },
+    "33": {
+      "en_sha256": "b6457bf487c60b2cc76a6cb8fb4f8f1a0cad5e96258bfc3e4ce89dadffc56fc4",
+      "ru_sha256": "c25076b4d647f2ebd9d3a98d5172032d86db08af1dc3af942b9502edea4fc0f1"
+    },
+    "73": {
+      "en_sha256": "6b2fa464868ab0a8bc5c1d707c996efa894114ef14c9fae19d60cd59a00f4ab0",
+      "ru_sha256": "e980d8970203efa20e2c91b8c6aaf59e95afb2d7dafbafb3b32008626e5aa56e"
+    },
+    "84": {
+      "en_sha256": "05b7790ce982845e1859898291066c1cd59d49d4bd2484f80b945037d5323d09",
+      "ru_sha256": "31d5bee71b6cdabe87f85a5211b006a66d39faaa251822d8a75da485641e5477"
+    },
+    "85": {
+      "en_sha256": "afc2d31256688db77916844401b38723ea86d45526d47cac395d50bfbcba9cd5",
+      "ru_sha256": "4e970f324db30460a8ffaaccbc2931cae1cfdc11160e9f053b681755e6cddac9"
+    },
+    "88": {
+      "en_sha256": "1daff08d32c0a6990428c970ee4e537d0a6600052e17a7e9ca252cd8fd6fb715",
+      "ru_sha256": "3d19e021e3bd3afe5c868fc80221acdaea2f1fb0bf79cd1afa2a0b8f1df1a887"
+    },
+    "133": {
+      "en_sha256": "a50de5a8cdcde9d7de003682efce6b0ba9e693571e93c9a77dfdabde05c96ae1",
+      "ru_sha256": "e546115b750d06f616e0566345e2aa1e0ba1c6165177cb007c05469d46a86830"
+    },
+    "137": {
+      "en_sha256": "a3465881ae4a63cb299179d8ad58144a22330390cb5ab23e8e8a32e983f3d877",
+      "ru_sha256": "b9ca059b533d470106028393b8865d950701cdeffc5dcabe064012b2f40de3db"
+    },
+    "162": {
+      "en_sha256": "ad2ff554629e3117762fab6f65a4c19f7821471ee5b9ea21d03b11630ac4c5ec",
+      "ru_sha256": "653e9cff6efc24ca7299671134ab3f734a5b78138b789e8d45d5179323bc9340"
+    },
+    "265": {
+      "en_sha256": "ed7b4312495f3d4f1e031730f96efb73c75d6549c059d1988baf83728d2a4e09",
+      "ru_sha256": "6e419a8b5aadf24c3a930c8be27f1f52a7c6453b96bf8df9aeaae2d0042c1ef1"
+    },
+    "268": {
+      "en_sha256": "c09590587026f8aa3b0e3b87377bd6c168341e6e87d77073ed8b1367bbaf713e",
+      "ru_sha256": "b7ca6c4b12985cb978ac7f547b7c0802a84a7b73cc83b02c431c199537ea9f42"
+    },
+    "285": {
+      "en_sha256": "8a050a80909966ddaf0e5b0f836fdb977a5f19819a6e8ec96c1ba86b452da147",
+      "ru_sha256": "1bf68b8bebb6ff204baf31765a3686e52023db5514d078bb5b4c62d1e02fcadf"
+    },
+    "286": {
+      "en_sha256": "b63ba972dc10848e895a98bb22dbab160bfa8593232c96f8d47cc459d3f609bc",
+      "ru_sha256": "93f039c37df67057bf495e50db0cf7c08499a6d405551dba27a22750c57662aa"
+    },
+    "301": {
+      "en_sha256": "b22cd4af3c0401beb972237703b1ac390eefd2fb9d2fb6a37fa9f8cca2b08c25",
+      "ru_sha256": "cf6720af1adb01a47b756b101113f44841f9b035144d83b574e0d56172c9b944"
+    },
+    "310": {
+      "en_sha256": "38a222aad11277067926fb59718f6451e07b027bbc5961cd6a555c9fae86cf95",
+      "ru_sha256": "35ecf43d7d13083f10553cdb7aeaeeb2399d2d575bcdad1640d3fe85718f9f73"
+    },
+    "315": {
+      "en_sha256": "6dc752876d5ab52b45297266ef77f7c23b81bb410c49bcb1d081c6122c37a3da",
+      "ru_sha256": "2288895db1b380de5121e8c074021b3538f5d75f7edc7d0e7ff68cb65c730ca9"
+    },
+    "329": {
+      "en_sha256": "6da84bd3d5b2aa34e733d7c474d2ae8287b6dba6432d6c6920c506d326f9b859",
+      "ru_sha256": "62cf8f41105376daf2ffee3dc8a7dc5ac3fc5fb9beef227ff8d62035c1e7f40e"
+    },
+    "334": {
+      "en_sha256": "796d74be561346e0f5c58a01bbd729e4e7ba409492ff6f59c9398e40c77534a9",
+      "ru_sha256": "a7b20741fb93c267d0b4f9d17d1f43d02297eb7d6cff0586fbf305d399d4d243"
+    },
+    "352": {
+      "en_sha256": "4aa53ece60ab1f3bc43a44c110d4abd95fb31637d6e0018fd941edd7eefaf3da",
+      "ru_sha256": "ef4967da7bdedeec7148e934bcb38653a2d2f4ed43638ac0816c874969a91aab"
+    },
+    "516": {
+      "en_sha256": "a1d24e123c764ec13f4218669defc6458ec61ad6c1b16b627dc1baa4221fd4a3",
+      "ru_sha256": "75c9c780ceb207ebe2b6f5fa635b545e2d33692ab7e4b9e530b216defd5cc072"
+    },
+    "526": {
+      "en_sha256": "66a9042d4cafecb07ae5ee364da318947d89d2bea82ac8872628f4b42484d942",
+      "ru_sha256": "e5cd545444c16fd036331aeb57e641b5dad120dec07612a5ad1a0e5d22c808f3"
+    },
+    "533": {
+      "en_sha256": "faee616f10fd9178bbc831dbbc5213a78b88b92d8a075848a672ba82f60444d4",
+      "ru_sha256": "f2b52b2c8ba446e502b27af72270919c5a8dfe3ea0a2657e445005316de09184"
+    },
+    "534": {
+      "en_sha256": "c029c00e2f6371211dbcb2e93969bd19d8b44f9b3993ab52e1ba1081adbd6123",
+      "ru_sha256": "a008062ddf597567603c41b61441e01d0a34d54e7c62d7de5b7bd55fe82d9a21"
+    },
+    "536": {
+      "en_sha256": "39986d80156544c546a9dd89988602623113207877ba9b4f97bbdb657d064207",
+      "ru_sha256": "206505792a1414276885f3564c95e7575c16d36be649b2f29dad76aeaa489b7a"
+    },
+    "538": {
+      "en_sha256": "09c390ebebaee8f065dccfdd856483eb906b9761ed893274a2519628b57b69e1",
+      "ru_sha256": "c81c848fb1742e58cc9a3af2062107d8d92b645e06341a60d314780ea715cbb7"
+    },
+    "540": {
+      "en_sha256": "438ef9417edbc3696acc9a25c77ae160924e3ed7590d1f8373355b82592f38f5",
+      "ru_sha256": "f659d218e3d50d60c009407af4a9b15524a0532c366d6bc2941c2910c6c85906"
+    },
+    "542": {
+      "en_sha256": "46cdd96e944360cfacdebcc7bc5a9e1689a2360a543d85fea1b92edfb827baae",
+      "ru_sha256": "a43e54a9a1496a6096f4e080bd9290f833f22d81ea015dc173a8ae8145bf7b26"
+    },
+    "550": {
+      "en_sha256": "274d692bffe042db8b590b9afe8f5dd66c4b347dbea28b4374905fdeda7eed0d",
+      "ru_sha256": "a40d2f1f99f195d19af4b7657be99ad9ff6f1ca8c45a531c1d9c4282311a93fc"
+    },
+    "642": {
+      "en_sha256": "c10d4d84d1ca436e984b06de3a996c3d9f8e68900d821cd8d17cef3bef1aa858",
+      "ru_sha256": "6628887b247d9d425e62e1b04c0caa2bfcfbec527c0c600f519b743e20dc488c"
+    },
+    "661": {
+      "en_sha256": "37054b960e9bf82e5b81dba0ae056e5eb9bb30942dce713389f059fb9781bae5",
+      "ru_sha256": "626854d5a9ea3ce3da7add840e5b94371a63bb58ee19acbaf7a4650bdcb74862"
+    },
+    "678": {
+      "en_sha256": "79545a35485eea41b8846e5f51855e3453c0790aafa1dccc3fff33164a8f0abc",
+      "ru_sha256": "b5f40b7ad756b2b0b0ee7afc628ba3cdeab5bdd08a5e3a5e1911dc1c80cc41c5"
+    },
+    "724": {
+      "en_sha256": "386b76772676952c82816dfad8d11338823595c0380eeac7598219e4792952ca",
+      "ru_sha256": "19e8c7d02b032cdf4ae9df2489c269fba756636c28951c53330bee556068dd5b"
+    },
+    "756": {
+      "en_sha256": "f54cfcca3285834ec4776343d5bdd05ef8ec5fcf179568256bdd429c14925b2c",
+      "ru_sha256": "1c2513605d210f552103a9ec417fb3f250e61a695c80a11af8a12ac9254de759"
+    },
+    "345": {
+      "en_sha256": "ea418d8fb6a88af71136b995071faac053a5294abbba0e274fe31d9cc0f06268",
+      "ru_sha256": "335c96b3b4b02b79320b4a1a0eaebff1a2198ef40364326b2a98d976c399b15e"
+    },
+    "515": {
+      "en_sha256": "61773c5210fdbf21a5757a087209504d7889563dce26fc52992be02806713b6d",
+      "ru_sha256": "d95ea2b3ec8715e7d843758ec75e8dc539e1c34bffc6c2867a6a3ac96d01c9ae"
+    },
+    "665": {
+      "en_sha256": "0cf35081bfd673ea3928d6dda258aab8c78869712a765aad9c5663c357dee7be",
+      "ru_sha256": "e91048b4aceffa58c1b24b1bdbbf2f16c4b9017d190c813b3362e0e4baf0cbda"
+    },
+    "703": {
+      "en_sha256": "c4437cc2ba7da33f34bb17f3ac467527c7bb4ccaa0c8f30444b0823b94662984",
+      "ru_sha256": "6e2e857bc433fd59e219aababd8b64f846e8352562327ab38f50c2217e4a4f75"
+    },
+    "755": {
+      "en_sha256": "62625bab01e5962d2d45c94699ccba9c367e6150ee7463c49f5c0578c8aad0ea",
+      "ru_sha256": "d5ffb0c71c989ab5c5ec13da3c61e518bdb6c95cd66a1d57341b3cdaf71eae7f"
+    }
+  },
+  "corrections": [
+    {
+      "id": "B650-C001",
+      "physical_page": 285,
+      "pointer": "/texts/11/text",
+      "en_before": "The gear shifter forks are positoned in the respective grooves in the gears on mainshaft and countershaft (Rotate gear shifter drum to align the forks against the gears).",
+      "en_after": "The gear shifter forks are positioned in the respective grooves in the gears on mainshaft and countershaft (Rotate gear shifter drum to align the forks against the gears).",
+      "ru_before": "Вилки переключения передач расположены в соответствующих канавках шестерён на валах коробки передач (mainshaft) и (countershaft) (поверните барабан переключения передач, чтобы совместить вилки с шестернями).",
+      "ru_after": "Вилки переключения передач расположены в соответствующих канавках шестерён на валах коробки передач (mainshaft) и (countershaft) (поверните барабан переключения передач, чтобы совместить вилки с шестернями).",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0285/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0285/source.png",
+        "artifacts/bear650-full-20261113-010323/source-questions.json",
+        "artifacts/bear650-full-20261113-010323/terminology-application.json",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C001.webp",
+        "references/errata/review-early.json"
+      ],
+      "note": "Only spelling. mainshaft/countershaft identity conflict Q0080 remains; no primary/secondary role assignment. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C010",
+      "physical_page": 516,
+      "pointer": "/texts/22/text",
+      "en_before": "Wheel caliper on fork end RH. Support calipersuitably.(Refer-----------)",
+      "en_after": "Wheel caliper on fork end RH. Support caliper suitably.(Refer-----------)",
+      "ru_before": "Тормозной суппорт колеса на нижней части вилки RH. Обеспечьте подходящую опору для суппорта.(См.-----------)",
+      "ru_after": "Тормозной суппорт колеса на нижней части вилки RH. Обеспечьте подходящую опору для суппорта.(См.-----------)",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0516/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0516/source.png",
+        "artifacts/bear650-full-20261113-010323/source-questions.json",
+        "artifacts/bear650-full-20261113-010323/terminology-application.json",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C010.webp",
+        "references/errata/review-early.json"
+      ],
+      "note": "Spacing only. Blank reference and sentence/action issues remain unchanged; no inferred installation step. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C013",
+      "physical_page": 3,
+      "pointer": "/texts/5/text",
+      "en_before": "\"© Copyright 2024 Royal Enfield (A unit of Eicher Motors Ltd.). All rights reserved. No part of this service manual shall be copied, distributed or otherwise dealt without the express permision in written form the Royal Enfield who remains the sole owner of this manual.\"",
+      "en_after": "\"© Copyright 2024 Royal Enfield (A unit of Eicher Motors Ltd.). All rights reserved. No part of this service manual shall be copied, distributed or otherwise dealt without the express permission in written form the Royal Enfield who remains the sole owner of this manual.\"",
+      "ru_before": "«© Авторское право 2024 Royal Enfield (подразделение Eicher Motors Ltd.). Все права защищены. Никакая часть этого сервисного руководства не может копироваться, распространяться или использоваться иным образом без прямо выраженного письменного разрешения Royal Enfield, которая остаётся единственным владельцем этого руководства».",
+      "ru_after": "«© Авторское право 2024 Royal Enfield (подразделение Eicher Motors Ltd.). Все права защищены. Никакая часть этого сервисного руководства не может копироваться, распространяться или использоваться иным образом без прямо выраженного письменного разрешения Royal Enfield, которая остаётся единственным владельцем этого руководства».",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0003/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0003/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C013.webp",
+        "references/errata/review-early.json"
+      ],
+      "note": "Only permision→permission. Malformed written form the not silently rephrased; preserve copyright owner and permission requirements. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C014",
+      "physical_page": 11,
+      "pointer": "/texts/5/text",
+      "en_before": "While it is not possible to comprehensively capture all the service practices in thismanual, it is expected that the technically competent person would have a basic knowledge and understanding o f carrying out systematic service and overhauling procedures.",
+      "en_after": "While it is not possible to comprehensively capture all the service practices in this manual, it is expected that the technically competent person would have a basic knowledge and understanding of carrying out systematic service and overhauling procedures.",
+      "ru_before": "Хотя в этом руководстве невозможно исчерпывающе описать все приёмы обслуживания, предполагается, что технически компетентный специалист обладает базовыми знаниями и пониманием последовательного выполнения процедур обслуживания и капитального ремонта.",
+      "ru_after": "Хотя в этом руководстве невозможно исчерпывающе описать все приёмы обслуживания, предполагается, что технически компетентный специалист обладает базовыми знаниями и пониманием последовательного выполнения процедур обслуживания и капитального ремонта.",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0011/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0011/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C014.webp",
+        "references/errata/review-early.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C015",
+      "physical_page": 18,
+      "pointer": "/texts/17/text",
+      "en_before": "Dissassembly",
+      "en_after": "Disassembly",
+      "ru_before": "Разборка",
+      "ru_after": "Разборка",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0018/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0018/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C015.webp",
+        "references/errata/review-early.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C016",
+      "physical_page": 18,
+      "pointer": "/texts/19/text",
+      "en_before": "Rechrge if Open Circuit Voltage",
+      "en_after": "Recharge if Open Circuit Voltage",
+      "ru_before": "Зарядите, если напряжение разомкнутой цепи",
+      "ru_after": "Зарядите, если напряжение разомкнутой цепи",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0018/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0018/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C016.webp",
+        "references/errata/review-early.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C017",
+      "physical_page": 18,
+      "pointer": "/texts/22/text",
+      "en_before": "Rechrge if Open Circuit Voltage",
+      "en_after": "Recharge if Open Circuit Voltage",
+      "ru_before": "Зарядите, если напряжение разомкнутой цепи",
+      "ru_after": "Зарядите, если напряжение разомкнутой цепи",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0018/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0018/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C017.webp",
+        "references/errata/review-early.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C018",
+      "physical_page": 33,
+      "pointer": "/texts/19/text",
+      "en_before": "Oil Passange Transmission (Crank Case Lower)",
+      "en_after": "Oil Passage Transmission (Crank Case Lower)",
+      "ru_before": "Масляный канал трансмиссии (нижняя часть картера двигателя)",
+      "ru_after": "Масляный канал трансмиссии (нижняя часть картера двигателя)",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0033/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0033/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C018.webp",
+        "references/errata/review-early.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C019",
+      "physical_page": 73,
+      "pointer": "/texts/23/text",
+      "en_before": "\u0007The oil pump does not have any serviceable parts, hence as to be replaced only as a complete assembly.",
+      "en_after": "\u0007The oil pump does not have any serviceable parts, hence has to be replaced only as a complete assembly.",
+      "ru_before": "Масляный насос не содержит обслуживаемых деталей, поэтому его следует заменять только целиком в сборе.",
+      "ru_after": "Масляный насос не содержит обслуживаемых деталей, поэтому его необходимо заменять только целиком в сборе.",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0073/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0073/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C019.webp",
+        "references/errata/review-early.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C020",
+      "physical_page": 84,
+      "pointer": "/texts/1/text",
+      "en_before": "Do not use a sharp tool to scrap the gasket material from the joint faces.",
+      "en_after": "Do not use a sharp tool to scrape the gasket material from the joint faces.",
+      "ru_before": "Не используйте острый инструмент для соскабливания материала прокладки с сопрягаемых поверхностей.",
+      "ru_after": "Не используйте острый инструмент для соскабливания материала прокладки с сопрягаемых поверхностей.",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0084/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0084/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C020.webp",
+        "references/errata/review-early.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C021",
+      "physical_page": 84,
+      "pointer": "/texts/2/text",
+      "en_before": "If required scrap only with a soft and blunt tool.",
+      "en_after": "If required scrape only with a soft and blunt tool.",
+      "ru_before": "При необходимости соскабливайте только мягким и тупым инструментом.",
+      "ru_after": "При необходимости соскабливайте только мягким и тупым инструментом.",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0084/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0084/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C021.webp",
+        "references/errata/review-early.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C022",
+      "physical_page": 85,
+      "pointer": "/texts/7/text",
+      "en_before": "Part Name: Crank Gears Locking Tooll",
+      "en_after": "Part Name: Crank Gears Locking Tool",
+      "ru_before": "Наименование: инструмент для фиксации шестерён коленчатого вала",
+      "ru_after": "Наименование: инструмент для фиксации шестерён коленчатого вала",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0085/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0085/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C022.webp",
+        "references/errata/review-early.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C023",
+      "physical_page": 88,
+      "pointer": "/texts/11/text",
+      "en_before": "Remove the retainer, valve spring (a) form the top of the valve spring (b).",
+      "en_after": "Remove the retainer, valve spring (a) from the top of the valve spring (b).",
+      "ru_before": "Снимите тарелку пружины клапана (a) с верхней части пружины клапана (b).",
+      "ru_after": "Снимите тарелку пружины клапана (a) с верхней части пружины клапана (b).",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0088/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0088/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C023.webp",
+        "references/errata/review-early.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C024",
+      "physical_page": 133,
+      "pointer": "/texts/1/text",
+      "en_before": "Apply Loctite 5910 on the gromet assemby (c) before installation",
+      "en_after": "Apply Loctite 5910 on the grommet assembly (c) before installation",
+      "ru_before": "Перед установкой нанесите Loctite 5910 на уплотнительную втулку в сборе (c)",
+      "ru_after": "Перед установкой нанесите Loctite 5910 на уплотнительную втулку в сборе (c)",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0133/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0133/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C024.webp",
+        "references/errata/review-early.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C025",
+      "physical_page": 137,
+      "pointer": "/texts/9/text",
+      "en_before": "Do not over fill engine oil has it will lead to oil coming into breather box, possible smoke through exhaust AND/OR oil leaks from joint faces.",
+      "en_after": "Do not over fill engine oil as it will lead to oil coming into breather box, possible smoke through exhaust AND/OR oil leaks from joint faces.",
+      "ru_before": "Не заливайте моторное масло выше требуемого уровня: это приведёт к попаданию масла в корпус сапуна, возможному появлению дыма из выхлопной системы И/ИЛИ утечкам масла через стыки.",
+      "ru_after": "Не заливайте моторное масло выше требуемого уровня: это приведёт к попаданию масла в корпус сапуна, возможному появлению дыма из выхлопной системы И/ИЛИ утечкам масла через стыки.",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0137/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0137/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C025.webp",
+        "references/errata/review-early.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C026",
+      "physical_page": 162,
+      "pointer": "/texts/0/text",
+      "en_before": "Gently remove the stater motor (a) from the motorcycle.",
+      "en_after": "Gently remove the starter motor (a) from the motorcycle.",
+      "ru_before": "Осторожно снимите стартер (a) с мотоцикла.",
+      "ru_after": "Осторожно снимите стартер (a) с мотоцикла.",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0162/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0162/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C026.webp",
+        "references/errata/review-early.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C027",
+      "physical_page": 265,
+      "pointer": "/texts/5/text",
+      "en_before": "Ensure the journal bearing seating areas in the connecting rod and connecting rod cup are clean and dry. Ensure the bearings are correctly positioned and aligned before they are fixed into the connecting rod and connecting rod cup.",
+      "en_after": "Ensure the journal bearing seating areas in the connecting rod and connecting rod cap are clean and dry. Ensure the bearings are correctly positioned and aligned before they are fixed into the connecting rod and connecting rod cap.",
+      "ru_before": "Убедитесь, что посадочные поверхности вкладышей в шатуне и крышке шатуна чистые и сухие. Перед установкой вкладышей в шатун и крышку шатуна убедитесь в правильности их положения и совмещения.",
+      "ru_after": "Убедитесь, что посадочные поверхности вкладышей в шатуне и крышке шатуна чистые и сухие. Перед установкой вкладышей в шатун и крышку шатуна убедитесь в правильности их положения и совмещения.",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0265/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0265/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C027.webp",
+        "references/errata/review-early.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C028",
+      "physical_page": 265,
+      "pointer": "/texts/7/text",
+      "en_before": "Do not use any tools to install the bearings in the connecting rods/connecting rod cups as it may damage the bearings.",
+      "en_after": "Do not use any tools to install the bearings in the connecting rods/connecting rod caps as it may damage the bearings.",
+      "ru_before": "Не используйте инструменты для установки вкладышей в шатуны/крышки шатунов, так как это может привести к повреждению вкладышей.",
+      "ru_after": "Не используйте инструменты для установки вкладышей в шатуны/крышки шатунов, так как это может привести к повреждению вкладышей.",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0265/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0265/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C028.webp",
+        "references/errata/review-early.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C029",
+      "physical_page": 268,
+      "pointer": "/tables/0/data/table_cells/2/text",
+      "en_before": "5.8.25. Woodruf Key on Crankshaft",
+      "en_after": "5.8.25. Woodruff Key on Crankshaft",
+      "ru_before": "5.8.25. Сегментная шпонка на коленчатом валу",
+      "ru_after": "5.8.25. Сегментная шпонка на коленчатом валу",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0268/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0268/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C029.webp",
+        "references/errata/review-early.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C030",
+      "physical_page": 286,
+      "pointer": "/tables/0/data/table_cells/2/text",
+      "en_before": "Apply Engine Oil to bolt threads and underhead are of the bolts",
+      "en_after": "Apply Engine Oil to bolt threads and underhead area of the bolts",
+      "ru_before": "Нанесите моторное масло на резьбу болтов и опорную поверхность под их головками",
+      "ru_after": "Нанесите моторное масло на резьбу болтов и опорную поверхность под их головками",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0286/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0286/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C030.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C031",
+      "physical_page": 286,
+      "pointer": "/tables/2/data/table_cells/2/text",
+      "en_before": "Apply Engine Oil to bolt threads and underhead are of the bolts",
+      "en_after": "Apply Engine Oil to bolt threads and underhead area of the bolts",
+      "ru_before": "Нанесите моторное масло на резьбу болтов и опорную поверхность под их головками",
+      "ru_after": "Нанесите моторное масло на резьбу болтов и опорную поверхность под их головками",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0286/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0286/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C031.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C032",
+      "physical_page": 301,
+      "pointer": "/texts/18/text",
+      "en_before": "Cylinders bolts and washers are one time ise only. Do not reuse.",
+      "en_after": "Cylinders bolts and washers are one time use only. Do not reuse.",
+      "ru_before": "Болты цилиндров и шайбы предназначены только для однократного использования. Не используйте повторно.",
+      "ru_after": "Болты цилиндров и шайбы предназначены только для однократного использования. Не используйте повторно.",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0301/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0301/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C032.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C033",
+      "physical_page": 315,
+      "pointer": "/texts/22/text",
+      "en_before": "Loacte reed valves LH & RH (a) in the housings duly ensuring it is seated properly and correctly.",
+      "en_after": "Locate reed valves LH & RH (a) in the housings duly ensuring it is seated properly and correctly.",
+      "ru_before": "Установите лепестковые клапаны LH и RH (a) в корпуса, убедившись, что они правильно установлены на свои места.",
+      "ru_after": "Установите лепестковые клапаны LH и RH (a) в корпуса, убедившись, что они правильно установлены на свои места.",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0315/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0315/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C033.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C034",
+      "physical_page": 329,
+      "pointer": "/texts/8/text",
+      "en_before": "Apply Loctite 5910 on the gromet assemby (c) before installation",
+      "en_after": "Apply Loctite 5910 on the grommet assembly (c) before installation",
+      "ru_before": "Перед установкой нанесите Loctite 5910 на уплотнительную втулку в сборе (c)",
+      "ru_after": "Перед установкой нанесите Loctite 5910 на уплотнительную втулку в сборе (c)",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0329/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0329/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C034.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C035",
+      "physical_page": 334,
+      "pointer": "/tables/0/data/table_cells/14/text",
+      "en_before": "Inlet: 0.08mm Exaust: 0.18mm",
+      "en_after": "Inlet: 0.08mm Exhaust: 0.18mm",
+      "ru_before": "Впуск: 0.08mm Выпуск: 0.18mm",
+      "ru_after": "Впуск: 0.08mm Выпуск: 0.18mm",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0334/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0334/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C035.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C036",
+      "physical_page": 352,
+      "pointer": "/tables/0/data/table_cells/14/text",
+      "en_before": "Remove, inspect and replace the stopper id necessary.",
+      "en_after": "Remove, inspect and replace the stopper if necessary.",
+      "ru_before": "Снимите, осмотрите и при необходимости замените фиксатор.",
+      "ru_after": "Снимите, осмотрите и при необходимости замените фиксатор.",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0352/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0352/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C036.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C037",
+      "physical_page": 516,
+      "pointer": "/texts/30/text",
+      "en_before": "MANUALLY ADJUST TO MATCH LHS LENGTH BEFORE INSERTING WHEEL SPINCLE",
+      "en_after": "MANUALLY ADJUST TO MATCH LHS LENGTH BEFORE INSERTING WHEEL SPINDLE",
+      "ru_before": "ВРУЧНУЮ ОТРЕГУЛИРУЙТЕ ДЛИНУ ДО СОВПАДЕНИЯ С LHS ПЕРЕД УСТАНОВКОЙ ОСИ КОЛЕСА",
+      "ru_after": "ВРУЧНУЮ ОТРЕГУЛИРУЙТЕ ДЛИНУ ДО СОВПАДЕНИЯ С LHS ПЕРЕД УСТАНОВКОЙ ОСИ КОЛЕСА",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0516/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0516/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C037.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C038",
+      "physical_page": 526,
+      "pointer": "/texts/16/text",
+      "en_before": "SROYAL ENFIELD - INTERCEPTOR BEAR 650 SERVICE MANUAL 509",
+      "en_after": "ROYAL ENFIELD - INTERCEPTOR BEAR 650 SERVICE MANUAL 509",
+      "ru_before": "SROYAL ENFIELD - INTERCEPTOR BEAR 650 РУКОВОДСТВО ПО ТЕХНИЧЕСКОМУ ОБСЛУЖИВАНИЮ 509",
+      "ru_after": "ROYAL ENFIELD - INTERCEPTOR BEAR 650 РУКОВОДСТВО ПО ТЕХНИЧЕСКОМУ ОБСЛУЖИВАНИЮ 509",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0526/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0526/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C038.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C039",
+      "physical_page": 526,
+      "pointer": "/tables/0/data/table_cells/1/text",
+      "en_before": "Small flate screw driver",
+      "en_after": "Small flat screw driver",
+      "ru_before": "Малая отвёртка с плоским жалом",
+      "ru_after": "Малая отвёртка с плоским жалом",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0526/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0526/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C039.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C040",
+      "physical_page": 533,
+      "pointer": "/texts/1/text",
+      "en_before": "Install the adptor on the piston rod (b) and tighten the nut.",
+      "en_after": "Install the adaptor on the piston rod (b) and tighten the nut.",
+      "ru_before": "Установите переходник на шток поршня (b) и затяните гайку.",
+      "ru_after": "Установите переходник на шток поршня (b) и затяните гайку.",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0533/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0533/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C040.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C041",
+      "physical_page": 533,
+      "pointer": "/texts/17/text",
+      "en_before": "Inspect main tube for any scratches are bend if found replace the main tube.",
+      "en_after": "Inspect main tube for any scratches or bends if found replace the main tube.",
+      "ru_before": "Проверьте основную трубу на наличие царапин или изгиба; при обнаружении замените основную трубу.",
+      "ru_after": "Проверьте основную трубу на наличие царапин или изгиба; при обнаружении замените основную трубу.",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0533/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0533/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C041.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C042",
+      "physical_page": 534,
+      "pointer": "/texts/23/text",
+      "en_before": "SROYAL ENFIELD - INTERCEPTOR BEAR 650 SERVICE MANUAL 517",
+      "en_after": "ROYAL ENFIELD - INTERCEPTOR BEAR 650 SERVICE MANUAL 517",
+      "ru_before": "SROYAL ENFIELD - INTERCEPTOR BEAR 650 РУКОВОДСТВО ПО ТЕХНИЧЕСКОМУ ОБСЛУЖИВАНИЮ 517",
+      "ru_after": "ROYAL ENFIELD - INTERCEPTOR BEAR 650 РУКОВОДСТВО ПО ТЕХНИЧЕСКОМУ ОБСЛУЖИВАНИЮ 517",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0534/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0534/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C042.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C043",
+      "physical_page": 536,
+      "pointer": "/texts/15/text",
+      "en_before": "SROYAL ENFIELD - INTERCEPTOR BEAR 650 SERVICE MANUAL 519",
+      "en_after": "ROYAL ENFIELD - INTERCEPTOR BEAR 650 SERVICE MANUAL 519",
+      "ru_before": "SROYAL ENFIELD - INTERCEPTOR BEAR 650 РУКОВОДСТВО ПО ТЕХНИЧЕСКОМУ ОБСЛУЖИВАНИЮ 519",
+      "ru_after": "ROYAL ENFIELD - INTERCEPTOR BEAR 650 РУКОВОДСТВО ПО ТЕХНИЧЕСКОМУ ОБСЛУЖИВАНИЮ 519",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0536/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0536/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C043.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C044",
+      "physical_page": 538,
+      "pointer": "/texts/17/text",
+      "en_before": "SROYAL ENFIELD - INTERCEPTOR BEAR 650 SERVICE MANUAL 521",
+      "en_after": "ROYAL ENFIELD - INTERCEPTOR BEAR 650 SERVICE MANUAL 521",
+      "ru_before": "SROYAL ENFIELD - INTERCEPTOR BEAR 650 РУКОВОДСТВО ПО ТЕХНИЧЕСКОМУ ОБСЛУЖИВАНИЮ 521",
+      "ru_after": "ROYAL ENFIELD - INTERCEPTOR BEAR 650 РУКОВОДСТВО ПО ТЕХНИЧЕСКОМУ ОБСЛУЖИВАНИЮ 521",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0538/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0538/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C044.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C045",
+      "physical_page": 540,
+      "pointer": "/texts/17/text",
+      "en_before": "SROYAL ENFIELD - INTERCEPTOR BEAR 650 SERVICE MANUAL 523",
+      "en_after": "ROYAL ENFIELD - INTERCEPTOR BEAR 650 SERVICE MANUAL 523",
+      "ru_before": "SROYAL ENFIELD - INTERCEPTOR BEAR 650 РУКОВОДСТВО ПО ТЕХНИЧЕСКОМУ ОБСЛУЖИВАНИЮ 523",
+      "ru_after": "ROYAL ENFIELD - INTERCEPTOR BEAR 650 РУКОВОДСТВО ПО ТЕХНИЧЕСКОМУ ОБСЛУЖИВАНИЮ 523",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0540/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0540/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C045.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C046",
+      "physical_page": 542,
+      "pointer": "/texts/2/text",
+      "en_before": "SROYAL ENFIELD - INTERCEPTOR BEAR 650 SERVICE MANUAL 525",
+      "en_after": "ROYAL ENFIELD - INTERCEPTOR BEAR 650 SERVICE MANUAL 525",
+      "ru_before": "SROYAL ENFIELD - INTERCEPTOR BEAR 650 РУКОВОДСТВО ПО ТЕХНИЧЕСКОМУ ОБСЛУЖИВАНИЮ 525",
+      "ru_after": "ROYAL ENFIELD - INTERCEPTOR BEAR 650 РУКОВОДСТВО ПО ТЕХНИЧЕСКОМУ ОБСЛУЖИВАНИЮ 525",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0542/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0542/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C046.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C047",
+      "physical_page": 550,
+      "pointer": "/texts/10/text",
+      "en_before": "Replace fuel stainer (a) whenever it is removed / damaged.",
+      "en_after": "Replace fuel strainer (a) whenever it is removed / damaged.",
+      "ru_before": "Заменяйте сетчатый топливный фильтр (a) при каждом снятии / повреждении.",
+      "ru_after": "Заменяйте сетчатый топливный фильтр (a) при каждом снятии / повреждении.",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0550/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0550/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C047.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C048",
+      "physical_page": 642,
+      "pointer": "/texts/23/text",
+      "en_before": "Throttle Position Senor",
+      "en_after": "Throttle Position Sensor",
+      "ru_before": "Датчик положения дроссельной заслонки",
+      "ru_after": "Датчик положения дроссельной заслонки",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0642/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0642/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C048.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C049",
+      "physical_page": 661,
+      "pointer": "/texts/0/text",
+      "en_before": "Loosen and remove. cap bolts 4 Nos (M6) (a) from LHS and RHS ignition coi.",
+      "en_after": "Loosen and remove. cap bolts 4 Nos (M6) (a) from LHS and RHS ignition coil.",
+      "ru_before": "Ослабьте и снимите 4 болта с цилиндрической головкой (M6) (a) с катушек зажигания LHS и RHS.",
+      "ru_after": "Ослабьте и снимите 4 болта с цилиндрической головкой (M6) (a) с катушек зажигания LHS и RHS.",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0661/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0661/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C049.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C050",
+      "physical_page": 678,
+      "pointer": "/texts/9/text",
+      "en_before": "Locket and tighten 2 Nos Hex socket head screws (M5) (a) into guide plate (b).",
+      "en_after": "Locate and tighten 2 Nos Hex socket head screws (M5) (a) into guide plate (b).",
+      "ru_before": "Установите и затяните 2 винта с внутренним шестигранником (M5) (a) в направляющей пластине (b).",
+      "ru_after": "Установите и затяните 2 винта с внутренним шестигранником (M5) (a) в направляющей пластине (b).",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0678/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0678/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C050.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C051",
+      "physical_page": 724,
+      "pointer": "/texts/7/text",
+      "en_before": "Locate the cluster connert (a) into the vehicle",
+      "en_after": "Locate the cluster connector (a) into the vehicle",
+      "ru_before": "Установите разъём комбинации приборов (a) на мотоцикле",
+      "ru_after": "Установите разъём комбинации приборов (a) на мотоцикле",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0724/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0724/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C051.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C052",
+      "physical_page": 756,
+      "pointer": "/tables/0/data/table_cells/31/text",
+      "en_before": "Resistence",
+      "en_after": "Resistance",
+      "ru_before": "Сопротивление",
+      "ru_after": "Сопротивление",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0756/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0756/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C052.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "B650-C053",
+      "physical_page": 310,
+      "pointer": "/texts/17/text",
+      "en_before": "Gently depress the spring (a) and install into rocker carrierrs (b).",
+      "en_after": "Gently depress the spring (a) and install into rocker carriers (b).",
+      "ru_before": "Осторожно сожмите пружину (a) и установите её в опоры коромысел (b).",
+      "ru_after": "Осторожно сожмите пружину (a) и установите её в опоры коромысел (b).",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-full-20261113-010323/pages/page-0310/review.md",
+        "artifacts/bear650-full-20261113-010323/pages/page-0310/source.png",
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/additional/B650-C053.webp",
+        "references/errata/review-late.json"
+      ],
+      "note": "Spelling-only editorial interpretation; does not validate procedure, component identity, callouts, numbers or specifications. Исходный RUN и блокировки сохранены; исправление не объявляется подтверждением производителя."
+    },
+    {
+      "id": "APPLY-001",
+      "physical_page": 345,
+      "pointer": "/tables/0/data/table_cells/13/text",
+      "en_before": "Inspect silencer (LH/ RH) mountings, mounting cub washers and brackets for cracks OR loose ends. Inspect if tightening torque with cylinder head and silencer pipe brackets to frame torque is as per specs",
+      "en_after": "Inspect silencer (LH/ RH) mountings, mounting cup washers and brackets for cracks OR loose ends. Inspect if tightening torque with cylinder head and silencer pipe brackets to frame torque is as per specs",
+      "ru_before": "Осмотрите крепления глушителя (LH/ RH), крепёжные шайбы (cub washers) и кронштейны на наличие трещин ИЛИ ослабленных соединений. Проверьте соответствие техническим требованиям момента затяжки крепления к головке цилиндров и момента затяжки кронштейнов трубы глушителя к раме",
+      "ru_after": "Осмотрите крепления глушителя (LH/ RH), крепёжные чашеобразные шайбы и кронштейны на наличие трещин ИЛИ ослабленных соединений. Проверьте соответствие техническим требованиям момента затяжки крепления к головке цилиндров и момента затяжки кронштейнов трубы глушителя к раме",
+      "status": "user_approved_editorial",
+      "evidence": [
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/report.json"
+      ],
+      "note": "Применено предложенное пользователем прочтение cub → cup. Форма шайбы и наличие резиновых втулок не подтверждены номенклатурой; исходная блокировка сохранена."
+    },
+    {
+      "id": "APPLY-002",
+      "physical_page": 345,
+      "pointer": "/tables/0/data/table_cells/14/text",
+      "en_before": "Ensure silencer (LH/ RH) mountings points, mounting cub washers and brackets are free of cracks OR loose ends. Tighten all mounting fasteners to specified torque. Ensure exhaust pipe mounting flange nuts are correctly tightened to cylinder head.",
+      "en_after": "Ensure silencer (LH/ RH) mountings points, mounting cup washers and brackets are free of cracks OR loose ends. Tighten all mounting fasteners to specified torque. Ensure exhaust pipe mounting flange nuts are correctly tightened to cylinder head.",
+      "ru_before": "Убедитесь, что места крепления глушителя (LH/ RH), крепёжные шайбы (cub washers) и кронштейны не имеют трещин ИЛИ ослабленных соединений. Затяните весь крепёж с указанным моментом. Убедитесь, что гайки крепёжного фланца выпускной трубы правильно затянуты на головке цилиндров.",
+      "ru_after": "Убедитесь, что места крепления глушителя (LH/ RH), крепёжные чашеобразные шайбы и кронштейны не имеют трещин ИЛИ ослабленных соединений. Затяните весь крепёж с указанным моментом. Убедитесь, что гайки крепёжного фланца выпускной трубы правильно затянуты на головке цилиндров.",
+      "status": "user_approved_editorial",
+      "evidence": [
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/report.json"
+      ],
+      "note": "То же согласованное редакторское прочтение в графе How to Fix; новые требования и моменты затяжки не добавлены."
+    },
+    {
+      "id": "APPLY-003",
+      "physical_page": 515,
+      "pointer": "/texts/13/text",
+      "en_before": "Locate and tighten 4 Nos.cap bolts (M8) (a) into RHS ower yoke.",
+      "en_after": "Locate and tighten 4 Nos.cap bolts (M8) (a) into RHS lower yoke.",
+      "ru_before": "Установите и затяните 4 болта с цилиндрической головкой (M8) (a) в траверсе RHS (ower).",
+      "ru_after": "Установите и затяните 4 болта с цилиндрической головкой (M8) (a) в нижней траверсе RHS.",
+      "status": "user_approved_editorial",
+      "evidence": [
+        "artifacts/bear650-source-check-ower-20261115-123832-472353/report.json"
+      ],
+      "note": "Пользователь явно подтвердил ower → lower и нижнюю траверсу. Это согласованная редакторская интерпретация, не исправление производителя."
+    },
+    {
+      "id": "APPLY-004",
+      "physical_page": 665,
+      "pointer": "/texts/7/text",
+      "en_before": "Loosen and remove hex head cap crew (M6) (a) from side stand switch .",
+      "en_after": "Loosen and remove hex head cap screw (M6) (a) from side stand switch .",
+      "ru_before": "Ослабьте и снимите крепёж с шестигранной головкой (cap crew) (M6) (a) с выключателя боковой подставки.",
+      "ru_after": "Ослабьте и снимите винт с шестигранной головкой (M6) (a) с выключателя боковой подставки.",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/report.json"
+      ],
+      "note": "Точное cap screw для того же выключателя и M6 имеется на физ.681 /texts/0/text. Тип головки не переопределён по изображению; противоречие с Allen-инструментом сохраняется."
+    },
+    {
+      "id": "APPLY-005",
+      "physical_page": 703,
+      "pointer": "/texts/6/text",
+      "en_before": "Remove the button heat bolt (M6) (a) from tail lamp housing.",
+      "en_after": "Remove the button head bolt (M6) (a) from tail lamp housing.",
+      "ru_before": "Снимите болт (button heat) (M6) (a) с корпуса заднего фонаря.",
+      "ru_after": "Снимите болт с полукруглой головкой (M6) (a) с корпуса заднего фонаря.",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/report.json"
+      ],
+      "note": "Исправлено только название головки. Исходное tail lamp housing сохранено; новый момент затяжки и другой узел не подставляются."
+    },
+    {
+      "id": "APPLY-006",
+      "physical_page": 755,
+      "pointer": "/tables/1/data/table_cells/9/text",
+      "en_before": "Heated Exhaut Gas Oxygen",
+      "en_after": "Heated Exhaust Gas Oxygen",
+      "ru_before": "Подогреваемый кислород газа (Exhaut)",
+      "ru_after": "Подогреваемый [датчик] кислорода в отработавших газах",
+      "status": "context_supported_editorial",
+      "evidence": [
+        "artifacts/bear650-errata-evidence-20261115-130723-310777/report.json"
+      ],
+      "note": "Exhaut → Exhaust подтверждается полным термином на физ.646 /texts/1/text и /texts/2/text. Слово «датчик» — явно отмеченное квадратными скобками контекстное дополнение переводчика; в английскую расшифровку sensor не добавлен. Hego в соседней ячейке сохранено."
+    }
+  ]
+}

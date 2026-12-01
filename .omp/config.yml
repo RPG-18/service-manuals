@@ -1,0 +1,46 @@
+codexResets:
+  autoRedeem5h: "no"
+  autoRedeemWeekly: "no"
+  salvageHorizonHours: 0
+modelRoleStorage: project
+modelRoles:
+  default: openai-codex/gpt-6.1-sol:high
+  task: openai-codex/gpt-6.1-sol:medium
+  plan: openai-codex/gpt-6-astra:xhigh
+  commit: openai-codex/gpt-6-luna:low
+  smol: openai-codex/gpt-6-luna:low
+  advisor: openai-codex/gpt-6-astra:high
+memory:
+  backend: "off"
+autolearn:
+  enabled: false
+compaction:
+  enabled: true
+  asyncEnabled: true
+  supersedeReads: true
+  dropUseless: true
+  handoffSaveToDisk: true
+providers:
+  cacheRetention: long
+  cacheWarming: idle
+task:
+  maxConcurrency: 6
+  softRequestBudget: 80
+  isolation:
+    enabled: false
+read:
+  summarize:
+    prose: false
+lsp:
+  diagnosticsOnWrite: false
+  diagnosticsOnEdit: false
+bash:
+  gitGuard: true
+disassembler:
+  backend: none
+debug:
+  enabled: false
+astEdit:
+  enabled: false
+astGrep:
+  enabled: false

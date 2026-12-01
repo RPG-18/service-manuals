@@ -1,0 +1,2429 @@
+{
+  "domain": "engine",
+  "sources": [
+    {
+      "id": "ENG-S01",
+      "title": "Stieber — Basic Designs",
+      "url": "https://www.stieberclutch.com/en/technical/basic-designs",
+      "kind": "manufacturer_technical_reference",
+      "access": "full_text",
+      "evidence": "EN: Sprag Type One Way Clutch; две цилиндрические обоймы, профильные заклинивающие элементы sprags в сепараторе. Русского перевода и слова Sprang нет."
+    },
+    {
+      "id": "ENG-S02",
+      "title": "Motorservice / Kolbenschmidt — Монтаж и демонтаж поршневых колец",
+      "url": "https://www.ms-motorservice.com/int/ru/technipedia/montaz-i-demontaz-porsnevyh-kolec-699",
+      "kind": "manufacturer_technical_reference",
+      "access": "full_text",
+      "evidence": "RU: маслосъёмное кольцо из трёх частей, обе стальные пластинки, пружина-расширитель, замки; TOP — установочная маркировка. Общие указания по углам этого источника не переносятся в Bear."
+    },
+    {
+      "id": "ENG-S03",
+      "title": "PAC Racing — PAC-1347 valve spring",
+      "url": "https://www.racingsprings.com/product/valve-springs/valve-spring-1300-series-triple-6/",
+      "kind": "manufacturer_catalogue",
+      "access": "full_text",
+      "evidence": "EN: отдельные строки Installed Load / Height (Valve Closed) и Open Load / Height (Valve Open). Это пример терминов другого изделия, не проверка величин/единиц Bear и не прямое определение Working Load."
+    },
+    {
+      "id": "ENG-S04",
+      "title": "Motorservice — Подшипники скольжения: общая информация",
+      "url": "https://www.ms-motorservice.com/int/ru/diagnostika-povrezdenij/diagnostika-podsipnikov-skol-zenia/obsaa-informacia",
+      "kind": "manufacturer_technical_reference",
+      "access": "full_text",
+      "evidence": "RU: подшипник, шейка вала, вкладыши/полувкладыши, втулки подшипников скольжения; коренные и шатунные подшипники различены. Не содержит цветовых кодов Bear."
+    },
+    {
+      "id": "ENG-S05",
+      "title": "Motorservice / TRW — Повреждения клапанов и их причины",
+      "url": "https://www.ms-motorservice.com/int/ru/technipedia/povrezdenia-klapanov-i-ih-priciny-310",
+      "kind": "manufacturer_technical_reference",
+      "access": "full_text",
+      "evidence": "RU: зазор в клапанном приводе; коромысло передаёт усилие концу стержня клапана; седло, направляющая и пружина клапана названы раздельно."
+    },
+    {
+      "id": "ENG-S06",
+      "title": "STAHLWILLE — Torque-angle tightening",
+      "url": "https://stahlwille.com/en_au/news/detail/torque-angle-tightening/43216656",
+      "kind": "manufacturer_technical_reference",
+      "access": "full_text",
+      "evidence": "EN: после достижения заданного порогового момента крепёж доворачивают на предписанный угол; момент и угол для соединения определяют индивидуально. Русский кандидат выведен из описания, а не процитирован из RU-версии."
+    },
+    {
+      "id": "ENG-S07",
+      "title": "Wera — Belt B Imperial 1 Zyklop bit sockets",
+      "url": "https://www.wera.de/en/tools/belt-b-imperial-1-zyklop-bit-socket-set-with-holding-function-for-hexagon-socket-screws-3-8-drive",
+      "kind": "manufacturer_catalogue",
+      "access": "full_text",
+      "evidence": "EN: in-hex bit-sockets для hexagon socket screws; отдельное упоминание external hex drive screws and nuts. Подтверждает различие внутреннего и наружного шестигранника, не размер инструмента Bear."
+    },
+    {
+      "id": "ENG-S08",
+      "title": "Camden Tools / Teng — Bi-Hexagon 12-Point Socket",
+      "url": "https://camdentools.com/en-US/product/teng-bi-hexagon-12-point-socket-12in-drive-19mm-TENM120519-EN_US",
+      "kind": "specialist_tool_catalogue",
+      "access": "full_text",
+      "evidence": "Заголовок и описание прямо соединяют bi-hexagon и 12-point. Использовано только для названия профиля; не подтверждение рекламных утверждений/стандартов или размера Bear."
+    },
+    {
+      "id": "ENG-S09",
+      "title": "Boker’s — Cup Washers",
+      "url": "https://www.bokers.com/washers/custom-washers/cup-washers/",
+      "kind": "manufacturer_technical_reference",
+      "access": "full_text",
+      "evidence": "EN: cup/ cupped washer — формованная шайба с полусферическим дном и/или скошенной кромкой; описано множество применений. Не содержит cub washer и не идентифицирует шайбу глушителя Bear."
+    },
+    {
+      "id": "ENG-S10",
+      "title": "Cool Air / EMPI — Elephant Foot Valve Adjusting Screw",
+      "url": "https://www.coolairvw.co.uk/product/ac109212301-8mm-elephant-foot-valve-adjusting-screw-set-tappet-type1-engines/",
+      "kind": "specialist_parts_catalogue",
+      "access": "full_text",
+      "evidence": "EN: elephant foot adjuster имеет swivel pad style foot, контактирующую с концом стержня клапана. Это комплект VW, не каталог Royal Enfield; русского эквивалента и Boot/Leg нет."
+    },
+    {
+      "id": "ENG-S11",
+      "title": "HELLA — Oil pressure switch",
+      "url": "https://www.hella.com/techworld/en/ti/oil-pressure-switch/index-2.jsp",
+      "kind": "manufacturer_technical_reference",
+      "access": "full_text",
+      "evidence": "EN: выключатель в масляном контуре управляет контрольной лампой; описано размыкание контакта при росте давления. Не даёт момента затяжки Bear."
+    },
+    {
+      "id": "ENG-S12",
+      "title": "Royal Enfield — Bear 650 technical specifications",
+      "url": "https://www.royalenfield.com/us/en/motorcycles/bear-650/",
+      "kind": "manufacturer_specification",
+      "access": "full_text",
+      "evidence": "EN: steel tubular double cradle frame. Подтверждает тип рамы Bear, но не имя отдельной съёмной секции cradle frame или детали frame bed axle; не использовано для исправления объёмов масла."
+    },
+    {
+      "id": "ENG-S13",
+      "title": "Royal Enfield parts catalogue — Steady bracket 593067/B",
+      "url": "https://www.bike-parts-royalenfield.com/royalenfield-motorcycle/assignment_spare_parts/593067B",
+      "kind": "specialist_parts_catalogue",
+      "access": "search_excerpt",
+      "evidence": "В поисковой выдержке только название STEADY BRACKET - NI-CR. PLATED и артикул; прямое чтение потребовало CAPTCHA. Это подтверждение существования названия, не совместимости с Bear и не русского перевода."
+    },
+    {
+      "id": "ENG-S14",
+      "title": "Schaeffler — Metal/polymer composite plain bushes, maintenance-free",
+      "url": "https://medias.schaeffler.com/en/knowledge-center/plain-bearings/metal-polymer-composite-plain-bushes/maintenance-free",
+      "kind": "manufacturer_technical_reference",
+      "access": "search_excerpt",
+      "evidence": "Поисковая выдержка: plain bushes применяются для вращательного, качательного и линейного движения; это plain bearings. Прямой reader дал только метаданные. Никакого подтверждения color=collar или формы втулки Bear."
+    },
+    {
+      "id": "ENG-S15",
+      "title": "M Barnwell Services — What are circlips",
+      "url": "https://www.barnwell.co.uk/what-are-circlips/",
+      "kind": "specialist_technical_reference",
+      "access": "full_text",
+      "evidence": "EN: circlips/retaining rings/snap rings устанавливаются в канавку вала/отверстия для осевого удержания; отличаются от support washers/shims. Русский перевод — терминологический вывод."
+    },
+    {
+      "id": "ENG-S16",
+      "title": "Elring — Oil seals / valve stem seals",
+      "url": "https://www.elring.com/products/oil-seals-valve-stem-seals",
+      "kind": "manufacturer_catalogue",
+      "access": "search_excerpt",
+      "evidence": "Поисковая выдержка перечисляет oil seals и valve stem seals как разные динамические уплотнения. Не доказывает привязку к (a) на рис. Bear; русский кандидат дополнительно восходит к C0137."
+    },
+    {
+      "id": "ENG-S17",
+      "title": "Bear 650 — source-questions.json",
+      "url": "../../artifacts/bear650-full-20261113-010323/source-questions.json",
+      "kind": "local_question_register",
+      "access": "full_text",
+      "evidence": "Прочитаны все 101 группы / 175 полей физических страниц <350, включая полные причины. Здесь зафиксированы точные адреса и противоречия; это не новая визуальная проверка PDF."
+    },
+    {
+      "id": "ENG-S18",
+      "title": "Bear 650 — прежняя межраздельная рецензия валов",
+      "url": "../../artifacts/bear650-full-20261113-010323/terminology-shafts-review.md",
+      "kind": "local_review",
+      "access": "full_text",
+      "evidence": "Прочитаны выводы и контекстные основания ECLUTCH/EFD/EGEARS/ECLOSING/EDIAG. Сохранять countershaft/driveshaft/mainshaft отдельно, не выводить глобальную первичную/вторичную роль; это прежняя, не новая визуальная сверка."
+    },
+    {
+      "id": "ENG-S19",
+      "title": "Bear 650 — прежняя рецензия клапанного механизма",
+      "url": "../../artifacts/bear650-full-20261113-010323/terminology-valvetrain-review.md",
+      "kind": "local_review",
+      "access": "full_text",
+      "evidence": "Разделы V-R02 и V-R04: ось/коромысло/опора различены; foot — контактная пята винта, не пыльник; Boot/Leg/Foot не нормализованы. Прочитаны именно эти выводы, не заявлена новая проверка всех полей отчёта."
+    },
+    {
+      "id": "ENG-S20",
+      "title": "Bear 650 — прежние кандидаты и пропуски",
+      "url": "../../artifacts/bear650-full-20261113-010323/glossary-coverage.json",
+      "kind": "local_candidate_register",
+      "access": "full_text",
+      "evidence": "Прочитаны относящиеся к двигателю кандидаты, omitted Sprang/Plain color bush, конфликты R01/R02/R04/R14. Кандидаты не утверждены и не являются внешним словарём."
+    },
+    {
+      "id": "ENG-S21",
+      "title": "translate.md — утверждённые правила",
+      "url": "../../translate.md",
+      "kind": "approved_project_glossary",
+      "access": "full_text",
+      "evidence": "Прочитан целиком: bearing=подшипник; bearing shell=вкладыш подшипника; crankshaft/camshaft/crankcase и tightening torque уже утверждены. Сохранение чисел, единиц, маркировок, незавершённых ссылок обязательно."
+    },
+    {
+      "id": "ENG-S22",
+      "title": "ГОСТ 33530-2015 (ISO 6789:2003) — Инструменты монтажные для резьбовых соединений. Ключи моментные",
+      "url": "https://files.stroyinf.ru/Data2/1/4293754/4293754225.pdf",
+      "kind": "standard_mirror",
+      "access": "full_text",
+      "evidence": "Основной агент прочитал раздел «Термины и определения»: §3.2 определяет ключ (отвёртку) моментный (динамометрический) как средство измерений для воспроизведения крутящего момента силы с установленной погрешностью при затяжке резьбовых соединений. EN title: Torque wrenches. Здесь использована переданная проверенная выдержка, не независимое повторное чтение."
+    },
+    {
+      "id": "ENG-S23",
+      "title": "Multitran — service limit",
+      "url": "https://www.multitran.com/m.exe?s=service%20limit&l1=1&l2=2",
+      "kind": "specialist_dictionary",
+      "access": "full_text",
+      "evidence": "Основной агент непосредственно прочитал tech-значения: предельный срок эксплуатации; предел обслуживания; предельный срок службы; предельный ресурс; эксплуатационный предел. Размерный вариант «предельно допустимое значение» прямо не засвидетельствован; словарные эквиваленты требуют контекста."
+    },
+    {
+      "id": "ENG-S24",
+      "title": "Multitran — sprag clutch",
+      "url": "https://www.multitran.com/m.exe?s=sprag%20clutch&l1=1&l2=2",
+      "kind": "specialist_dictionary",
+      "access": "full_text",
+      "evidence": "Основной агент непосредственно прочитал auto./transport объяснение заклинивания фигурных сухарей между кольцами; tech. «муфта свободного хода», automat. «обгонная муфта». Это двуязычное свидетельство для sprag clutch, не для Sprang в заказ-наряде."
+    }
+  ],
+  "entries": [
+    {
+      "id": "ENG-T01",
+      "en": "Sprang / sprag clutch",
+      "ru_candidate": "Sprang — значение не установлено; если подтверждено sprag clutch: обгонная муфта с заклинивающими элементами",
+      "status": "unresolved",
+      "context": "Q0001, заказ-наряд, Battery and Sprang; omitted Sprang, I004.",
+      "occurrences": [
+        {
+          "physical_page": 15,
+          "pointer": "/texts/70/text",
+          "source": "Check the Kick start and Self starting to ensure Battery and Sprang"
+        }
+      ],
+      "source_ids": [
+        "ENG-S01",
+        "ENG-S17",
+        "ENG-S20",
+        "ENG-S24"
+      ],
+      "evidence_note": "Stieber подтверждает конструкцию sprag clutch, Multitran прямо даёт «муфта свободного хода» / «обгонная муфта». Оба источника относятся к sprag clutch, а не к исходному Sprang; уточнение «с заклинивающими элементами» объясняет механизм.",
+      "limitations": "Sprang→sprag — только гипотеза. Нельзя молча заменить названием муфты стартера или дописать незавершённое ensure Battery and Sprang."
+    },
+    {
+      "id": "ENG-T02",
+      "en": "Rocker Arm",
+      "ru_candidate": "коромысло",
+      "status": "supported_candidate",
+      "context": "Q0004; C0005.",
+      "occurrences": [
+        {
+          "physical_page": 34,
+          "pointer": "/texts/7/text",
+          "source": "Rocker Arm EX"
+        },
+        {
+          "physical_page": 34,
+          "pointer": "/texts/9/text",
+          "source": "Rocker Arm IN"
+        }
+      ],
+      "source_ids": [
+        "ENG-S05",
+        "ENG-S19",
+        "ENG-S20"
+      ],
+      "evidence_note": "Motorservice употребляет русский термин коромысло для передачи усилия стержню клапана; прежняя рецензия Bear различает коромысло и ось.",
+      "limitations": "Надписи IN/EX и исходные связи на схеме не менять."
+    },
+    {
+      "id": "ENG-T03",
+      "en": "Rocker Shaft / rocker arm shaft / spindle",
+      "ru_candidate": "ось коромысел; для одного коромысла — ось коромысла",
+      "status": "context_dependent",
+      "context": "Q0004; исторические C0051/C0126/C0152/C0257.",
+      "occurrences": [
+        {
+          "physical_page": 34,
+          "pointer": "/texts/3/text",
+          "source": "Rocker Shaft - EX"
+        },
+        {
+          "physical_page": 34,
+          "pointer": "/texts/5/text",
+          "source": "Rocker Shaft - IN"
+        }
+      ],
+      "source_ids": [
+        "ENG-S19",
+        "ENG-S20"
+      ],
+      "evidence_note": "Прежний адресный обзор Bear описывает вставляемую цилиндрическую ось отдельно от carrier и arm; русский вариант соответствует этой роли.",
+      "limitations": "Spindle не переводить глобально так же во всём мануале; внешний найденный источник не подтверждает конкретные IN/EX Bear."
+    },
+    {
+      "id": "ENG-T04",
+      "en": "IN / EX; E; PI-648; J0121; 010",
+      "ru_candidate": "сохранить маркировки без восстановления неизвестных символов",
+      "status": "protected_identifier",
+      "context": "Q0004/Q0024/Q0034/Q0069/Q0071/Q0072/Q0093; EX также на поршне.",
+      "occurrences": [
+        {
+          "physical_page": 34,
+          "pointer": "/texts/3/text",
+          "source": "Rocker Shaft - EX"
+        },
+        {
+          "physical_page": 34,
+          "pointer": "/texts/5/text",
+          "source": "Rocker Shaft - IN"
+        },
+        {
+          "physical_page": 34,
+          "pointer": "/texts/7/text",
+          "source": "Rocker Arm EX"
+        },
+        {
+          "physical_page": 34,
+          "pointer": "/texts/9/text",
+          "source": "Rocker Arm IN"
+        },
+        {
+          "physical_page": 97,
+          "pointer": "/texts/18/text",
+          "source": "Rings should be assembled with proper orientation (top marking should be always towards 1 st ring end gap should be 45° before \"EX\" mark on piston crown)."
+        },
+        {
+          "physical_page": 97,
+          "pointer": "/texts/20/text",
+          "source": "Oil ring 3 rd top rail end gap should be 180° from 2nd ring end gap (45° before \"EX\" on piston crown)."
+        },
+        {
+          "physical_page": 97,
+          "pointer": "/texts/21/text",
+          "source": "Oil ring spacer end gap should be 45° before 3 rd ring top rail end gap (90° before \"EX\" on piston crown)."
+        },
+        {
+          "physical_page": 295,
+          "pointer": "/texts/7/text",
+          "source": "Rings should be assembled with proper orientation (top marking should be always towards 1 st ring end gap should be 45° before \"EX\" mark on piston crown)."
+        },
+        {
+          "physical_page": 295,
+          "pointer": "/texts/9/text",
+          "source": "Oil ring 3 rd top rail end gap should be 180° from 2nd ring end gap (45° before \"EX\" on piston crown)."
+        },
+        {
+          "physical_page": 295,
+          "pointer": "/texts/10/text",
+          "source": "Oil ring spacer end gap should be 45° before 3 rd ring top rail end gap (90° before \"EX\" on piston crown)."
+        },
+        {
+          "physical_page": 111,
+          "pointer": "/texts/37/text",
+          "source": "E"
+        },
+        {
+          "physical_page": 159,
+          "pointer": "/texts/17/text",
+          "source": "PI-648"
+        },
+        {
+          "physical_page": 260,
+          "pointer": "/texts/9/text",
+          "source": "23D12 J051 00123"
+        },
+        {
+          "physical_page": 260,
+          "pointer": "/texts/10/text",
+          "source": "J0121"
+        },
+        {
+          "physical_page": 262,
+          "pointer": "/texts/7/text",
+          "source": "23D12 J051 00123"
+        },
+        {
+          "physical_page": 262,
+          "pointer": "/texts/8/text",
+          "source": "J0121"
+        },
+        {
+          "physical_page": 308,
+          "pointer": "/texts/26/text",
+          "source": "010"
+        }
+      ],
+      "source_ids": [
+        "ENG-S17",
+        "ENG-S21"
+      ],
+      "evidence_note": "IN/EX в названиях можно пояснить контекстом впуска/выпуска отдельно, но графические буквенные метки — не свободный перевод.",
+      "limitations": "Не восстанавливать E→EL, I→1, O→0 и скрытый префикс 010. Дополнительные точные одиночные маркировки присоединены из соответствующих вопросов."
+    },
+    {
+      "id": "ENG-T05",
+      "en": "Inlet and Exhaust valve clearance",
+      "ru_candidate": "зазор впускных и выпускных клапанов",
+      "status": "supported_candidate",
+      "context": "Q0007/Q0011; отдельно от valve-to-guide clearance.",
+      "occurrences": [
+        {
+          "physical_page": 36,
+          "pointer": "/tables/0/data/table_cells/86/text",
+          "source": "Inlet and Exhaust valve clearance(**)"
+        },
+        {
+          "physical_page": 39,
+          "pointer": "/tables/0/data/table_cells/57/text",
+          "source": "Inlet and Exhaust valve clearance(**)"
+        }
+      ],
+      "source_ids": [
+        "ENG-S05",
+        "ENG-S17"
+      ],
+      "evidence_note": "Русское отраслевое употребление: зазор в клапанном приводе.",
+      "limitations": "Сноска (**) касается ослабленного крепежа; словарь не устанавливает её применимость к регулировке клапанов."
+    },
+    {
+      "id": "ENG-T06",
+      "en": "valve seat / valve spring seat",
+      "ru_candidate": "седло клапана / опорная шайба пружины клапана",
+      "status": "context_dependent",
+      "context": "Q0014; C0147 относится к spring seat.",
+      "occurrences": [
+        {
+          "physical_page": 88,
+          "pointer": "/texts/15/text",
+          "source": "Remove valve spring (a) from valve stem (b) & valve seat (c)."
+        }
+      ],
+      "source_ids": [
+        "ENG-S05",
+        "ENG-S03",
+        "ENG-S17",
+        "ENG-S20"
+      ],
+      "evidence_note": "Motorservice отделяет седло клапана от пружины; PAC отдельно называет Spring Seat и Retainer. Русское spring seat здесь — контекстный кандидат, не цитата из EN PAC.",
+      "limitations": "В исходном шаге написано valve seat, хотя старый вопрос указывает на опору пружины. Нельзя подменять названием spring seat без решения изготовителя."
+    },
+    {
+      "id": "ENG-T07",
+      "en": "valve stem / valve guide / valve-to-guide clearance",
+      "ru_candidate": "стержень клапана / направляющая клапана / зазор между стержнем и направляющей клапана",
+      "status": "supported_candidate",
+      "context": "Q0014/Q0015/Q0099/Q0100.",
+      "occurrences": [
+        {
+          "physical_page": 88,
+          "pointer": "/texts/15/text",
+          "source": "Remove valve spring (a) from valve stem (b) & valve seat (c)."
+        },
+        {
+          "physical_page": 88,
+          "pointer": "/texts/24/text",
+          "source": "Remove valve stem seal (a) from valve guide (b)."
+        },
+        {
+          "physical_page": 338,
+          "pointer": "/tables/0/data/table_cells/27/text",
+          "source": "Valve stem service limit: 0.012mm. Valve to guide max clearance: 0.212mm."
+        },
+        {
+          "physical_page": 341,
+          "pointer": "/tables/0/data/table_cells/9/text",
+          "source": "Max clearance 0.66mm"
+        }
+      ],
+      "source_ids": [
+        "ENG-S05",
+        "ENG-S17"
+      ],
+      "evidence_note": "Motorservice прямо различает стержень, направляющую и зазор; это не регулировочный зазор клапанного привода.",
+      "limitations": "Не определяет, какой размер означает service limit 0.012mm, и не выбирает 0.212mm против 0.66mm."
+    },
+    {
+      "id": "ENG-T08",
+      "en": "valve stem seal",
+      "ru_candidate": "маслосъёмный колпачок",
+      "status": "context_dependent",
+      "context": "Q0015; исторический C0137.",
+      "occurrences": [
+        {
+          "physical_page": 88,
+          "pointer": "/texts/24/text",
+          "source": "Remove valve stem seal (a) from valve guide (b)."
+        }
+      ],
+      "source_ids": [
+        "ENG-S16",
+        "ENG-S20",
+        "ENG-S17"
+      ],
+      "evidence_note": "Elring подтверждает класс valve stem seals; русский эквивалент — ранее предложенный отраслевой термин C0137, не русский текст найденной EN-карточки.",
+      "limitations": "Привязка снятой детали (a) к рисунку остаётся спорной; не заменять её уплотнительным кольцом по иллюстрации."
+    },
+    {
+      "id": "ENG-T09",
+      "en": "oil pressure switch",
+      "ru_candidate": "датчик-выключатель давления масла",
+      "status": "supported_candidate",
+      "context": "Q0016/Q0088; C0037 точнее передаёт switch, чем общее C0140.",
+      "occurrences": [
+        {
+          "physical_page": 96,
+          "pointer": "/texts/24/text",
+          "source": "Tighten oil pressure switch (a) to specified torque."
+        },
+        {
+          "physical_page": 293,
+          "pointer": "/texts/1/text",
+          "source": "Assemble oil pressure switch (a) along with washer (b) on crankcase. Do not TIGHTEN FULLY."
+        }
+      ],
+      "source_ids": [
+        "ENG-S11",
+        "ENG-S20"
+      ],
+      "evidence_note": "HELLA описывает электрический контакт и управление контрольной лампой; русский составной кандидат отражает функцию.",
+      "limitations": "Не подтверждает пару моментов 8-10/10-12 и не меняет (a)/(b)."
+    },
+    {
+      "id": "ENG-T10",
+      "en": "piston ring end gap / end gap position",
+      "ru_candidate": "зазор в замке поршневого кольца / положение замка кольца",
+      "status": "context_dependent",
+      "context": "Q0019/Q0020/Q0090/Q0091; различать величину зазора и угловое положение замка.",
+      "occurrences": [
+        {
+          "physical_page": 97,
+          "pointer": "/texts/18/text",
+          "source": "Rings should be assembled with proper orientation (top marking should be always towards 1 st ring end gap should be 45° before \"EX\" mark on piston crown)."
+        },
+        {
+          "physical_page": 97,
+          "pointer": "/texts/19/text",
+          "source": "Middle 2 nd ring end gap should be 180° from 1 st ring end gap."
+        },
+        {
+          "physical_page": 97,
+          "pointer": "/texts/20/text",
+          "source": "Oil ring 3 rd top rail end gap should be 180° from 2nd ring end gap (45° before \"EX\" on piston crown)."
+        },
+        {
+          "physical_page": 97,
+          "pointer": "/texts/21/text",
+          "source": "Oil ring spacer end gap should be 45° before 3 rd ring top rail end gap (90° before \"EX\" on piston crown)."
+        },
+        {
+          "physical_page": 97,
+          "pointer": "/texts/22/text",
+          "source": "Oil ring (3 rd ) bottom rail end gap should be 180° from 3 rd ring top rail end gap."
+        },
+        {
+          "physical_page": 98,
+          "pointer": "/texts/20/text",
+          "source": "Top ring (1 st ) and oil ring (3 rd ) top rail end gap positions."
+        },
+        {
+          "physical_page": 98,
+          "pointer": "/texts/23/text",
+          "source": "Middle (2 nd ) ring and oil ring (3 rd ) bottom rail end gap positions."
+        },
+        {
+          "physical_page": 98,
+          "pointer": "/texts/26/text",
+          "source": "Oil ring spacer end gap position."
+        },
+        {
+          "physical_page": 295,
+          "pointer": "/texts/7/text",
+          "source": "Rings should be assembled with proper orientation (top marking should be always towards 1 st ring end gap should be 45° before \"EX\" mark on piston crown)."
+        },
+        {
+          "physical_page": 295,
+          "pointer": "/texts/8/text",
+          "source": "Middle 2 nd ring end gap should be 180° from 1 st ring end gap."
+        },
+        {
+          "physical_page": 295,
+          "pointer": "/texts/9/text",
+          "source": "Oil ring 3 rd top rail end gap should be 180° from 2nd ring end gap (45° before \"EX\" on piston crown)."
+        },
+        {
+          "physical_page": 295,
+          "pointer": "/texts/10/text",
+          "source": "Oil ring spacer end gap should be 45° before 3 rd ring top rail end gap (90° before \"EX\" on piston crown)."
+        },
+        {
+          "physical_page": 295,
+          "pointer": "/texts/11/text",
+          "source": "Oil ring (3 rd ) bottom rail end gap should be 180° from 3 rd ring top rail end gap."
+        },
+        {
+          "physical_page": 295,
+          "pointer": "/texts/28/text",
+          "source": "Top ring (1 st ) and oil ring (3 rd ) top rail end gap positions."
+        },
+        {
+          "physical_page": 296,
+          "pointer": "/texts/0/text",
+          "source": "Middle (2 nd ) ring and oil ring (3 rd ) bottom rail end gap positions."
+        },
+        {
+          "physical_page": 296,
+          "pointer": "/texts/3/text",
+          "source": "Oil ring spacer end gap position ."
+        }
+      ],
+      "source_ids": [
+        "ENG-S02",
+        "ENG-S17"
+      ],
+      "evidence_note": "Motorservice называет места стыка замками; в указаниях углов positions естественно означает расположение замков, не измеренное значение зазора.",
+      "limitations": "Не переносить типовые углы 120° из статьи в Bear; сохранить все 45°/90°/180° и незавершённую фразу об ориентации."
+    },
+    {
+      "id": "ENG-T11",
+      "en": "oil ring top rail / bottom rail",
+      "ru_candidate": "верхний / нижний стальной диск (пластинка) маслосъёмного кольца",
+      "status": "supported_candidate",
+      "context": "Q0019/Q0020/Q0090/Q0091, составное кольцо.",
+      "occurrences": [
+        {
+          "physical_page": 97,
+          "pointer": "/texts/20/text",
+          "source": "Oil ring 3 rd top rail end gap should be 180° from 2nd ring end gap (45° before \"EX\" on piston crown)."
+        },
+        {
+          "physical_page": 97,
+          "pointer": "/texts/21/text",
+          "source": "Oil ring spacer end gap should be 45° before 3 rd ring top rail end gap (90° before \"EX\" on piston crown)."
+        },
+        {
+          "physical_page": 97,
+          "pointer": "/texts/22/text",
+          "source": "Oil ring (3 rd ) bottom rail end gap should be 180° from 3 rd ring top rail end gap."
+        },
+        {
+          "physical_page": 98,
+          "pointer": "/texts/20/text",
+          "source": "Top ring (1 st ) and oil ring (3 rd ) top rail end gap positions."
+        },
+        {
+          "physical_page": 98,
+          "pointer": "/texts/23/text",
+          "source": "Middle (2 nd ) ring and oil ring (3 rd ) bottom rail end gap positions."
+        },
+        {
+          "physical_page": 295,
+          "pointer": "/texts/9/text",
+          "source": "Oil ring 3 rd top rail end gap should be 180° from 2nd ring end gap (45° before \"EX\" on piston crown)."
+        },
+        {
+          "physical_page": 295,
+          "pointer": "/texts/10/text",
+          "source": "Oil ring spacer end gap should be 45° before 3 rd ring top rail end gap (90° before \"EX\" on piston crown)."
+        },
+        {
+          "physical_page": 295,
+          "pointer": "/texts/11/text",
+          "source": "Oil ring (3 rd ) bottom rail end gap should be 180° from 3 rd ring top rail end gap."
+        },
+        {
+          "physical_page": 295,
+          "pointer": "/texts/28/text",
+          "source": "Top ring (1 st ) and oil ring (3 rd ) top rail end gap positions."
+        },
+        {
+          "physical_page": 296,
+          "pointer": "/texts/0/text",
+          "source": "Middle (2 nd ) ring and oil ring (3 rd ) bottom rail end gap positions."
+        }
+      ],
+      "source_ids": [
+        "ENG-S02"
+      ],
+      "evidence_note": "Русский Motorservice прямо описывает две стальные пластинки трёхсоставного кольца; rail здесь не направляющая механизма.",
+      "limitations": "Выбор диск/пластинка — предложение, не новый утверждённый синонимический ряд; для согласования предпочтительно «диск». Положение замков не подтверждено."
+    },
+    {
+      "id": "ENG-T12",
+      "en": "oil ring spacer",
+      "ru_candidate": "расширитель маслосъёмного кольца",
+      "status": "supported_candidate",
+      "context": "Q0019/Q0020/Q0090/Q0091.",
+      "occurrences": [
+        {
+          "physical_page": 97,
+          "pointer": "/texts/21/text",
+          "source": "Oil ring spacer end gap should be 45° before 3 rd ring top rail end gap (90° before \"EX\" on piston crown)."
+        },
+        {
+          "physical_page": 98,
+          "pointer": "/texts/26/text",
+          "source": "Oil ring spacer end gap position."
+        },
+        {
+          "physical_page": 295,
+          "pointer": "/texts/10/text",
+          "source": "Oil ring spacer end gap should be 45° before 3 rd ring top rail end gap (90° before \"EX\" on piston crown)."
+        },
+        {
+          "physical_page": 296,
+          "pointer": "/texts/3/text",
+          "source": "Oil ring spacer end gap position ."
+        }
+      ],
+      "source_ids": [
+        "ENG-S02"
+      ],
+      "evidence_note": "Motorservice называет третью часть пружиной-расширителем; русский кандидат выбран по составному маслосъёмному кольцу.",
+      "limitations": "Не обобщать spacer→расширитель на проставки валов; не исправлять угловые координаты."
+    },
+    {
+      "id": "ENG-T13",
+      "en": "piston crown / top marking",
+      "ru_candidate": "днище поршня / маркировка верхней стороны",
+      "status": "context_dependent",
+      "context": "Q0019/Q0090.",
+      "occurrences": [
+        {
+          "physical_page": 97,
+          "pointer": "/texts/18/text",
+          "source": "Rings should be assembled with proper orientation (top marking should be always towards 1 st ring end gap should be 45° before \"EX\" mark on piston crown)."
+        },
+        {
+          "physical_page": 97,
+          "pointer": "/texts/20/text",
+          "source": "Oil ring 3 rd top rail end gap should be 180° from 2nd ring end gap (45° before \"EX\" on piston crown)."
+        },
+        {
+          "physical_page": 97,
+          "pointer": "/texts/21/text",
+          "source": "Oil ring spacer end gap should be 45° before 3 rd ring top rail end gap (90° before \"EX\" on piston crown)."
+        },
+        {
+          "physical_page": 295,
+          "pointer": "/texts/7/text",
+          "source": "Rings should be assembled with proper orientation (top marking should be always towards 1 st ring end gap should be 45° before \"EX\" mark on piston crown)."
+        },
+        {
+          "physical_page": 295,
+          "pointer": "/texts/9/text",
+          "source": "Oil ring 3 rd top rail end gap should be 180° from 2nd ring end gap (45° before \"EX\" on piston crown)."
+        },
+        {
+          "physical_page": 295,
+          "pointer": "/texts/10/text",
+          "source": "Oil ring spacer end gap should be 45° before 3 rd ring top rail end gap (90° before \"EX\" on piston crown)."
+        }
+      ],
+      "source_ids": [
+        "ENG-S02",
+        "ENG-S17"
+      ],
+      "evidence_note": "Motorservice объясняет верхнюю установочную маркировку и связь с камерой сгорания; русская формулировка днище поршня — отраслевой кандидат.",
+      "limitations": "Не дописывать отсутствующее направление после towards и не превращать top marking в фактически неуказанную надпись TOP. EX сохранить."
+    },
+    {
+      "id": "ENG-T14",
+      "en": "Bi-hexagon bolts / bi-hexagonal socket",
+      "ru_candidate": "болты с двенадцатигранной головкой / двенадцатигранная торцевая головка",
+      "status": "supported_candidate",
+      "context": "Q0074; C0206 был только об инструменте.",
+      "occurrences": [
+        {
+          "physical_page": 272,
+          "pointer": "/texts/3/text",
+          "source": "Lubricate and locate 2 Nos. Bi-hexagon bolts (M9) (a) on cap and tighten as follows: Initially the bolts are first torqued evenly subsequently a second torque is applied evenly. Finally angle torqued as specified below."
+        }
+      ],
+      "source_ids": [
+        "ENG-S08",
+        "ENG-S20"
+      ],
+      "evidence_note": "Специализированный каталог прямо приравнивает bi-hexagon профилю 12-point. Различены головка болта и торцевая головка инструмента.",
+      "limitations": "Это не шестигранник, не spline/XZN и не две шестигранные головки. Размер и допустимый момент из каталога не переносить."
+    },
+    {
+      "id": "ENG-T15",
+      "en": "angle torqued / Angular Torque / Angle wrench",
+      "ru_candidate": "доворот на заданный угол / угол доворота / ключ с контролем угла затяжки",
+      "status": "context_dependent",
+      "context": "Q0074/Q0084/Q0092.",
+      "occurrences": [
+        {
+          "physical_page": 272,
+          "pointer": "/texts/3/text",
+          "source": "Lubricate and locate 2 Nos. Bi-hexagon bolts (M9) (a) on cap and tighten as follows: Initially the bolts are first torqued evenly subsequently a second torque is applied evenly. Finally angle torqued as specified below."
+        },
+        {
+          "physical_page": 289,
+          "pointer": "/texts/12/text",
+          "source": "Initially the bolts are first torqued evenly. Subsequently a second torque is applied evenly. Finally angle torqued as specified below."
+        },
+        {
+          "physical_page": 302,
+          "pointer": "/tables/0/data/table_cells/0/text",
+          "source": "14 mm Socket with Angle wrench"
+        }
+      ],
+      "source_ids": [
+        "ENG-S06",
+        "ENG-S17"
+      ],
+      "evidence_note": "STAHLWILLE описывает torque-angle tightening как момент + предписанный угол; RU-кандидат выводится из EN-описания.",
+      "limitations": "Angle wrench здесь не «угловой ключ» по форме. Источник Bear должен определить прибор/угломер; нельзя исправлять последовательность 40→14, заменять числовые значения или угадывать второй момент."
+    },
+    {
+      "id": "ENG-T16",
+      "en": "Hex head bolt / Hex socket bolt / Allen socket",
+      "ru_candidate": "болт с наружной шестигранной головкой / болт с внутренним шестигранником / шестигранная насадка",
+      "status": "supported_candidate",
+      "context": "Q0027/Q0028/Q0029/Q0035/Q0045/Q0076 и прочие крепёжные шаги.",
+      "occurrences": [
+        {
+          "physical_page": 119,
+          "pointer": "/texts/18/text",
+          "source": "Locate and tighten 2 Nos. Hex head bolts (M6) (a) on selector fork shaft stopper plate."
+        },
+        {
+          "physical_page": 119,
+          "pointer": "/tables/1/data/table_cells/1/text",
+          "source": "5 mm Allen socket with Torque wrench"
+        },
+        {
+          "physical_page": 134,
+          "pointer": "/texts/0/text",
+          "source": "Locate 12 Nos. Hex socket bolts (M6) on magneto cover LH cover and tighten in a crisscross pattern evenly and to specified torque."
+        },
+        {
+          "physical_page": 163,
+          "pointer": "/texts/15/text",
+          "source": "Loosen and remove 3 Nos. Hex socket head screws (M6) (a) from FD sprocket cover on the LH side of engine, in the order shown (1, 2 & 3)."
+        },
+        {
+          "physical_page": 168,
+          "pointer": "/texts/14/text",
+          "source": "Loosen and remove Hex flange head bolt (M10) (a) along with washer (c) from LH front top of engine to cradle frame (b)."
+        },
+        {
+          "physical_page": 169,
+          "pointer": "/texts/0/text",
+          "source": "Loosen and remove Hex flange head bolt (M10) (a) along with washer (c) from LH front top of engine to cradle frame (b)."
+        },
+        {
+          "physical_page": 179,
+          "pointer": "/texts/22/text",
+          "source": "Insert Hex head bolt small (M10) (a) into mounting holes on cradle frame RH (b) bottom."
+        },
+        {
+          "physical_page": 182,
+          "pointer": "/texts/18/text",
+          "source": "Locate back plate (a) with 2 Nos. Hex socket bolts (M10) (b) on rear LH cradle frame bottom to main frame. DO NOT TIGHTEN FULLY."
+        },
+        {
+          "physical_page": 184,
+          "pointer": "/texts/9/text",
+          "source": "Insert Hex head bolt small (M10) (a) along with washer (c) and nut (b) into bottom mounting hole on cradle frame front LH. ."
+        },
+        {
+          "physical_page": 189,
+          "pointer": "/texts/11/text",
+          "source": "Assemble spring washer and 2 Nos. Hex flange head bolts into terminal and tighten firmly."
+        },
+        {
+          "physical_page": 190,
+          "pointer": "/texts/0/text",
+          "source": "Locate and tighten Hex flange head bolt (M6) (a) to connect starter motor positive (+) terminal (b)"
+        },
+        {
+          "physical_page": 200,
+          "pointer": "/texts/19/text",
+          "source": "Locate and tighten Hex head bolt (M6) (a) to disconnect negative (-) terminal from battery (b)."
+        },
+        {
+          "physical_page": 235,
+          "pointer": "/texts/0/text",
+          "source": "Loosen and remove 3 Nos. Hex flange bolts M6 X 1 X 35 (a) from the rear end of lower crankcase."
+        },
+        {
+          "physical_page": 235,
+          "pointer": "/texts/10/text",
+          "source": "Loosen and remove 1 No. Hex flange head bolt M6 X 1 X 85 (a) from the centre of lower crankcase inside oil sump area."
+        },
+        {
+          "physical_page": 235,
+          "pointer": "/texts/13/text",
+          "source": "Loosen and remove 1 No. Hex flange head bolt M6 X 1 X 55 (a) from the lower crankcase LH side (Magneto side)."
+        },
+        {
+          "physical_page": 276,
+          "pointer": "/texts/18/text",
+          "source": "Locate countershaft bearing stopper plate (a) and assemble 2 Nos. Hex head bolts (M5) (b)."
+        },
+        {
+          "physical_page": 291,
+          "pointer": "/texts/6/text",
+          "source": "Locate 1 No. Hex flange bolt M6 X 1 X 35 (a) at the rear end of upper crankcase RH side (Clutch side) and hand tighten just sufficiently. Do not TIGHTEN FULLY."
+        },
+        {
+          "physical_page": 291,
+          "pointer": "/texts/22/text",
+          "source": "Locate 1 No. Hex flange bolt M6 X 1 X 85 (a) in mounting hole inside oil sump area in lower crankcase and hand tighten just sufficiently. Do not TIGHTEN FULLY."
+        },
+        {
+          "physical_page": 292,
+          "pointer": "/texts/0/text",
+          "source": "Locate 1 No. Hex flange bolt M6 X 1 X 35 (a) in mounting hole the front LH side (magneto side) in lower crankcase and hand tighten just sufficiently. Do not TIGHTEN FULLY."
+        },
+        {
+          "physical_page": 292,
+          "pointer": "/texts/4/text",
+          "source": "Locate 1 No. Hex flange bolt M6 X 1 X 55 (a) in mounting hole on the LH side , behind magneto housing, in lower crankcase and hand tighten just sufficiently. Do not TIGHTEN FULLY."
+        },
+        {
+          "physical_page": 292,
+          "pointer": "/texts/8/text",
+          "source": "Locate 7 Nos. Hex flange bolts M6 X 1 X 35 (a) 4 Nos. bolts in the front mounting holes and 3 Nos. bolts in the rear mounting holes in lower crankcase and hand tighten just sufficiently. Do not TIGHTEN FULLY."
+        }
+      ],
+      "source_ids": [
+        "ENG-S07",
+        "ENG-S17"
+      ],
+      "evidence_note": "Wera явно различает external hex и in-hex; наличие фланца — отдельный признак головки, не тип привода.",
+      "limitations": "Не выбирать за источник Hex head или Allen. M6/M5, шаги резьбы, число болтов и размер насадки сохраняются буквально."
+    },
+    {
+      "id": "ENG-T17",
+      "en": "Torque wrench / Socket with Ratchet",
+      "ru_candidate": "динамометрический ключ / торцевая головка с трещоточным ключом",
+      "status": "supported_candidate",
+      "context": "Q0028/Q0092.",
+      "occurrences": [
+        {
+          "physical_page": 119,
+          "pointer": "/tables/1/data/table_cells/1/text",
+          "source": "5 mm Allen socket with Torque wrench"
+        },
+        {
+          "physical_page": 302,
+          "pointer": "/tables/1/data/table_cells/1/text",
+          "source": "12 mm Socket with Ratchet"
+        }
+      ],
+      "source_ids": [
+        "ENG-S06",
+        "ENG-S07",
+        "ENG-S22"
+      ],
+      "evidence_note": "ГОСТ33530-2015 §3.2 прямо связывает моментный (динамометрический) ключ с воспроизведением момента при затяжке резьбы; EN title Torque wrenches. Wera различает socket и ratchet. tightening torque уже утверждён отдельно.",
+      "limitations": "Не синоним ключа с контролем угла; не разрешает конфликт 12 mm/14 mm."
+    },
+    {
+      "id": "ENG-T18",
+      "en": "cradle frame",
+      "ru_candidate": "подрамник двигателя (нижняя съёмная часть рамы)",
+      "status": "context_dependent",
+      "context": "Q0040–Q0045/Q0048; C0229/C0238, отдельно от double cradle frame C0024.",
+      "occurrences": [
+        {
+          "physical_page": 168,
+          "pointer": "/texts/14/text",
+          "source": "Loosen and remove Hex flange head bolt (M10) (a) along with washer (c) from LH front top of engine to cradle frame (b)."
+        },
+        {
+          "physical_page": 169,
+          "pointer": "/texts/0/text",
+          "source": "Loosen and remove Hex flange head bolt (M10) (a) along with washer (c) from LH front top of engine to cradle frame (b)."
+        },
+        {
+          "physical_page": 179,
+          "pointer": "/texts/5/text",
+          "source": "Locate cradle frame RH (a) on engine RH side (b)."
+        },
+        {
+          "physical_page": 179,
+          "pointer": "/texts/22/text",
+          "source": "Insert Hex head bolt small (M10) (a) into mounting holes on cradle frame RH (b) bottom."
+        },
+        {
+          "physical_page": 182,
+          "pointer": "/texts/18/text",
+          "source": "Locate back plate (a) with 2 Nos. Hex socket bolts (M10) (b) on rear LH cradle frame bottom to main frame. DO NOT TIGHTEN FULLY."
+        },
+        {
+          "physical_page": 184,
+          "pointer": "/texts/9/text",
+          "source": "Insert Hex head bolt small (M10) (a) along with washer (c) and nut (b) into bottom mounting hole on cradle frame front LH. ."
+        }
+      ],
+      "source_ids": [
+        "ENG-S12",
+        "ENG-S20",
+        "ENG-S17"
+      ],
+      "evidence_note": "Royal Enfield подтверждает double cradle frame для всего Bear. Узкое значение съёмного подрамника следует из локальных шагов установки и прежних кандидатов, а не из общей веб-спецификации.",
+      "limitations": "Не переводить любой frame как подрамник; отдельная деталь требует каталожной идентификации. LH/RH и ошибочные выноски оставить."
+    },
+    {
+      "id": "ENG-T19",
+      "en": "steady bracket",
+      "ru_candidate": "фиксирующий кронштейн двигателя",
+      "status": "context_dependent",
+      "context": "Q0033/Q0047; C0228/C0239.",
+      "occurrences": [
+        {
+          "physical_page": 156,
+          "pointer": "/texts/15/text",
+          "source": "Remove the LH and RH steady brackets (a) from frame (b)."
+        },
+        {
+          "physical_page": 184,
+          "pointer": "/texts/16/text",
+          "source": "Locate the steady brackets (a) into LH and RH frames (b)."
+        }
+      ],
+      "source_ids": [
+        "ENG-S13",
+        "ENG-S20",
+        "ENG-S17"
+      ],
+      "evidence_note": "Найдено каталожное название steady bracket у Royal Enfield; русский вариант — контекстный по креплению двигателя, не подтверждённый двуязычным каталогом.",
+      "limitations": "Артикул 593067/B не назначается Bear. Не превращать frame (b) в кронштейн (b) в исходном шаге."
+    },
+    {
+      "id": "ENG-T20",
+      "en": "frame bed axle",
+      "ru_candidate": "ось опоры рамы (frame bed axle) — только буквальный кандидат",
+      "status": "unresolved",
+      "context": "Q0036; C0237.",
+      "occurrences": [
+        {
+          "physical_page": 166,
+          "pointer": "/texts/2/text",
+          "source": "Loosen and remove frame bed axle (M10) (a) along with washer from RH top mainframe."
+        }
+      ],
+      "source_ids": [
+        "ENG-S17",
+        "ENG-S20"
+      ],
+      "evidence_note": "Внешнего точного определения не найдено; точный поиск дал нерелевантные оси прицепов. Старый кандидат не доказывает конструкцию детали.",
+      "limitations": "Не заменять на болт/крышку/ось крепления двигателя без каталога и разрешения противоречия Fig.5.3.86/88."
+    },
+    {
+      "id": "ENG-T21",
+      "en": "countershaft / counter shaft",
+      "ru_candidate": "вал коробки передач (countershaft)",
+      "status": "context_dependent",
+      "context": "Q0075/Q0076/Q0080/Q0096; конфликт C0112/C0221/C0259/C0267.",
+      "occurrences": [
+        {
+          "physical_page": 274,
+          "pointer": "/texts/5/text",
+          "source": "Assemble ball bearing (a) on countershaft (b) from short end and ensure it is fully seated against the gear on driveshaft."
+        },
+        {
+          "physical_page": 276,
+          "pointer": "/texts/18/text",
+          "source": "Locate countershaft bearing stopper plate (a) and assemble 2 Nos. Hex head bolts (M5) (b)."
+        },
+        {
+          "physical_page": 285,
+          "pointer": "/texts/11/text",
+          "source": "The gear shifter forks are positoned in the respective grooves in the gears on mainshaft and countershaft (Rotate gear shifter drum to align the forks against the gears)."
+        },
+        {
+          "physical_page": 327,
+          "pointer": "/texts/20/text",
+          "source": "Assemble FD sprocket (a) on countershaft (b)."
+        }
+      ],
+      "source_ids": [
+        "ENG-S18",
+        "ENG-S20",
+        "ENG-S17"
+      ],
+      "evidence_note": "Адресный старый обзор Bear связывает сцепление с countershaft, но фиксирует противоречия на274/285/327. Нейтральный вариант сохраняет авторское имя.",
+      "limitations": "Не вводить глобальное countershaft=первичный/вторичный/промежуточный. Нейтрализация не снимает блокировку."
+    },
+    {
+      "id": "ENG-T22",
+      "en": "driveshaft / drive shaft",
+      "ru_candidate": "приводной вал (driveshaft)",
+      "status": "context_dependent",
+      "context": "Q0075/Q0079; C0002/C0250 против конфликтующих C0123/C0260.",
+      "occurrences": [
+        {
+          "physical_page": 274,
+          "pointer": "/texts/5/text",
+          "source": "Assemble ball bearing (a) on countershaft (b) from short end and ensure it is fully seated against the gear on driveshaft."
+        },
+        {
+          "physical_page": 278,
+          "pointer": "/texts/5/text",
+          "source": "Assemble ball bearing (a) on driveshaft (a) from short end and ensure it is fully seated against stopper on driveshaft."
+        }
+      ],
+      "source_ids": [
+        "ENG-S18",
+        "ENG-S20",
+        "ENG-S17"
+      ],
+      "evidence_note": "Прежний обзор отделяет вал FD-звёздочки от сборки countershaft. Приводной не равен ведущий.",
+      "limitations": "Не трактовать как карданный вал и не подменять driveshaft на countershaft в противоречивом шаге274."
+    },
+    {
+      "id": "ENG-T23",
+      "en": "mainshaft",
+      "ru_candidate": "вал коробки передач (mainshaft)",
+      "status": "context_dependent",
+      "context": "Q0080; C0266.",
+      "occurrences": [
+        {
+          "physical_page": 285,
+          "pointer": "/texts/11/text",
+          "source": "The gear shifter forks are positoned in the respective grooves in the gears on mainshaft and countershaft (Rotate gear shifter drum to align the forks against the gears)."
+        }
+      ],
+      "source_ids": [
+        "ENG-S18",
+        "ENG-S20",
+        "ENG-S17"
+      ],
+      "evidence_note": "Отдельное имя в шаге285 не имеет доказанного глобального равенства другой сборке. Нейтральный вариант предпочтительнее C0266 «первичный вал».",
+      "limitations": "Сохранить оба имени mainshaft and countershaft; слово main не доказывает входную роль."
+    },
+    {
+      "id": "ENG-T24",
+      "en": "journal / journal bearing / bearing shell",
+      "ru_candidate": "шейка вала / подшипник шейки вала / вкладыш подшипника",
+      "status": "context_dependent",
+      "context": "Q0070/Q0073; C0007.",
+      "occurrences": [
+        {
+          "physical_page": 261,
+          "pointer": "/texts/4/text",
+          "source": "• Journal Bearing 3: Matching: BA, Bearing Code - 2 , Colour: Brown"
+        },
+        {
+          "physical_page": 263,
+          "pointer": "/texts/2/text",
+          "source": "Hence, balancer shaft journal beari"
+        }
+      ],
+      "source_ids": [
+        "ENG-S04",
+        "ENG-S21"
+      ],
+      "evidence_note": "Motorservice различает шейку, подшипник, вкладыш и втулку. bearing и bearing shell уже утверждены: это разъяснение, не новая пара глоссария.",
+      "limitations": "Коренной допустим только для соответствующей опоры коленчатого вала; подшипник балансирного вала не называть автоматически коренным. Brown/Black и обрыв beari не исправлять."
+    },
+    {
+      "id": "ENG-T25",
+      "en": "Splined thrust washer",
+      "ru_candidate": "шлицевая упорная шайба",
+      "status": "supported_candidate",
+      "context": "Q0077.",
+      "occurrences": [
+        {
+          "physical_page": 277,
+          "pointer": "/tables/0/data/table_cells/22/text",
+          "source": "Splined thrust washer"
+        }
+      ],
+      "source_ids": [
+        "ENG-S15",
+        "ENG-S17"
+      ],
+      "evidence_note": "Barnwell различает удерживающие кольца и support washers/shims; конкретный составной RU-кандидат следует из splined+thrust+washer исходной подписи, не из прямого двуязычного определения.",
+      "limitations": "Не менять n/o и не объявлять кольцо шайбой по неверной выноске."
+    },
+    {
+      "id": "ENG-T26",
+      "en": "Circlip",
+      "ru_candidate": "стопорное кольцо",
+      "status": "supported_candidate",
+      "context": "Q0078.",
+      "occurrences": [
+        {
+          "physical_page": 277,
+          "pointer": "/tables/0/data/table_cells/28/text",
+          "source": "Circlip"
+        }
+      ],
+      "source_ids": [
+        "ENG-S15"
+      ],
+      "evidence_note": "Barnwell даёт функцию удержания в канавке вала/отверстия; русский технический эквивалент соответствует этому классу.",
+      "limitations": "Не переименовывать в упорную шайбу для согласования неверной исходной буквы o."
+    },
+    {
+      "id": "ENG-T27",
+      "en": "Cylinder Barrel Bore ID / Bore Taper Limit",
+      "ru_candidate": "внутренний диаметр цилиндра / предельная конусность цилиндра",
+      "status": "context_dependent",
+      "context": "Q0068.",
+      "occurrences": [
+        {
+          "physical_page": 252,
+          "pointer": "/texts/1/text",
+          "source": "Cylinder Barrel Bore ID"
+        },
+        {
+          "physical_page": 252,
+          "pointer": "/tables/0/data/table_cells/2/text",
+          "source": "(ID) Top of Piston working area"
+        },
+        {
+          "physical_page": 252,
+          "pointer": "/tables/0/data/table_cells/6/text",
+          "source": "(ID) Middle of Pis- ton working area"
+        },
+        {
+          "physical_page": 252,
+          "pointer": "/tables/0/data/table_cells/10/text",
+          "source": "(ID) Bottom of Pis- ton working area"
+        },
+        {
+          "physical_page": 252,
+          "pointer": "/texts/16/text",
+          "source": "Bore Taper Limit"
+        }
+      ],
+      "source_ids": [
+        "ENG-S17"
+      ],
+      "evidence_note": "Составные заголовки допускают лексический перевод; конкретного внешнего источника, подтверждающего параметры этой таблицы Bear, нет. ID сохраняется как обозначение внутреннего диаметра.",
+      "limitations": "0.030 mm и 78.100 mm не переставлять и не изменять; различие диаметра и конусности остаётся исходным инженерным вопросом."
+    },
+    {
+      "id": "ENG-T28",
+      "en": "Installed Load / Working Load",
+      "ru_candidate": "нагрузка в установленном состоянии / рабочая нагрузка",
+      "status": "context_dependent",
+      "context": "Исторический C0013, физ.251; Q0067 блокирует только четыре числовых поля. Поэтому occurrences пустой: сами заголовки не входят в source-questions. ",
+      "occurrences": [],
+      "source_ids": [
+        "ENG-S03",
+        "ENG-S20",
+        "ENG-S17"
+      ],
+      "evidence_note": "PAC явно связывает Installed Load/Height с закрытым клапаном и отдельно задаёт Open Load/Height. Это поддерживает смысл Installed Load, но не доказывает Working Load=Open Load в Bear.",
+      "limitations": "Пользователь трактует таблицу N-m как параметры динамометрического ключа; записано как пользовательская интерпретация, не подтверждение литературой. Никакой переклассификации таблицы; 154.100 N-m, 174.100 N-m, 431.300 N-m, 461.300 N-m сохранить."
+    },
+    {
+      "id": "ENG-T29",
+      "en": "elephant Boot / Elephant Leg / elephant foot / tappet adjuster foot",
+      "ru_candidate": "опорная пята регулировочного винта клапанного зазора; для foot в шарнирном контексте — шарнирная опорная пята",
+      "status": "context_dependent",
+      "context": "Исторические C0003/C0050/C0255/C0283/C0425; физ.30/34/250/340, а также foot114/314 из прежней рецензии. Не поля текущих вопросов.",
+      "occurrences": [],
+      "source_ids": [
+        "ENG-S10",
+        "ENG-S19",
+        "ENG-S20"
+      ],
+      "evidence_note": "Каталог EMPI/VW объясняет elephant foot как поворотную контактную пяту; старый обзор Bear локализует контактный элемент винта. RU — описательный вывод.",
+      "limitations": "Внешний источник не подтверждает Boot/Leg как нормативные синонимы Foot; сохранить исходный вариант в скобках. Не переводить boot как пыльник в этом контексте и не подменять английский текст."
+    },
+    {
+      "id": "ENG-T30",
+      "en": "Plain color bush",
+      "ru_candidate": "втулка (Plain color bush); уточнение color не установлено",
+      "status": "unresolved",
+      "context": "Omitted entry I049: page-0273/glossary-candidates.md:6; относится к физ.277. Не входит в поля source-questions.",
+      "occurrences": [],
+      "source_ids": [
+        "ENG-S14",
+        "ENG-S20"
+      ],
+      "evidence_note": "Schaeffler подтверждает plain bushes как класс подшипников скольжения, но не выражение Plain color bush. Поиск точной фразы и plain collar bush не дал подтверждения Bear.",
+      "limitations": "color→collar — лишь гипотеза; нельзя выбрать «втулка с буртиком», «бесцветная втулка» или «гладкая втулка» как доказанное значение."
+    },
+    {
+      "id": "ENG-T31",
+      "en": "mounting cub washers",
+      "ru_candidate": "крепёжные шайбы (cub washers); тип шайбы не установлен",
+      "status": "unresolved",
+      "context": "Q0101 физ.345; историческое omitted I057.",
+      "occurrences": [
+        {
+          "physical_page": 345,
+          "pointer": "/tables/0/data/table_cells/13/text",
+          "source": "Inspect silencer (LH/ RH) mountings, mounting cub washers and brackets for cracks OR loose ends. Inspect if tightening torque with cylinder head and silencer pipe brackets to frame torque is as per specs"
+        },
+        {
+          "physical_page": 345,
+          "pointer": "/tables/0/data/table_cells/14/text",
+          "source": "Ensure silencer (LH/ RH) mountings points, mounting cub washers and brackets are free of cracks OR loose ends. Tighten all mounting fasteners to specified torque. Ensure exhaust pipe mounting flange nuts are correctly tightened to cylinder head."
+        }
+      ],
+      "source_ids": [
+        "ENG-S09",
+        "ENG-S17",
+        "ENG-S20"
+      ],
+      "evidence_note": "Boker’s подтверждает реальное cup washer и его чашеобразную форму. Это аргумент для проверки возможной опечатки cub→cup, не доказательство её наличия.",
+      "limitations": "Сохранять cub; «чашеобразные шайбы» — только условный кандидат после подтверждения детали. Не назначать DIN6796 или тип пружинной шайбы."
+    },
+    {
+      "id": "ENG-T32",
+      "en": "rocker carrier / cam carrier",
+      "ru_candidate": "опора коромысел / корпус опор распределительного вала",
+      "status": "context_dependent",
+      "context": "Исторические C0119/C0125 и прежний V-R04; отдельная запись, не поля source-questions.",
+      "occurrences": [],
+      "source_ids": [
+        "ENG-S19",
+        "ENG-S20",
+        "ENG-S21"
+      ],
+      "evidence_note": "Прежний отчёт различает корпусной держатель, цилиндрическую ось и коромысло; camshaft уже утверждён как распределительный вал.",
+      "limitations": "Не смешивать rocker carrier с rocker cover и не переносить корпус опор на ось; новый внешний двуязычный источник не найден."
+    },
+    {
+      "id": "ENG-T33",
+      "en": "FD sprocket / selector fork shaft stopper plate",
+      "ru_candidate": "звёздочка главной передачи / стопорная пластина оси вилок переключения",
+      "status": "context_dependent",
+      "context": "Q0027/Q0035/Q0096.",
+      "occurrences": [
+        {
+          "physical_page": 119,
+          "pointer": "/texts/18/text",
+          "source": "Locate and tighten 2 Nos. Hex head bolts (M6) (a) on selector fork shaft stopper plate."
+        },
+        {
+          "physical_page": 163,
+          "pointer": "/texts/15/text",
+          "source": "Loosen and remove 3 Nos. Hex socket head screws (M6) (a) from FD sprocket cover on the LH side of engine, in the order shown (1, 2 & 3)."
+        },
+        {
+          "physical_page": 327,
+          "pointer": "/texts/20/text",
+          "source": "Assemble FD sprocket (a) on countershaft (b)."
+        }
+      ],
+      "source_ids": [
+        "ENG-S18",
+        "ENG-S17"
+      ],
+      "evidence_note": "Прежний обзор Bear прямо связывает FD sprocket с Final Drive; второе составное название передаёт описанные элементы по исходному шагу.",
+      "limitations": "Не выбирать вал звёздочки по общему переводу FD; ось вилок не становится валом коробки. Вопрос типа головки крепежа119 остаётся."
+    },
+    {
+      "id": "ENG-T34",
+      "en": "clevis / clutch actuating assembly / push rod",
+      "ru_candidate": "вилка / механизм выключения сцепления / толкатель",
+      "status": "context_dependent",
+      "context": "Q0057/Q0058; inner cable — внутренний трос; locknut — контргайка.",
+      "occurrences": [
+        {
+          "physical_page": 200,
+          "pointer": "/texts/0/text",
+          "source": "Release inner cable (a) on clevis on clutch actuating assembly (b) and push rod (c)."
+        },
+        {
+          "physical_page": 200,
+          "pointer": "/texts/5/text",
+          "source": "Tighten inner locknut (M8) (a) fully and pull adjuster from housing cable guide."
+        }
+      ],
+      "source_ids": [
+        "ENG-S17",
+        "ENG-S20"
+      ],
+      "evidence_note": "Составной термин из текущего шага и исторический ряд C0107/C0188; внешнего точного каталога этого механизма не найдено. Это рабочие русские кандидаты, не доказанная идентификация каждой выноски.",
+      "limitations": "Release не заменять на закрепите, pull не заменять на вставьте ради монтажного контекста; для guide допустимо «направляющая троса», для housing нужен местный контекст."
+    },
+    {
+      "id": "ENG-T35",
+      "en": "dowel pins / gasket / sealant / adhesive",
+      "ru_candidate": "установочные штифты / прокладка / герметик / клеящий состав",
+      "status": "context_dependent",
+      "context": "Q0095; шаг и соседнее примечание имеют конфликт области действия.",
+      "occurrences": [
+        {
+          "physical_page": 325,
+          "pointer": "/texts/15/text",
+          "source": "Install gasket (a) on crankcase if necessary smear engine oil and ensure it is properly seated on dowels. Do not use any sealant or adhesive."
+        },
+        {
+          "physical_page": 325,
+          "pointer": "/texts/17/text",
+          "source": "Apply Loctite 5910 over the dowel pins (a)"
+        }
+      ],
+      "source_ids": [
+        "ENG-S17",
+        "ENG-S21"
+      ],
+      "evidence_note": "Обычные технические эквиваленты предложены отдельно от торгового названия Loctite 5910. Внешняя карточка химии здесь не исследовалась.",
+      "limitations": "Не утверждать исключение для штифтов, не менять запрет и не давать разрешения наносить средство; Loctite 5910 сохранить."
+    },
+    {
+      "id": "ENG-T36",
+      "en": "service limit / max clearance",
+      "ru_candidate": "предельно допустимое значение [параметра] / максимальный зазор",
+      "status": "context_dependent",
+      "context": "Q0099/Q0100; отличие размерного предела от срока службы.",
+      "occurrences": [
+        {
+          "physical_page": 338,
+          "pointer": "/tables/0/data/table_cells/27/text",
+          "source": "Valve stem service limit: 0.012mm. Valve to guide max clearance: 0.212mm."
+        },
+        {
+          "physical_page": 341,
+          "pointer": "/tables/0/data/table_cells/9/text",
+          "source": "Max clearance 0.66mm"
+        }
+      ],
+      "source_ids": [
+        "ENG-S23",
+        "ENG-S05",
+        "ENG-S17"
+      ],
+      "evidence_note": "Multitran даёт эксплуатационный предел и временные значения; конкретный русский размерный кандидат выведен из mm и контекста износа, не процитирован как прямое словарное соответствие.",
+      "limitations": "При неизвестной измеряемой величине не добавлять диаметр/биение/овальность. 0.012mm остаётся неопределённым по параметру; 0.212mm/0.66mm не согласованы."
+    }
+  ],
+  "coverage": [
+    {
+      "question_id": "Q0001",
+      "categories": [
+        "terminology",
+        "source_wording"
+      ],
+      "term_ids": [
+        "ENG-T01"
+      ],
+      "disposition": "Физ.15; все 1 поля: /texts/70/text. «Проверьте работу кикстартера и электростартера… Battery and Sprang» — только частичный лексический пример: завершающий смысл ensure не дописывать; Sprang остаётся неизвестным. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0002",
+      "categories": [
+        "missing_data",
+        "ambiguous_marking"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.15; все 2 поля: /texts/144/text, /texts/146/text. Нелексический вопрос: обрезанные телефонные числа образца; оба значения сохранить буквально, цифры не восстанавливать. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0003",
+      "categories": [
+        "missing_data",
+        "ambiguous_marking"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.15; все 1 поля: /texts/172/text. Telephone : можно передать «Телефон :»; отсутствие достоверно читаемых цифр не устраняется переводом подписи. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0004",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T02",
+        "ENG-T03",
+        "ENG-T04"
+      ],
+      "disposition": "Физ.34; все 4 поля: /texts/3/text, /texts/5/text, /texts/7/text, /texts/9/text. Лексически: «Ось коромысел - EX», «Ось коромысел - IN», «Коромысло EX», «Коромысло IN». Связь Shaft-IN→Arm-EX и Shaft-EX→Arm-IN остаётся спорной; не переставлять подписи. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0005",
+      "categories": [
+        "missing_data",
+        "scope_or_layout"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.36; все 3 поля: /tables/0/data/table_cells/281/text, /tables/0/data/table_cells/282/text, /tables/0/data/table_cells/283/text. Три пустые ячейки последнего интервала USA оставить пустыми; число/единицы/месяцы не восстанавливать. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0006",
+      "categories": [
+        "missing_data",
+        "scope_or_layout"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.36; все 12 поля: /tables/0/data/table_cells/69/text, /tables/0/data/table_cells/84/text, /tables/0/data/table_cells/96/text, /tables/0/data/table_cells/115/text, /tables/0/data/table_cells/134/text, /tables/0/data/table_cells/153/text, /tables/0/data/table_cells/172/text, /tables/0/data/table_cells/191/text, /tables/0/data/table_cells/216/text, /tables/0/data/table_cells/236/text, /tables/0/data/table_cells/255/text, /tables/0/data/table_cells/280/text. Все 12 символов действий сохранить. Для последней колонки USA неизвестен интервал, не назначать его по соседним столбцам. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0007",
+      "categories": [
+        "terminology",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ENG-T05"
+      ],
+      "disposition": "Физ.36; все 1 поля: /tables/0/data/table_cells/86/text. Название зазоров переводимо; (**) сохранить. Не выводить инструкцию регулировки из сноски о крепеже. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0008",
+      "categories": [
+        "missing_data",
+        "scope_or_layout"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.37; все 3 поля: /tables/0/data/table_cells/267/text, /tables/0/data/table_cells/268/text, /tables/0/data/table_cells/269/text. Три пустые ячейки интервала USA остаются пустыми; словарного препятствия нет. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0009",
+      "categories": [
+        "missing_data",
+        "scope_or_layout"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.37; все 11 поля: /tables/0/data/table_cells/74/text, /tables/0/data/table_cells/93/text, /tables/0/data/table_cells/112/text, /tables/0/data/table_cells/131/text, /tables/0/data/table_cells/159/text, /tables/0/data/table_cells/178/text, /tables/0/data/table_cells/190/text, /tables/0/data/table_cells/209/text, /tables/0/data/table_cells/228/text, /tables/0/data/table_cells/247/text, /tables/0/data/table_cells/266/text. Все 11 символов действий сохранить; при неизвестном интервале их применимость не установлена. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0010",
+      "categories": [
+        "scope_or_layout"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.37; все 1 поля: /texts/7/text. Лексический пример: «(**) - Если какой-либо крепёж ослаблен, затяните его с указанным моментом.» Перевод не определяет применимость сноски к клапанам. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0011",
+      "categories": [
+        "terminology",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ENG-T05"
+      ],
+      "disposition": "Физ.39; все 1 поля: /tables/0/data/table_cells/57/text. Название зазоров переводимо, (**) неизменно; применимость сноски40 к строке клапанов39 не установлена. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0012",
+      "categories": [
+        "scope_or_layout"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.40; все 1 поля: /texts/1/text. Текст сноски переводим как в Q0010; её область действия, а не значение torque, остаётся вопросом. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0013",
+      "categories": [
+        "missing_reference"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.68; все 1 поля: /texts/10/text. Можно перевести cable assembly→трос в сборе, clutch cover→крышка сцепления, dismantling procedure→порядок разборки. «См. главу „Трос сцепления“ (XXX)» сохраняет незавершённую ссылку; номер не придумывать. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0014",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T06",
+        "ENG-T07"
+      ],
+      "disposition": "Физ.88; все 1 поля: /texts/15/text. Spring/valve stem/valve seat переводимы раздельно. Сохранить «седло клапана (c)» как исходное имя с замечанием: возможная опора пружины не доказана. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0015",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T07",
+        "ENG-T08"
+      ],
+      "disposition": "Физ.88; все 1 поля: /texts/24/text. «Снимите маслосъёмный колпачок (a) с направляющей клапана (b)» — лексический пример, не разрешённая ремонтная инструкция: рисунок не подтверждает идентичность снимаемой детали. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0016",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T09"
+      ],
+      "disposition": "Физ.96; все 1 поля: /texts/24/text. «Затяните датчик-выключатель давления масла (a) с указанным моментом» лексически понятно; какой именно момент указан верно, не установлено. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0017",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.96; все 1 поля: /texts/26/text. Сохранить Torque 8-10 N-m/0.8-1.0 kgf-m с переводом только Torque→Момент затяжки. Не выбирать между двумя спецификациями. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0018",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.96; все 1 поля: /texts/33/text. Сохранить Torque 10-12 N-m/1.0-1.2 kgf-m с переводом только Torque→Момент затяжки. Конфликт Q0017 остаётся. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0019",
+      "categories": [
+        "terminology",
+        "source_conflict",
+        "source_wording"
+      ],
+      "term_ids": [
+        "ENG-T04",
+        "ENG-T10",
+        "ENG-T11",
+        "ENG-T12",
+        "ENG-T13"
+      ],
+      "disposition": "Физ.97; все 5 поля: /texts/18/text, /texts/19/text, /texts/20/text, /texts/21/text, /texts/22/text. Все пять предложений учитываются: ориентация маркировки, замки 1-го/2-го колец, верхнего/нижнего дисков и расширителя. Состав деталей переводим; обрыв после towards и все 45°/90°/180° сохранить, не согласовывать рисунки97/98. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0020",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T10",
+        "ENG-T11",
+        "ENG-T12"
+      ],
+      "disposition": "Физ.98; все 3 поля: /texts/20/text, /texts/23/text, /texts/26/text. Три подписи переводимы как положения замков верхнего кольца/верхнего диска, среднего кольца/нижнего диска и расширителя. Несовпадение углов с текстом97 остаётся. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0021",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.103; все 1 поля: /texts/2/text. Marked position…facing downwards→маркированное место…обращено вниз. Не менять spring (a) на spring (b) или тарелку; спорна выноска, не слово spring. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0022",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.108; все 1 поля: /texts/13/text. Специнструмент / распределительный вал / сторона RH лексически определены (camshaft утверждён). Не заменять на картер двигателя или коленчатый вал по предыдущему шагу. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0023",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.109; все 1 поля: /texts/5/text. Cylinder head→головка цилиндров, special tool→специнструмент. Не добавлять повторную установку или исправленное место извлечения; RH сохранить. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0024",
+      "categories": [
+        "ambiguous_marking",
+        "missing_data"
+      ],
+      "term_ids": [
+        "ENG-T04"
+      ],
+      "disposition": "Физ.111; все 1 поля: /texts/37/text. E — неполная физическая маркировка, не слово для перевода. EL не восстанавливать. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0025",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.112; все 1 поля: /tables/0/data/table_cells/3/text. Единственная строка 10-12 N-m/10-1.2 kg-m сохранена; нижнюю границу и единицу не исправлять. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0026",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.113; все 1 поля: /tables/1/data/table_cells/3/text. Единственная строка 10-12 N-m/10-1.2 kgf-m сохранена; нижнюю границу не исправлять. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0027",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T16",
+        "ENG-T33"
+      ],
+      "disposition": "Физ.119; все 1 поля: /texts/18/text. Название стопорной пластины оси вилок и Hex head bolts переводимы; противоречие наружной головки и Allen-инструмента не решено. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0028",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T16",
+        "ENG-T17"
+      ],
+      "disposition": "Физ.119; все 1 поля: /tables/1/data/table_cells/1/text. «Шестигранная насадка 5 mm с динамометрическим ключом» — лексический кандидат. Не превращать её в торцевую головку под наружный шестигранник для согласования Q0027. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0029",
+      "categories": [
+        "missing_data"
+      ],
+      "term_ids": [
+        "ENG-T16"
+      ],
+      "disposition": "Физ.134; все 1 поля: /texts/0/text. Hex socket bolts→болты с внутренним шестигранником; crisscross pattern→крест-накрест. Отсутствующий момент для 12 болтов M6 не заимствовать у пробки M34; повтор LH cover в исходнике не исправлять молча. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0030",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.137; все 1 поля: /tables/0/data/table_cells/1/text. Числа и единицы 3.9 Liters / 1.03 Imperial gallon сохраняются буквально. Ни перевод, ни общая спецификация на сайте не устраняют противоречие пары единиц. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0031",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.150; все 1 поля: /texts/1/text. Tray→поддон/ёмкость для слива, engine oil filter→масляный фильтр двигателя. Выноску (a), указывающую на другое, не переносить. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0032",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.153; все 1 поля: /texts/18/text. crank engine→проверните двигатель стартером, fuel line→топливопровод. Это лексическое понимание, не подтверждение безопасного порядка после отключения аккумулятора и топливного шланга. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0033",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T19"
+      ],
+      "disposition": "Физ.156; все 1 поля: /texts/15/text. Steady brackets→фиксирующие кронштейны двигателя; frame→рама. Не переносить (b) с рамы на второй кронштейн. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0034",
+      "categories": [
+        "ambiguous_marking"
+      ],
+      "term_ids": [
+        "ENG-T04"
+      ],
+      "disposition": "Физ.159; все 1 поля: /texts/17/text. PI-648 оставить как зарегистрировано; I/1 не выбирать по поиску артикула. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0035",
+      "categories": [
+        "missing_data",
+        "scope_or_layout"
+      ],
+      "term_ids": [
+        "ENG-T16",
+        "ENG-T33"
+      ],
+      "disposition": "Физ.163; все 1 поля: /texts/15/text. FD sprocket cover→крышка звёздочки главной передачи; Hex socket head screws→винты с внутренним шестигранником. Порядок (1, 2 & 3) не выводить из одинаковых (a) на рисунке. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0036",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T20"
+      ],
+      "disposition": "Физ.166; все 1 поля: /texts/2/text. frame bed axle остаётся спорным составным названием. Буквальный кандидат не подтверждает, что указатель относится к оси; M10/RH сохранить. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0037",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.166; все 1 поля: /texts/12/text. Special tool→специнструмент, top mounting adjuster→регулировочный элемент верхнего крепления. Не превращать повторный шаг ослабления в извлечение длинной оси; инструмент/рисунок требуют уточнения. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0038",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.167; все 1 поля: /texts/10/text. Hex nut→шестигранная гайка, washer→шайба, clutch cover→крышка сцепления. Не исправлять сторону RH или заменять гайку длинной осью по рисунку; OR сохранить по смыслу исходника. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0039",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.167; все 1 поля: /texts/4/text. Как в Q0038; дополнительное (b) после clutch cover не переносить на шайбу. Обе блокировки относятся к разным адресам. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0040",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T16",
+        "ENG-T18"
+      ],
+      "disposition": "Физ.168; все 1 поля: /texts/14/text. Болт с шестигранной фланцевой головкой, шайба и подрамник переводимы; LH/front top/(b)/(c) не корректировать по рисунку. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0041",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T16",
+        "ENG-T18"
+      ],
+      "disposition": "Физ.169; все 1 поля: /texts/0/text. Повторный исходный шаг о LH front top сохранить как повтор, не менять на нижнее крепление по рисунку; выноски не переопределять. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0042",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T18"
+      ],
+      "disposition": "Физ.179; все 1 поля: /texts/5/text. «Установите подрамник RH (a) со стороны RH двигателя (b)» — лексический пример; (a)/(b) не менять местами. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0043",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T16",
+        "ENG-T18"
+      ],
+      "disposition": "Физ.179; все 2 поля: /texts/22/text, /texts/23/text. Оба шага переводимы: short/small bolt→короткий/малый болт (выбор small не исправлять на иной размер), washer/nut→шайба/гайка. «НЕ ЗАТЯГИВАЙТЕ ПОЛНОСТЬЮ» сохранить; исходные (b)/(c) не переназначать. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0044",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.180; все 1 поля: /texts/2/text. long bolt→длинный болт; tighten just sufficiently→затяните лишь в достаточной степени; запрет полной затяжки сохранить. Буквы (a)/(b) не переставлять. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0045",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T16",
+        "ENG-T18"
+      ],
+      "disposition": "Физ.182; все 1 поля: /texts/18/text. back plate→задняя пластина (контекстный кандидат), Hex socket bolts→болты с внутренним шестигранником. Выноски (a)/(b), rear LH, запрет полной затяжки сохранить. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0046",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.183; все 2 поля: /texts/2/text, /tables/0/data/table_cells/3/text. Шаг с Hex nut/washer переводим; M6 и 43-47 Nm / 4.3 - 4.7 kgf-m оставить. Не выбирать исправленный диаметр по соседнему M10. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0047",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T19"
+      ],
+      "disposition": "Физ.184; все 1 поля: /texts/16/text. Steady brackets и frames переводимы; ошибочная привязка (b) к frames не исправляется терминологией. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0048",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T16",
+        "ENG-T18"
+      ],
+      "disposition": "Физ.184; все 1 поля: /texts/9/text. Все названия крепежа/подрамника переводимы. LH не менять на RH по повторённому изображению; выноски и повторную точку не исправлять в источнике. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0049",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.185; все 1 поля: /texts/9/text. lower rear crankcase mounting nut→гайка нижнего заднего крепления картера двигателя. Не менять nut на bolt ради рисунка (a). Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0050",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.186; все 1 поля: /texts/0/text. upper rear crankcase mounting nut→гайка верхнего заднего крепления картера двигателя. Не менять nut на bolt ради рисунка (a). Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0051",
+      "categories": [
+        "missing_reference"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.186; все 1 поля: /texts/18/text. «Затяните гайку оси заднего колеса, см. главу (XXXXX)» сохраняет незавершённую ссылку; момент не дописывать. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0052",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T16"
+      ],
+      "disposition": "Физ.189; все 4 поля: /texts/10/text, /texts/11/text, /texts/12/text, /texts/15/text. Учтены все четыре шага: отрицательный провод, пружинная шайба и два болта, защитный колпачок, положительный провод/клемма. Starter motor→стартер, terminal→клемма, protective cap→защитный колпачок. Полярность, число крепежа и запрет проворачивания не изменять ради рисунков. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0053",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.189; все 2 поля: /tables/1/data/table_cells/3/text, /tables/2/data/table_cells/3/text. Обе строки 12 N-m/1.2 kgf-m сохранены. Не назначать значение положительной клемме, минусовому проводу или крепежу корпуса по догадке. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0054",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T16"
+      ],
+      "disposition": "Физ.190; все 2 поля: /texts/0/text, /tables/0/data/table_cells/3/text. Названия фланцевого болта/положительной клеммы переводимы; 10 N-m/1.0 kgf-m сохранить. Конфликт с12 N-m на189 не закрыт. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0055",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.191; все 1 поля: /texts/13/text. new gaskets→новые прокладки; LH exhaust port→выпускной канал LH. Исходные множественное число и (a) сохранить, не превращать действие в установку трубы. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0056",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.192; все 1 поля: /texts/13/text. Flanged hex domed cap bolt→крепёжный болт с шестигранной фланцевой головкой с куполообразным верхом — описательный, не каталогизированный кандидат. Pins→пальцы/штифты (тип не установлен), washers→шайбы; не заменить pins на гайки по похожему рисунку191; RHS CAT box сохранить с пояснением «корпус катализатора» только при локально подтверждённой расшифровке. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0057",
+      "categories": [
+        "terminology",
+        "source_wording"
+      ],
+      "term_ids": [
+        "ENG-T34"
+      ],
+      "disposition": "Физ.200; все 1 поля: /texts/0/text. inner cable, clevis, clutch actuating assembly, push rod имеют рабочие кандидаты ENG-T34. Release остаётся «освободите», не «закрепите» ради монтажа; действие не подтверждено. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0058",
+      "categories": [
+        "terminology",
+        "source_wording"
+      ],
+      "term_ids": [
+        "ENG-T34"
+      ],
+      "disposition": "Физ.200; все 1 поля: /texts/5/text. Locknut→контргайка; adjuster→регулировочный элемент; cable guide→направляющая троса. Pull…from не заменять на установку; связь housing уточнить по узлу, порядок противоречив. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0059",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T16"
+      ],
+      "disposition": "Физ.200; все 1 поля: /texts/19/text. Фраза затянуть болт для отключения отрицательной клеммы внутренне противоречива. Перевести названия аккумулятора/клеммы можно; disconnect не исправлять на connect, безопасную операцию не объявлять. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0060",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.203; все 1 поля: /tables/0/data/table_cells/1/text. Повтор Q0030: 3.9 Liters / 1.03 Imperial gallon оставить; ни пересчёта, ни смены Imperial на US. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0061",
+      "categories": [
+        "scope_or_layout"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.222; все 1 поля: /texts/12/text. Fig. 5.5.74→Рис. 5.5.74 по утверждённому правилу; это вопрос видимости/слоя исходника, не термина. Не заявлять видимый рисунок подтверждённым. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0062",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.233; все 1 поля: /tables/0/data/table_cells/6/text. M6 x 1.25 x 35 — числовая спецификация, не неизвестный термин. Сохранить конфликт с шагом1 на234. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0063",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.234; все 3 поля: /tables/0/data/table_cells/2/text, /tables/0/data/table_cells/8/text, /tables/0/data/table_cells/10/text. Все три строки M6 x 1.25 x 35/85/55 сохранить как отдельные строки; шаг резьбы не унифицировать. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0064",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T16"
+      ],
+      "disposition": "Физ.235; все 1 поля: /texts/0/text. Hex flange bolts→болты с шестигранной фланцевой головкой; rear end of lower crankcase→задняя часть нижней половины картера двигателя. M6 X 1 X 35 не исправлять по таблице. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0065",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T16"
+      ],
+      "disposition": "Физ.235; все 1 поля: /texts/10/text. oil sump area→область масляного поддона; centre→середина. M6 X 1 X 85 и количество1 сохранить вопреки таблице. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0066",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T16"
+      ],
+      "disposition": "Физ.235; все 1 поля: /texts/13/text. LH side (Magneto side)→сторона LH (сторона магнето); нижняя половина картера двигателя. M6 X 1 X 55 не исправлять. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0067",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T28"
+      ],
+      "disposition": "Физ.251; все 4 поля: /tables/1/data/table_cells/2/text, /tables/1/data/table_cells/4/text, /tables/2/data/table_cells/2/text, /tables/2/data/table_cells/4/text. Четыре числовых поля сохранить буквально. Заголовки Installed Load/Working Load рассмотрены отдельно ENG-T28 из C0013. Пользователь считает таблицу параметрами динамометрического ключа; это не внешнее подтверждение и не разрешение переименовать строки или изменить N-m. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0068",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T27"
+      ],
+      "disposition": "Физ.252; все 9 поля: /texts/1/text, /tables/0/data/table_cells/2/text, /tables/0/data/table_cells/3/text, /tables/0/data/table_cells/6/text, /tables/0/data/table_cells/7/text, /tables/0/data/table_cells/10/text, /tables/0/data/table_cells/11/text, /texts/16/text, /tables/3/data/table_cells/1/text. Все девять полей учтены: заголовок ID, три уровня с0.030 mm, Bore Taper Limit и78.100 mm. Верх/середина/низ рабочей зоны поршня лексически переводимы; заголовки/значения не переставлять. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0069",
+      "categories": [
+        "ambiguous_marking"
+      ],
+      "term_ids": [
+        "ENG-T04"
+      ],
+      "disposition": "Физ.260; все 2 поля: /texts/9/text, /texts/10/text. Оба производственных кода сохраняются целиком; O/0 не выбирать. Это маркировки, не лексические неизвестные. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0070",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T24"
+      ],
+      "disposition": "Физ.261; все 1 поля: /texts/4/text. Journal Bearing→подшипник шейки вала, Matching→сочетание, Colour: Brown→цвет: коричневый. BA/Code-2/3 сохранить; не заменить Brown на Black по таблице. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0071",
+      "categories": [
+        "ambiguous_marking"
+      ],
+      "term_ids": [
+        "ENG-T04"
+      ],
+      "disposition": "Физ.262; все 1 поля: /texts/7/text. Производственный код 23D12 J051 00123 сохранить; O/0 не угадывать. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0072",
+      "categories": [
+        "ambiguous_marking"
+      ],
+      "term_ids": [
+        "ENG-T04"
+      ],
+      "disposition": "Физ.262; все 1 поля: /texts/8/text. J0121 сохранить; O/0 не угадывать. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0073",
+      "categories": [
+        "terminology",
+        "source_wording",
+        "missing_data"
+      ],
+      "term_ids": [
+        "ENG-T24"
+      ],
+      "disposition": "Физ.263; все 1 поля: /texts/2/text. «Следовательно, … балансирного вала …» возможно только как частичный пример. Обрыв journal beari сохранить явно; не достраивать окончание bearing(s), номер или код. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0074",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T14",
+        "ENG-T15"
+      ],
+      "disposition": "Физ.272; все 3 поля: /texts/3/text, /tables/0/data/table_cells/2/text, /tables/0/data/table_cells/4/text. Bi-hexagon bolts и angle torqued получили кандидаты. Последовательность двух моментов 40 N-m/4 kgf-m затем14 N-m/1.4 kgf-m не менять и не добавлять ослабление. Внешнее описание torque-angle не подтверждает конкретную процедуру. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0075",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T21",
+        "ENG-T22"
+      ],
+      "disposition": "Физ.274; все 1 поля: /texts/5/text. Ball bearing→шариковый подшипник (bearing уже утверждён), fully seated against→полностью посажен до упора в. Названия countershaft и driveshaft оба сохранить: противоречие не снято. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0076",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T16",
+        "ENG-T21"
+      ],
+      "disposition": "Физ.276; все 1 поля: /texts/18/text. Bearing stopper plate→стопорная пластина подшипника. countershaft сохранять явно; Hex head bolts (M5) не подменять внутренним шестигранником по4 mm Allen. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0077",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T25"
+      ],
+      "disposition": "Физ.277; все 1 поля: /tables/0/data/table_cells/22/text. Splined thrust washer переводимо как шлицевая упорная шайба; n не заменять на o. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0078",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T26"
+      ],
+      "disposition": "Физ.277; все 1 поля: /tables/0/data/table_cells/28/text. Circlip переводимо как стопорное кольцо; o не заменять на n. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0079",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T22"
+      ],
+      "disposition": "Физ.278; все 1 поля: /texts/5/text. Ball bearing→шариковый подшипник, stopper→упор. Оба (a) в шаге сохранить с замечанием; driveshaft не переименовывать. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0080",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T21",
+        "ENG-T23"
+      ],
+      "disposition": "Физ.285; все 1 поля: /texts/11/text. Gear shifter forks→вилки переключения передач, grooves→канавки, gear shifter drum→барабан переключения передач. Mainshaft и countershaft сохранить раздельно, не назначать первичный/вторичный; опечатку positoned не исправлять в EN. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0081",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.286; все 1 поля: /tables/0/data/table_cells/4/text. 20 Nm — первый момент в одном из конфликтующих мест. Сохранить без выбора между20/17/10. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0082",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.286; все 1 поля: /tables/3/data/table_cells/0/text. M6 Bolts (Bolt no - 23 to 33) (M8x1.0) переводимо только в словах Bolts/ Bolt no; обе несовместимые размерные записи сохранить. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0083",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.287; все 1 поля: /tables/1/data/table_cells/2/text. 17 N-m/1.7 kgf-m сохранить; не согласовывать с20 Nm/10 N-m. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0084",
+      "categories": [
+        "terminology",
+        "source_conflict",
+        "missing_data"
+      ],
+      "term_ids": [
+        "ENG-T15"
+      ],
+      "disposition": "Физ.289; все 2 поля: /texts/12/text, /tables/5/data/table_cells/3/text. Описание первого/второго моментов и углового доворота переводимо; 10 N-m/1 kgf-m сохранить. Не добавлять отсутствующий второй момент и не заимствовать его у другого шага. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0085",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.289; все 1 поля: /tables/1/data/table_cells/8/text. M6 x 1.25 x 35 сохранить; источник не определяет, верен ли шаг1.25 или1. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0086",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T16"
+      ],
+      "disposition": "Физ.291; все 5 поля: /texts/6/text, /texts/22/text, /tables/1/data/table_cells/2/text, /tables/1/data/table_cells/4/text, /tables/1/data/table_cells/6/text. Все пять полей: два монтажных шага M6 X 1 X 35/85 и три строки таблицы1.25. Лексически верхняя/нижняя половины картера, сторона RH (сторона сцепления), масляный поддон переводимы. Запрет полной затяжки сохранить; спецификации не согласовывать. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0087",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T16"
+      ],
+      "disposition": "Физ.292; все 3 поля: /texts/0/text, /texts/4/text, /texts/8/text. Все три монтажных шага учитываются: front LH, behind magneto housing, четыре передних и три задних болта. Переводимо, но M6 X 1 X35/55 и запрет полной затяжки не исправлять по таблице. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0088",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T09"
+      ],
+      "disposition": "Физ.293; все 1 поля: /texts/1/text. «Установите датчик-выключатель давления масла (a) вместе с шайбой (b) на картер двигателя. НЕ ЗАТЯГИВАЙТЕ ПОЛНОСТЬЮ.» — пример сохраняет исходные буквы; их несовпадение с рисунком остаётся. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0089",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.294; все 1 поля: /tables/1/data/table_cells/3/text. 10-12 N-m/10-1.2 kgf-m сохранить без замены10 на1.0. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0090",
+      "categories": [
+        "terminology",
+        "source_conflict",
+        "source_wording"
+      ],
+      "term_ids": [
+        "ENG-T04",
+        "ENG-T10",
+        "ENG-T11",
+        "ENG-T12",
+        "ENG-T13"
+      ],
+      "disposition": "Физ.295; все 6 поля: /texts/7/text, /texts/8/text, /texts/9/text, /texts/10/text, /texts/11/text, /texts/28/text. Все шесть полей: пять указаний об ориентации/замках и подпись Top ring. Применимы ENG-T10–13, но обрыв и все углы/метки EX сохранить; рисунки не поворачивать. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0091",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T10",
+        "ENG-T11",
+        "ENG-T12"
+      ],
+      "disposition": "Физ.296; все 2 поля: /texts/0/text, /texts/3/text. Две подписи о замках среднего кольца/нижнего диска и расширителя переводимы; угловое противоречие не решено. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0092",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T15",
+        "ENG-T17"
+      ],
+      "disposition": "Физ.302; все 2 поля: /tables/0/data/table_cells/0/text, /tables/1/data/table_cells/1/text. Обе строки инструмента переводимы, Angle wrench не равен Ratchet. 14 mm и12 mm сохранить как разные исходные величины; не выбирать размер за источник. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0093",
+      "categories": [
+        "ambiguous_marking",
+        "missing_data"
+      ],
+      "term_ids": [
+        "ENG-T04"
+      ],
+      "disposition": "Физ.308; все 1 поля: /texts/26/text. 010 — видимая часть маркировки, не полный идентификатор; скрытый префикс не искать по сходству и не добавлять. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0094",
+      "categories": [
+        "source_wording"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.311; все 1 поля: /tables/1/data/table_cells/3/text. 10-12 N-m/1.0-1.2 kg-m сохранить; kg-m не нормализовать доkgf-m. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0095",
+      "categories": [
+        "terminology",
+        "scope_or_layout",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T35"
+      ],
+      "disposition": "Физ.325; все 2 поля: /texts/15/text, /texts/17/text. Оба поля переводимы с терминами штифт/прокладка/герметик/клей и неизменным Loctite5910. Не решать автоматически, относится ли запрет к примечанию, и не создавать новую ремонтную оговорку. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0096",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T21",
+        "ENG-T33"
+      ],
+      "disposition": "Физ.327; все 1 поля: /texts/20/text. FD sprocket→звёздочка главной передачи; countershaft сохранить в скобках. Не исправлять на driveshaft по соседней странице. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0097",
+      "categories": [
+        "missing_data"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.332; все 1 поля: /texts/8/text. Oil filter→масляный фильтр, special tool→специнструмент. Величина момента отсутствует; не заимствовать её из внешней инструкции или соседних узлов. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0098",
+      "categories": [
+        "source_conflict"
+      ],
+      "term_ids": [],
+      "disposition": "Физ.335; все 1 поля: /tables/0/data/table_cells/9/text. Top ring1/2→верхнее кольцо1/2 (не переименовывать2-е на среднее без контекста).0.300m и0.400mm сохранить, даже при0.300mm на339/342. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0099",
+      "categories": [
+        "terminology",
+        "missing_data",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T07",
+        "ENG-T36"
+      ],
+      "disposition": "Физ.338; все 1 поля: /tables/0/data/table_cells/27/text. Valve stem service limit переводить как предельно допустимое значение для стержня клапана без домысла измеряемого параметра; valve-to-guide max clearance — максимальный зазор стержень–направляющая.0.012mm и0.212mm сохранить. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0100",
+      "categories": [
+        "terminology",
+        "source_conflict"
+      ],
+      "term_ids": [
+        "ENG-T07",
+        "ENG-T36"
+      ],
+      "disposition": "Физ.341; все 1 поля: /tables/0/data/table_cells/9/text. Max clearance→максимальный зазор;0.66mm сохранить. Словарь не выбирает вместо него0.212mm. Статус исходного вопроса не изменён."
+    },
+    {
+      "question_id": "Q0101",
+      "categories": [
+        "terminology",
+        "source_wording"
+      ],
+      "term_ids": [
+        "ENG-T31"
+      ],
+      "disposition": "Физ.345; все 2 поля: /tables/0/data/table_cells/13/text, /tables/0/data/table_cells/14/text. Оба длинных поля содержат переводимую основу: крепления глушителя, кронштейны, трещины/ослабление, крепёж фланца выпускной трубы, момент по спецификации. Cub washers оставить с неизвестным типом; cup — только гипотеза. LH/RH, OR, требования и порядок проверки/затяжки не менять. Статус исходного вопроса не изменён."
+    }
+  ]
+}

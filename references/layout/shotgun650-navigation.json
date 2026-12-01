@@ -1,0 +1,1511 @@
+{
+  "schema_version": 1,
+  "scope": {
+    "source_pdf": "manuals/shotgun-650-service-manual.pdf",
+    "source_pdf_sha256": "a0f4d7895b040a21bd620cc0f767cd32dac76fe1beac59d879181626f4e96185",
+    "source_pdf_digest_recomputed": true,
+    "base_run": "artifacts/shotgun650-full-20261120-235313",
+    "overlay_run": null,
+    "page_count": 712,
+    "page_basis": "1-based physical original PDF page; never printed Contents numbers",
+    "native_body_unchanged": true,
+    "review_report": "references/layout/shotgun650-navigation-review.json"
+  },
+  "contract": {
+    "entries": "Explicit replacement for automatic heading discovery; source physical page and native body traversal order.",
+    "hierarchy": "14 chapter/reference sections, all actual two-level subsections and meaningful unnumbered top-level additions; ten wiring diagrams are subsubsections. Component/procedure three-part numbers and ABS/EMS single-number component lists are not chapter entries.",
+    "title_source": "Exact current RU RFC6901 pointer except one explicitly authorized remove_dot_leaders transform for synthetic chapter6. No title inferred from previous manual.",
+    "target": "Existing native body ref; table refs anchor native row-section title. Contents and blank pages are never targets.",
+    "synthetic": "Only chassis editorial heading is inserted before its native target; all native body text retained unchanged.",
+    "index": "706 is the native index divider target.707/708 entries have no proven destinations; no links/numbers may be invented."
+  },
+  "source_ids": {
+    "7": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0007/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0007/ru.json",
+      "en_sha256": "7ac4b57d62eab2a8f9051d0056af918f957f918f5d65d19c8e64d2b5f3e4fa27",
+      "ru_sha256": "9e49b4ba039ae605595709ed940bceebc7545d0cd3c44c8b98d150c5cb26efc5"
+    },
+    "11": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0011/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0011/ru.json",
+      "en_sha256": "ecab567596bd11edfabbbb43fbc3b6a64e80b78c85eb5a5ad4a8cfc4473a1ac1",
+      "ru_sha256": "385eda43cec0e7f8f1a130e84ae14af575fc97ccdca767e8b250a2e8e039f5ed"
+    },
+    "12": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0012/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0012/ru.json",
+      "en_sha256": "81ea0026d8f21cf67a749c42cd8529a0851e572c44cb5fc09ac1c95934556ec5",
+      "ru_sha256": "e5f69a27cd61cee7602cacc836d272206897f3526bc871c03556429cb351c107"
+    },
+    "13": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0013/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0013/ru.json",
+      "en_sha256": "2afc0d0bbb02a7506f4f993c7eb59dc9d91febf597bceff92c93fedfe3edfc40",
+      "ru_sha256": "d5812de1df0b276500b4d8d083e8a45734c84df21d4d5133ce7b45b8c891190b"
+    },
+    "14": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0014/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0014/ru.json",
+      "en_sha256": "5cc0f539cc27531103ec2e9f6b44547e0db059d7c0a535f688483fe0859e7bf5",
+      "ru_sha256": "9a5efd139c7f38a5eb6635feb1d07a0d440cfb4ab4b3ab358388d380338ecad9"
+    },
+    "24": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0024/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0024/ru.json",
+      "en_sha256": "d143c16e4090607855f00ed912f499c96a0380c96f450fa26ab6c3bab27402e8",
+      "ru_sha256": "287416779c89c199f8befea6cd3b08242bc1c9eb40caec52d052cb26fa9e5ea6"
+    },
+    "25": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0025/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0025/ru.json",
+      "en_sha256": "f9fefc70dde7f8e0efa1884741657a54a9e662f98e93451b233aed7dedfc31e2",
+      "ru_sha256": "3189c7e27a3b9788a52e520c8d93dd7ddd1cb733ba6b742b281fcfa3f3403420"
+    },
+    "26": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0026/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0026/ru.json",
+      "en_sha256": "d38b3068c2945b5a28d7870a560679bf0dbe17fe21f7337026fcc85eaee65f8f",
+      "ru_sha256": "13c0b7795f81f31d8cc1b99c526169b30e58286be11226ee2a8ab91ce2802e94"
+    },
+    "27": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0027/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0027/ru.json",
+      "en_sha256": "afd1ac36bcc08494d4b5a17c35436d5c9b352a1661589a511bb289272f930018",
+      "ru_sha256": "6f4a365a5ef0df39e105f0dee63478006efb295af9cac6ae20fde2f9a9453090"
+    },
+    "28": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0028/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0028/ru.json",
+      "en_sha256": "2b1fb0b9fbd9f6dc38a00bffd4bdcdba5254fcce2784da7218ef7c11b56b9a35",
+      "ru_sha256": "9d21acde74b317539f84a8001cd2fee257babfae257421e2190cb4c148dce709"
+    },
+    "35": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0035/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0035/ru.json",
+      "en_sha256": "4ac2082c862d03e6a842110d826316dbf9dedcb31be4c528599b85b126e779f5",
+      "ru_sha256": "38805b989bef39ecb44a246245500b7e0a479e7c64954bda5cde751e7369d579"
+    },
+    "40": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0040/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0040/ru.json",
+      "en_sha256": "0ee65ff2bbf561fede80cf5f40d2c5533ed22b319d32180bb798c5bd34367ba1",
+      "ru_sha256": "26a89fcefdb7f166781ca2804df3ea4496fa003c09739cb70a4120e970ba4deb"
+    },
+    "43": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0043/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0043/ru.json",
+      "en_sha256": "fee365d1fe5aab58b6a182de4a19031385f9e5db210c0b83b27ce8c0036b93e1",
+      "ru_sha256": "c39849088cd96e10d040e51b52efb9e42ec0236a334615631e7c1e8623b606b8"
+    },
+    "45": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0045/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0045/ru.json",
+      "en_sha256": "b54ac4d5b08458ea67215391938d8e5a799d3778eaa53408fa83f8cb28eb2e12",
+      "ru_sha256": "b61ea1fabae043121acf6a2890a58fb23c590be7e0cebe3e9687e0e01018f966"
+    },
+    "55": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0055/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0055/ru.json",
+      "en_sha256": "cb67c0df60d0615db82bffc6e48149158fb71aaed730b3047181268d122021eb",
+      "ru_sha256": "a89e2573c5d998f6cc41270b6b07b5f11cadcfde3fb2c91e4c8bd605738f30b0"
+    },
+    "86": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0086/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0086/ru.json",
+      "en_sha256": "527033e303c716172712db71ce5c43b31c53011ffad5b8dba81c9bb2431425fa",
+      "ru_sha256": "fab9f43507afefecb68c85d173436a668509cb613d2fa17d9427eb0e31759cd1"
+    },
+    "137": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0137/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0137/ru.json",
+      "en_sha256": "524fb1f3693bafe32b03a7fef158fffe0eaa4330518d93559e5b0943f28e5880",
+      "ru_sha256": "74c9dca15b4755c0ad5161432587587220369ce235ab90f56e54aeefb643dd06"
+    },
+    "168": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0168/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0168/ru.json",
+      "en_sha256": "fc7235fefccc194b2ddc321f09a8f67f44c41b012a8ba7a5609171b6a38b34b8",
+      "ru_sha256": "120b8cdb63039f5b115e35e7ab185353c27fb73368cce38d701ba530c74c8850"
+    },
+    "194": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0194/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0194/ru.json",
+      "en_sha256": "c60a819f8c992d6c137fbc3ea3912ba11f8d56368da6f41ae1a7f38436e4d27d",
+      "ru_sha256": "9ac046144152633c45cdcefa4fc471e7bbfa42c0114e74b4f6e90bcc74878987"
+    },
+    "235": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0235/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0235/ru.json",
+      "en_sha256": "00a7acbc6fc2c10b376402e391e24311560306c9a2937f6df7ec2b0ca7d816b4",
+      "ru_sha256": "07051fbdf03940f0259c01db599f5bd07e82392d7419141f210dc6e147e7572f"
+    },
+    "247": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0247/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0247/ru.json",
+      "en_sha256": "a660a6ffa7047c95de67f88df0dadf07c2fc35d3e5e8e9286951db73c6b21b5a",
+      "ru_sha256": "44963a2ced6bf3e795f40353facf5145b921a449e4da36ad365081fe0df82075"
+    },
+    "256": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0256/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0256/ru.json",
+      "en_sha256": "c939d5a3fdc4e0822d1e2076a41f6a9b3bc1bc03c77a464f9c2f1f417b8c73a1",
+      "ru_sha256": "aff5b0d60116081964b0384fbb3a44a2d6d67f73dc44f9c5be12808406bd3d4b"
+    },
+    "321": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0321/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0321/ru.json",
+      "en_sha256": "13f0cc623319181a38dfe680d944b3e43bff8b161cc9511d52b4dc29217a20e9",
+      "ru_sha256": "8a2c96fca3a3b9ff6e6a9fa82b86f1f09e63d1363a5ccd61b3c046ebd7d09a7f"
+    },
+    "341": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0341/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0341/ru.json",
+      "en_sha256": "14cd7df1b347fc1b37a07af4381b0e77d27587cacca61554cc59122bf46074d1",
+      "ru_sha256": "a0c7f5e54bc7cc36a6091cafe103bf9cea67cd02bcaba710e50ea5bbd7b1f781"
+    },
+    "343": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0343/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0343/ru.json",
+      "en_sha256": "64358383190c2ead71cf3a706d43191eb9d8483b19e06e37da8e30b165c15833",
+      "ru_sha256": "1cff45103577ea1b7de976c884cba8074815b7fb71b28df8ce577d61d6f555a0"
+    },
+    "355": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0355/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0355/ru.json",
+      "en_sha256": "cd874386c1190e3d6ebdebe706451d8ba8887df7faac1907907aea55c637f4bb",
+      "ru_sha256": "b23bac17ba7f3f107bb4820f560a3a14e503e98c2ea36556baa69094ac95cde9"
+    },
+    "373": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0373/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0373/ru.json",
+      "en_sha256": "30fc5cc590af0e19611adee78268804e2d469c45445368fac71fd5b488e281ec",
+      "ru_sha256": "279276fdabad1ad2c99c2e19ee7e0e82a1eddbb9211ad88048acf4415e7c07c5"
+    },
+    "387": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0387/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0387/ru.json",
+      "en_sha256": "5c5466f6fa7e9dd7f2a95688fe685ca59434a389ffbf11af406aea4f211b748a",
+      "ru_sha256": "1fc03c64d21245d031a42a6faaa05ac844d112b4104c25647f9a4423c620f06a"
+    },
+    "398": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0398/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0398/ru.json",
+      "en_sha256": "66529534779ff20d20fad50e35aa980ae815db344d8861b8b718ac9e210c186d",
+      "ru_sha256": "24c38cb9df0d45db6bc6edfa0c5cd65c86ab8daec56b12d769d9c212fa8d016b"
+    },
+    "415": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0415/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0415/ru.json",
+      "en_sha256": "526579c8c859a87cfaeaf485140082e08f67c04f5b414692734aef3ab096cabb",
+      "ru_sha256": "95831bc6e57ffad9ea73bac3903d39a2f7cf91b5890da06f1a826df77d3d47ac"
+    },
+    "428": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0428/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0428/ru.json",
+      "en_sha256": "f833c83232ddddeaa89a5bc6803f351b7715e0ecbb59b31b00f8a08f859f0f1d",
+      "ru_sha256": "21ff390f0c0cc773b9dc5f7688d6f396b798e86a41421ed0bdcf0b4944d60165"
+    },
+    "437": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0437/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0437/ru.json",
+      "en_sha256": "3689b57bdab2db2aa15d561276d1b563919da350929b8da68c44772dfd34332b",
+      "ru_sha256": "55387f9bcdc06bc7c4dec62e392cbccb2736016c216a67c4dd3641103d1164fe"
+    },
+    "463": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0463/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0463/ru.json",
+      "en_sha256": "6ab483ffde7c47517ae8600b082c6889cee6a2ac2b7bd8025ca07be772bbeed1",
+      "ru_sha256": "240770aa312038966222d4924f645ac9399523d09f47190c46317302a3b7f551"
+    },
+    "494": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0494/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0494/ru.json",
+      "en_sha256": "40aa741c2e87e81a5cc9647d7e89a33b2dd58262a46e3e6cbe12944d07b3fb03",
+      "ru_sha256": "4e7672cdd86c55cda0154ac3402a17fc7bc1877a3d0f5f60a889f7fa36e6e9e1"
+    },
+    "506": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0506/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0506/ru.json",
+      "en_sha256": "4208c1ae5a39ff89c53f6727e9ab84ec198af9fdeaa197979ae40872ea4ed740",
+      "ru_sha256": "764aecc5b0c8fb684a9ab8a8147fc47f29f6b1fed86047b0ad7ab00ccd94dc6a"
+    },
+    "508": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0508/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0508/ru.json",
+      "en_sha256": "387256ab5f25edc0d8b2d7bc7bc57644fd3db197371b1692571a7195201e3851",
+      "ru_sha256": "a285db215466b58d59a2b6cec3c92829ae803b08f561bd3d5110a9b420161d55"
+    },
+    "518": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0518/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0518/ru.json",
+      "en_sha256": "4dfdf98edaf73aaec3cd273f0a4e2d608c0793ed1d8adc570137d67ae2682e3e",
+      "ru_sha256": "7d0e80871c6679c8c24722ed29aefdfa146687ff5ca60260d2c6187ceff5c3df"
+    },
+    "519": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0519/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0519/ru.json",
+      "en_sha256": "e4ce30348a043d2ee8582660633ccc2ace7f32f9cd4ddb64c197b8def8d21b28",
+      "ru_sha256": "78222a383e90fb9015460199ad04583f6a18ddf45a50bcd7579308f74d495287"
+    },
+    "532": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0532/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0532/ru.json",
+      "en_sha256": "bb2c580e1c440bda4c23c92d21fc71dcedfd56557caaa4a3e42f3866effa28d1",
+      "ru_sha256": "1b1f276cc90b9854d951d106bb8c279735cdbd2942e98957809cb5f73063570b"
+    },
+    "536": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0536/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0536/ru.json",
+      "en_sha256": "dcef183c26ab97cf186db91801f0b4e6719a1ac98f66862d4f72ea606cb63a76",
+      "ru_sha256": "c63c9e6136ddd32006c236bbb2bffe9e638478f49cafd055a40cbf63659b3482"
+    },
+    "553": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0553/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0553/ru.json",
+      "en_sha256": "f3d7acb3eaca97c83f6aeac5ff70f9777cb9aa0ac326baa9e038312895ab9a15",
+      "ru_sha256": "65b49e52244d613187dfd21201083dd8c36442f67da90eb3f6ff57764550824f"
+    },
+    "575": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0575/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0575/ru.json",
+      "en_sha256": "08f45be5cc1a06dcc576fe0776ff8cb836c2c60adc8110d0bacc8ea56e927b3a",
+      "ru_sha256": "3b987d8bf5934800c5bbe989c4794d7201eda023ae219315f2812fc6262d7f1b"
+    },
+    "577": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0577/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0577/ru.json",
+      "en_sha256": "f5468c55b94f4dd4fd78c3b9654f78a260b516e5b151e5de438fcad413201c81",
+      "ru_sha256": "ee021042f0dce9b79de718249ba248c22a0ccd59f841e3b829348ad160e41680"
+    },
+    "578": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0578/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0578/ru.json",
+      "en_sha256": "90019c2991c19e9d02aaec54222e4c05615a4812153b0f3fd5b35b08a7c24f80",
+      "ru_sha256": "606b5547cb77ded0f90cfd6f4e547c4c14fc9112a83b2e640eea23313032e509"
+    },
+    "579": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0579/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0579/ru.json",
+      "en_sha256": "9bdea6b463a9fd0680a119d250439aaee9d5aaebebb38474efa1462f6b26a9f0",
+      "ru_sha256": "b099136f30139528424947125368bcaae06df0fe50f561fe188861739fa73d53"
+    },
+    "581": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0581/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0581/ru.json",
+      "en_sha256": "5157c5d5314419b6c200b3086c1f185cf73cbea8375fe1c7ce3ce55537f75a38",
+      "ru_sha256": "bf6b9534538fc57940161b3a99591af969d214ae996488e2a44069de70dae54a"
+    },
+    "593": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0593/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0593/ru.json",
+      "en_sha256": "882c201710671e5a6f690d38f34c26533088729923fef52f52c85c5e16ce212b",
+      "ru_sha256": "909484b89b464c35d72b56ce1c28b4799128b266613f00ec4b5a0daff64b4837"
+    },
+    "601": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0601/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0601/ru.json",
+      "en_sha256": "6a481e985e58b5e603f4dc21f842b2b7757bd42db9c91380cb195620185e1b66",
+      "ru_sha256": "dc63d1ddde3294bc6b78e2d41395a00ff2af0342db9b4d4efc88e653523a9f5d"
+    },
+    "640": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0640/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0640/ru.json",
+      "en_sha256": "cb71bfc4f7745fa80d24dd6f79ed4cd9901b8cda086bd4df90dd5b9abdf28624",
+      "ru_sha256": "086dd1a6e42ec779c8e4d8accef3f01c3b72b4d83f09f974e8ba214e5501aa13"
+    },
+    "645": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0645/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0645/ru.json",
+      "en_sha256": "5cd7de10678c8baae6fae62fbc92aa0b364c21da20b6188baad3ef5beda61cfd",
+      "ru_sha256": "12f1e89dda3a482c76ff3e6a7ce05acbe9fcb1db2966acb889fed537afa6d7d0"
+    },
+    "648": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0648/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0648/ru.json",
+      "en_sha256": "c9f235a4d561456e183b9a8209851ca2166482ae7cbd6a9373b16c728edabba2",
+      "ru_sha256": "010140284ac2834493ccab0d8d84a446c8fe52f7c7a0671ecc6e77123ced9c55"
+    },
+    "652": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0652/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0652/ru.json",
+      "en_sha256": "befef5de0f732da361979edf6da54792af0d24d7901bc645dd1abf2f76b572cb",
+      "ru_sha256": "d069055de032bade4ddbb82f7b8c362b233d75b0f87d9804a632e01e96cb53f8"
+    },
+    "656": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0656/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0656/ru.json",
+      "en_sha256": "cbc0a4074d291de0867c2319b0a9ee23dffdf30dc63c8afaf6dd972ef6c4689c",
+      "ru_sha256": "d0ac01ff6a039753eba2e3541b98ed2060482e549f8540a88382981ce095978b"
+    },
+    "657": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0657/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0657/ru.json",
+      "en_sha256": "835765ff2c739bac0bd061f8b39f9839009a072f95424945d2119f335225f7ba",
+      "ru_sha256": "723597fd483102d9dcb3ac84a457d07aa06d901393e5153944f0d0634adce397"
+    },
+    "659": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0659/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0659/ru.json",
+      "en_sha256": "17e6004c08dbf28140d084753f63d7325c94cc7600aec13840484650d7141227",
+      "ru_sha256": "d59b4508dfeae7d6d0d1c509ed7451271cccf7aef92cba6a623be02bdde9bace"
+    },
+    "660": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0660/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0660/ru.json",
+      "en_sha256": "bf3b61f647855f8c0211661ab0f5d1dba65b140ac9fefa5f1c33e31f40991ed8",
+      "ru_sha256": "bbc381811e876c4483ea772c89c2e5ec50046467a8da03019daa73f802507521"
+    },
+    "663": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0663/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0663/ru.json",
+      "en_sha256": "23761b58db1bcd43c593d1a5b63d777bc9757226dbe45ea0fb236601d374cb03",
+      "ru_sha256": "48bca6327de662bef74b4babb219d8717efa264056fc6999710475e4fe3986c3"
+    },
+    "667": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0667/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0667/ru.json",
+      "en_sha256": "6633a54baad84ba33dc1d09802234be655246fae3b96f614bc7db91b085f21f7",
+      "ru_sha256": "86062186791a77fee1500974db7ddcb147236b46b8f949f953c47f10697fecd2"
+    },
+    "671": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0671/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0671/ru.json",
+      "en_sha256": "a986a0a2c9709f5c077033381067cb648d8fd2bbb771487675c098879cc690fe",
+      "ru_sha256": "9982199849fae7e9e989859011b11974a435775be69d955021c995645d9dc155"
+    },
+    "675": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0675/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0675/ru.json",
+      "en_sha256": "6ab4b3400961e07cd854ab0cc040664b4a0e3f6772362b50ed91ac6f9e951262",
+      "ru_sha256": "8d28d14ddd8138cc7cdf557eb63a5f372d2fe59c9200388b6584423fdf071279"
+    },
+    "677": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0677/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0677/ru.json",
+      "en_sha256": "e79cf05488758750029fbc85d824c3020de8f6ae7741b017a3d5ed272f2592e7",
+      "ru_sha256": "70ebaac3dc747644d64740516485efc8f718ca219ebcc97ddc4149c7bdfa4f26"
+    },
+    "678": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0678/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0678/ru.json",
+      "en_sha256": "e359271d5527309f614c0e0300379a9163e4890def38f314e8c5acb7e51bea82",
+      "ru_sha256": "684de9690ec079d8570e86f01672cf431246325511210d329951912af4d45050"
+    },
+    "679": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0679/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0679/ru.json",
+      "en_sha256": "3a4b44de6598a0254561a85a2c579f4a952265b4e743bb496c640dd96c5c2278",
+      "ru_sha256": "a9dde02a5bbc7c98539a671f90f0fc6574f6981803c25c4159430b55f77477f6"
+    },
+    "680": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0680/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0680/ru.json",
+      "en_sha256": "3cb24e484e8b88ead223e758b670a9ea1c7b549af44c2ff8d67eb66a182feacd",
+      "ru_sha256": "1202f749d4a057736530ac7ecadd745d632febc41aa62f2c415e24360fae7bcc"
+    },
+    "681": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0681/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0681/ru.json",
+      "en_sha256": "6580241c27b4648e426c0176a96fc1806451b14e392634938330f44823e88cba",
+      "ru_sha256": "46cdc976ec93a78b82c2af11bf125cca4e588e085771d49b470dc0994ad20667"
+    },
+    "682": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0682/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0682/ru.json",
+      "en_sha256": "3fc4abdb9c119157469e2ae61d1dbcf8229e1de37ee611b0a1f60a31334dadf6",
+      "ru_sha256": "41479db84c54464c255ee2f649da961f93692177d892b9264f1ad724a74be86c"
+    },
+    "683": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0683/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0683/ru.json",
+      "en_sha256": "1ea3387a6ea0e23b48f9d0e1387adcbe5d059784043867c0015fedbd6a319f10",
+      "ru_sha256": "c53a27f2347f93011f5effd640f4bf9fc501859b0bcbbee8d69c9cf343ef0223"
+    },
+    "684": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0684/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0684/ru.json",
+      "en_sha256": "0433e9b34a1c967bdc3c8ade971b2752ecaa2956681d2eaf86cc01dade70a256",
+      "ru_sha256": "9da33a7c2db1380c55437cce94bc33830d6090d21a79d823df5e9cfeebfc5b57"
+    },
+    "685": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0685/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0685/ru.json",
+      "en_sha256": "c5a68ea763ca75bc96671020f14d5b8f15c93f1e7e33df43006a5a79df78957a",
+      "ru_sha256": "40c42e5be0d02a58810ba4cb51ddf8f3144946b7ac9de592bf9bd6c60fc0e9e1"
+    },
+    "686": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0686/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0686/ru.json",
+      "en_sha256": "45636d96d635f605e5ea115146c40ee6fcc22f06cb88e691823ff30cbc130e07",
+      "ru_sha256": "c297324cb95b9af8b25a2c61dbe05dd531e968c8cad2c98cb8547b6292554a1d"
+    },
+    "689": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0689/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0689/ru.json",
+      "en_sha256": "fc940a8ae862deae0da02a22ab486225e2a88552f77c7cd1af1f44d70b230653",
+      "ru_sha256": "856d8cafc9a04bde752a2dc61dccdf74e9bf321af3eebabbe0e61f906a443e92"
+    },
+    "693": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0693/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0693/ru.json",
+      "en_sha256": "4753e9c96f6e8622e8389d6f66be191cb0b884b56c6108d93f98ad4ee2c57b9b",
+      "ru_sha256": "5b578d787af679afd2a8103da88e1d7d275110aa54a99e6120e91c9bbeb4ef99"
+    },
+    "697": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0697/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0697/ru.json",
+      "en_sha256": "4bc4073fc6faf35470e1082902045c83f4ca8948fe8698732a4e207d69fbf1df",
+      "ru_sha256": "0444621eb7940c439d9b2117c85b2b6ad645cb264d0108c2c7134f09d645d451"
+    },
+    "701": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0701/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0701/ru.json",
+      "en_sha256": "0c91f90500c57557184af9c6afd5b1b05729b9e4733301eeabd9d6372f5c4499",
+      "ru_sha256": "da0ccfb2e2307d69066858ceac281a8b721818e885da205f69f527411a4a8a7b"
+    },
+    "706": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0706/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0706/ru.json",
+      "en_sha256": "c8ded292b0c7704a83a0ff8259a4a8de1bbfe41b162c5f8949d217d34e0b6ee9",
+      "ru_sha256": "00eb82003fcdaa07ac3602852962f1e173592af7cd114c09b0cda85df24f9a38"
+    },
+    "709": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0709/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0709/ru.json",
+      "en_sha256": "76f7df019fa385a63ecaebef0289425c2fca7e042ea7c5ddf7c8cfafbfc9f71b",
+      "ru_sha256": "1b689e3adac7adcf0a971a66af36c67cd3ba7e48510d6896eeed91c54434ffce"
+    },
+    "710": {
+      "en": "artifacts/shotgun650-full-20261120-235313/pages/page-0710/en.json",
+      "ru": "artifacts/shotgun650-full-20261120-235313/pages/page-0710/ru.json",
+      "en_sha256": "9462f897078290776db695a239eed39447a0811f7cbf60568b5700615fa3f4dc",
+      "ru_sha256": "38553ffd5ea74da16f2d3f8c7ddf0937bcd026d699e9ad06130d7136b479a815"
+    }
+  },
+  "entries": [
+    {
+      "page": 11,
+      "ref": "#/texts/0",
+      "title": "1. Общая информация",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 11,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 11,
+      "ref": "#/texts/1",
+      "title": "1.1 Об этом руководстве",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 11,
+        "pointer": "/texts/1/text"
+      }
+    },
+    {
+      "page": 12,
+      "ref": "#/texts/0",
+      "title": "1.2 Как пользоваться этим руководством",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 12,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 13,
+      "ref": "#/texts/0",
+      "title": "1.3 Важная информация",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 13,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 13,
+      "ref": "#/texts/2",
+      "title": "1.4 Общие меры предосторожности",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 13,
+        "pointer": "/texts/2/text"
+      }
+    },
+    {
+      "page": 14,
+      "ref": "#/texts/0",
+      "title": "1.5 Перед техническим обслуживанием",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 14,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 24,
+      "ref": "#/texts/0",
+      "title": "2. Технические характеристики",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 24,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 24,
+      "ref": "#/tables/0",
+      "title": "2.1 Двигатель",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 24,
+        "pointer": "/tables/0/data/table_cells/0/text"
+      }
+    },
+    {
+      "page": 24,
+      "ref": "#/tables/1",
+      "title": "2.2 Система зажигания",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 24,
+        "pointer": "/tables/1/data/table_cells/0/text"
+      }
+    },
+    {
+      "page": 24,
+      "ref": "#/tables/2",
+      "title": "2.3 Трансмиссия",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 24,
+        "pointer": "/tables/2/data/table_cells/0/text"
+      }
+    },
+    {
+      "page": 25,
+      "ref": "#/tables/0",
+      "title": "2.4 Шасси",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 25,
+        "pointer": "/tables/0/data/table_cells/0/text"
+      }
+    },
+    {
+      "page": 26,
+      "ref": "#/tables/0",
+      "title": "2.5 Электрооборудование",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 26,
+        "pointer": "/tables/0/data/table_cells/0/text"
+      }
+    },
+    {
+      "page": 26,
+      "ref": "#/tables/1",
+      "title": "2.6 Размеры",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 26,
+        "pointer": "/tables/1/data/table_cells/0/text"
+      }
+    },
+    {
+      "page": 26,
+      "ref": "#/tables/2",
+      "title": "2.7 Масса",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 26,
+        "pointer": "/tables/2/data/table_cells/0/text"
+      }
+    },
+    {
+      "page": 27,
+      "ref": "#/tables/0",
+      "title": "2.8 Рекомендуемые смазочные материалы",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 27,
+        "pointer": "/tables/0/data/table_cells/0/text"
+      }
+    },
+    {
+      "page": 28,
+      "ref": "#/texts/0",
+      "title": "Поток масла в системе смазки двигателя",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 28,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 35,
+      "ref": "#/texts/0",
+      "title": "3. График периодического технического обслуживания (PMS)",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 35,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 40,
+      "ref": "#/texts/0",
+      "title": "4. Универсальные и специальные инструменты",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 40,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 40,
+      "ref": "#/texts/1",
+      "title": "4.1 Универсальные инструменты",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 40,
+        "pointer": "/texts/1/text"
+      }
+    },
+    {
+      "page": 43,
+      "ref": "#/texts/1",
+      "title": "4.2 Измерительные инструменты",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 43,
+        "pointer": "/texts/1/text"
+      }
+    },
+    {
+      "page": 45,
+      "ref": "#/texts/0",
+      "title": "4.3 Специальные инструменты",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 45,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 55,
+      "ref": "#/texts/0",
+      "title": "5. ДВИГАТЕЛЬ",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 55,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 55,
+      "ref": "#/texts/1",
+      "title": "5.1 Снятие компонентов с двигателя",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 55,
+        "pointer": "/texts/1/text"
+      }
+    },
+    {
+      "page": 86,
+      "ref": "#/texts/0",
+      "title": "5.2 Установка компонентов на двигатель",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 86,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 137,
+      "ref": "#/texts/0",
+      "title": "5.3 Снятие двигателя с основной рамы",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 137,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 168,
+      "ref": "#/texts/0",
+      "title": "5.4 Установка двигателя в раму",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 168,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 194,
+      "ref": "#/texts/0",
+      "title": "5.5 Разборка двигателя",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 194,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 235,
+      "ref": "#/texts/0",
+      "title": "5.6 Проверка двигателя",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 235,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 247,
+      "ref": "#/texts/0",
+      "title": "5.7 Таблица подбора подшипников скольжения",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 247,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 256,
+      "ref": "#/texts/0",
+      "title": "5.8 Сборка двигателя",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 256,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 321,
+      "ref": "#/texts/0",
+      "title": "5.9 Поиск и устранение неисправностей двигателя",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 321,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 341,
+      "ref": "#/texts/0",
+      "title": "6. ШАССИ",
+      "level": "section",
+      "synthetic": true,
+      "title_source": {
+        "page": 7,
+        "pointer": "/tables/0/data/table_cells/6/text"
+      },
+      "title_transform": "remove_dot_leaders",
+      "source_title": "6. ШАССИ................................................................................................................................................",
+      "evidence": {
+        "kind": "reviewed-contents-structural-heading",
+        "report": "references/layout/shotgun650-navigation-review.json",
+        "decision": "chassis-heading",
+        "source": {
+          "page": 7,
+          "pointer": "/tables/0/data/table_cells/6/text"
+        },
+        "target": {
+          "page": 341,
+          "ref": "#/texts/0"
+        },
+        "boundary_pages": [
+          340,
+          341,
+          342,
+          343
+        ],
+        "native_body_unchanged": true
+      }
+    },
+    {
+      "page": 343,
+      "ref": "#/texts/0",
+      "title": "6.1 Корпус воздушного фильтра в сборе",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 343,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 355,
+      "ref": "#/texts/0",
+      "title": "6.2 Тросы управления",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 355,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 373,
+      "ref": "#/texts/0",
+      "title": "6.3 Руль",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 373,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 387,
+      "ref": "#/texts/0",
+      "title": "6.4. Выпускные трубы и глушители",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 387,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 398,
+      "ref": "#/texts/0",
+      "title": "6.5. Подножки/кронштейн органов управления/подставки Демонтаж",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 398,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 415,
+      "ref": "#/texts/0",
+      "title": "6.6. Крылья/номерные знаки",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 415,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 428,
+      "ref": "#/texts/0",
+      "title": "6.7 Боковые панели и сиденья",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 428,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 437,
+      "ref": "#/texts/0",
+      "title": "6.8 Колёса",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 437,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 463,
+      "ref": "#/texts/0",
+      "title": "6.9 Подвеска",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 463,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 494,
+      "ref": "#/texts/0",
+      "title": "6.10. Поиск и устранение неисправностей",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 494,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 506,
+      "ref": "#/texts/0",
+      "title": "ТОПЛИВНАЯ СИСТЕМА",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 506,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 508,
+      "ref": "#/texts/0",
+      "title": "7.1. Топливная система",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 508,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 518,
+      "ref": "#/texts/0",
+      "title": "8. Система улавливания паров топлива (EVAP)",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 518,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 519,
+      "ref": "#/texts/14",
+      "title": "8.1. Система улавливания паров топлива (EVAP)",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 519,
+        "pointer": "/texts/14/text"
+      }
+    },
+    {
+      "page": 532,
+      "ref": "#/texts/0",
+      "title": "9. Тормоза и ABS",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 532,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 532,
+      "ref": "#/texts/2",
+      "title": "9.1. Передний тормоз",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 532,
+        "pointer": "/texts/2/text"
+      }
+    },
+    {
+      "page": 536,
+      "ref": "#/texts/10",
+      "title": "9.2. Задний тормоз",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 536,
+        "pointer": "/texts/10/text"
+      }
+    },
+    {
+      "page": 553,
+      "ref": "#/texts/0",
+      "title": "9.3 Антиблокировочная тормозная система (ABS)",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 553,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 575,
+      "ref": "#/texts/0",
+      "title": "9.4. Подготовка (передний дисковый тормоз)",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 575,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 577,
+      "ref": "#/texts/30",
+      "title": "9.5. Обратная сборка",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 577,
+        "pointer": "/texts/30/text"
+      }
+    },
+    {
+      "page": 578,
+      "ref": "#/texts/0",
+      "title": "9.6. Подготовка (задний дисковый тормоз)",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 578,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 579,
+      "ref": "#/texts/23",
+      "title": "9.7. Обратная сборка",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 579,
+        "pointer": "/texts/23/text"
+      }
+    },
+    {
+      "page": 581,
+      "ref": "#/texts/0",
+      "title": "9.8. Прокачка тормозной системы",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 581,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 593,
+      "ref": "#/texts/0",
+      "title": "10. Система управления двигателем (EMS)",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 593,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 601,
+      "ref": "#/texts/0",
+      "title": "10.1 Система управления двигателем (EMS)",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 601,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 640,
+      "ref": "#/texts/0",
+      "title": "ПРОЦЕДУРА АДАПТАЦИИ EMS",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 640,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 645,
+      "ref": "#/texts/0",
+      "title": "11. Электрооборудование",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 645,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 645,
+      "ref": "#/texts/1",
+      "title": "11.1 Снятие аккумуляторной батареи",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 645,
+        "pointer": "/texts/1/text"
+      }
+    },
+    {
+      "page": 648,
+      "ref": "#/texts/0",
+      "title": "11.2 Снятие фары",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 648,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 652,
+      "ref": "#/texts/13",
+      "title": "11.3 Снятие заднего фонаря",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 652,
+        "pointer": "/texts/13/text"
+      }
+    },
+    {
+      "page": 656,
+      "ref": "#/texts/28",
+      "title": "11.4 Снятие звукового сигнала",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 656,
+        "pointer": "/texts/28/text"
+      }
+    },
+    {
+      "page": 657,
+      "ref": "#/texts/0",
+      "title": "11.5. Снятие жгута проводов в сборе",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 657,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 659,
+      "ref": "#/texts/19",
+      "title": "Проверка",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 659,
+        "pointer": "/texts/19/text"
+      }
+    },
+    {
+      "page": 660,
+      "ref": "#/texts/0",
+      "title": "Сборка",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 660,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 660,
+      "ref": "#/texts/1",
+      "title": "11.6. Установка жгута проводов в сборе",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 660,
+        "pointer": "/texts/1/text"
+      }
+    },
+    {
+      "page": 663,
+      "ref": "#/texts/4",
+      "title": "11.7 Установка звукового сигнала",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 663,
+        "pointer": "/texts/4/text"
+      }
+    },
+    {
+      "page": 663,
+      "ref": "#/texts/21",
+      "title": "11.8 Установка заднего фонаря",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 663,
+        "pointer": "/texts/21/text"
+      }
+    },
+    {
+      "page": 667,
+      "ref": "#/texts/0",
+      "title": "11.9 Фара в сборе",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 667,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 671,
+      "ref": "#/texts/16",
+      "title": "11.10 Аккумуляторный узел",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 671,
+        "pointer": "/texts/16/text"
+      }
+    },
+    {
+      "page": 675,
+      "ref": "#/texts/0",
+      "title": "ЭЛЕКТРИЧЕСКИЕ СХЕМЫ",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 675,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 677,
+      "ref": "#/texts/0",
+      "title": "11.1 СИСТЕМА ABS",
+      "level": "subsubsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 677,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 678,
+      "ref": "#/texts/0",
+      "title": "11.2 ЦЕПЬ ДОПОЛНИТЕЛЬНОГО ОБОРУДОВАНИЯ",
+      "level": "subsubsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 678,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 679,
+      "ref": "#/texts/0",
+      "title": "11.3 ЦЕПЬ ЗАРЯДКИ",
+      "level": "subsubsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 679,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 680,
+      "ref": "#/texts/0",
+      "title": "11.4 ЦЕПЬ МАССЫ",
+      "level": "subsubsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 680,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 681,
+      "ref": "#/texts/0",
+      "title": "11.5 ЦЕПЬ ЗВУКОВОГО СИГНАЛА",
+      "level": "subsubsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 681,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 682,
+      "ref": "#/texts/0",
+      "title": "11.6 ЦЕПЬ ЗАЖИГАНИЯ",
+      "level": "subsubsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 682,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 683,
+      "ref": "#/texts/0",
+      "title": "11.7 ЦЕПЬ ОСВЕЩЕНИЯ",
+      "level": "subsubsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 683,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 684,
+      "ref": "#/texts/0",
+      "title": "11.8 ПОЛНАЯ ПРИНЦИПИАЛЬНАЯ СХЕМА",
+      "level": "subsubsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 684,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 685,
+      "ref": "#/texts/0",
+      "title": "11.9 ЦЕПЬ СИГНАЛИЗАЦИИ",
+      "level": "subsubsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 685,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 686,
+      "ref": "#/texts/0",
+      "title": "11.10 ЦЕПЬ ПУСКА",
+      "level": "subsubsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 686,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 689,
+      "ref": "#/texts/0",
+      "title": "12. Подвеска",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 689,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 689,
+      "ref": "#/texts/2",
+      "title": "12.1. Передняя вилка LH",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 689,
+        "pointer": "/texts/2/text"
+      }
+    },
+    {
+      "page": 693,
+      "ref": "#/texts/10",
+      "title": "12.2. Передняя вилка RH",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 693,
+        "pointer": "/texts/10/text"
+      }
+    },
+    {
+      "page": 697,
+      "ref": "#/texts/8",
+      "title": "12.3. Перо передней вилки",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 697,
+        "pointer": "/texts/8/text"
+      }
+    },
+    {
+      "page": 697,
+      "ref": "#/texts/16",
+      "title": "12.4. Передняя вилка RH",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 697,
+        "pointer": "/texts/16/text"
+      }
+    },
+    {
+      "page": 701,
+      "ref": "#/texts/13",
+      "title": "12.5. Передняя вилка LH",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 701,
+        "pointer": "/texts/13/text"
+      }
+    },
+    {
+      "page": 706,
+      "ref": "#/texts/0",
+      "title": "УКАЗАТЕЛЬ",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 706,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 709,
+      "ref": "#/texts/0",
+      "title": "ГЛОССАРИЙ",
+      "level": "section",
+      "synthetic": false,
+      "title_source": {
+        "page": 709,
+        "pointer": "/texts/0/text"
+      }
+    },
+    {
+      "page": 710,
+      "ref": "#/texts/0",
+      "title": "13.2 Глоссарий",
+      "level": "subsection",
+      "synthetic": false,
+      "title_source": {
+        "page": 710,
+        "pointer": "/texts/0/text"
+      }
+    }
+  ]
+}

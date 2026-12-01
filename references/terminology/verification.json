@@ -1,0 +1,39 @@
+{
+  "status": "passed",
+  "scope": "Integrity and address/source-link coverage of terminology reference; not semantic approval of all translations or repair specifications",
+  "question_groups": 359,
+  "source_blocked_fields": 764,
+  "physical_pages": 248,
+  "cards": 131,
+  "exact_occurrence_references": 812,
+  "source_records": 67,
+  "unique_external_urls": 56,
+  "local_markdown_links_checked": 386,
+  "unchanged_input_files": 2274,
+  "input_snapshot_sha256": "dbe3b440bd34b879ae19e121c4e2d42d10cf227902c4c81a116f6677b0858acf",
+  "reference_sha256": {
+    "README.md": "c90dbb5e7347c60ceb3a0153f0ceed2ba1412fed40311e6994798f384bc5a3b9",
+    "chassis.json": "8902a463a9b31523877518dd2255856977a3a0c90e08e69186d93f40ac986236",
+    "chassis.md": "c6d68e2ceb372df489b7fc1590bab3e8554a90d80907740dcc14c326c6952aee",
+    "coverage.json": "12bf49251dcb5f911eba23ccda994f374c70a5a64e85105db8408de66c392d0e",
+    "electrical.json": "24dddc0a31aee247c4d0cf7f0dccedf720ca956a23de5cdf2306d8351efd56cd",
+    "electrical.md": "d8026f2651bbfb42571b88f72b7701a795244f0628d2979f809d0774d83c54ce",
+    "engine.json": "a4c3f9db526daf844a555ae234488725dd9d31a8d49e6c866fe51b6373cb193e",
+    "engine.md": "17df5617b6e0b36f924a7f7d1422bb6c14ba041350efa9683f11c63a51c69649",
+    "index.md": "e5241b7159f6684bf06363ca18831297ca46b599a71ff9ae7074d91fa3fb6151"
+  },
+  "initial_findings": "Four unresolved ru_candidate values were null, rendering as None in the generated index. Replaced with explicit «не установлен» in JSON and index; unresolved status retained.",
+  "targeted_recheck": {
+    "entry_ids": [
+      "CHS-T01",
+      "CHS-T02",
+      "CHS-T03",
+      "CHS-T27"
+    ],
+    "status": "passed"
+  },
+  "errors": [],
+  "review_method": "Three domain research authors; parent read all three reference chapters, compared scope, candidate limitations and reported evidence, and directly checked selected dictionaries and torque-tool terminology. Not a new independent translation/PDF review.",
+  "external_link_limit": "External sources were inspected during domain research; no second full availability sweep or independent re-reading of all external sources. Search-excerpt evidence remains labelled.",
+  "source_state": "EN/RU, source-blocked dispositions and approved glossary unchanged; no source issue declared resolved."
+}
