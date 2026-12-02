@@ -598,7 +598,7 @@ class PacketTests(PacketFixture, unittest.TestCase):
         _, view, states = packet.build(args, 'review')
         self.assertEqual(view['header']['version'], 2)
         self.assertEqual(view['header']['rules_sha256'], self.manifest['translation_rules_sha256'])
-        self.assertEqual(view['header']['review_context']['format'], 'compact-review-v2')
+        self.assertEqual(view['header']['review_context']['format'], 'compact-review-v3')
         original, _ = packet.page_data(self.run, 1, self.manifest, 'review')
         self.assertEqual(original['objects'], view['pages'][0]['objects'])
         shown = view['pages'][0]['materials']
@@ -624,6 +624,35 @@ class PacketTests(PacketFixture, unittest.TestCase):
         report, _ = packet.report_from_reply(response, 1, states[1], view['header']['review'])
         self.assertNotEqual(report['findings'][0]['pointer'],
                             next(p for p, n in states[1]['ids'].items() if n == repeated[0]))
+
+    def test_explicit_legacy_context_reproduces_report_reply(self):
+        self.add(1)
+        self.direct(1)
+        common = ['--run', self.run, '--pages', '1', '--translator-id', 'translator',
+                  '--reviewer-id', 'reviewer', '--method', 'independent',
+                  '--context-format', 'compact-review-v2']
+        shown = json.loads(self.cli('manual_packet', 'show', *common, '--role', 'review'))
+        self.assertEqual(shown['header']['review_context']['format'], 'compact-review-v2')
+        reply = self.root / 'old-reply.json'
+        atomic_json(reply, self.reply(shown, {1: self.review_reply(1)}))
+        reports = self.run / 'old-context-reports'
+        self.cli('manual_packet', 'report', *common, '--reply', reply, '--output', reports)
+        report = load_json(reports / 'page-0001/translation-review.json')
+        self.assertEqual(set(report['en_to_ru']), set(fields(self.documents[1])))
+        self.assertEqual(set(report['ru_to_en']), set(fields(self.documents[1])))
+
+    def test_saved_legacy_postedit_context_is_checked_in_its_own_format(self):
+        self.add(1)
+        self.direct(1)
+        _, view, states = packet._build_packet(self.options('1', draft=True), 'translate')
+        selector = packet.ReviewContext(Path(view['header']['rules']).read_text(encoding='utf-8'),
+                                       format='compact-review-v2')
+        old = packet.build_postedit_context(self.run, view, states, selector=selector)
+        self.assertEqual(packet.check_postedit_context(old, self.run, view, states), old)
+        self.assertTrue(old['context']['terms'])
+        old['context']['terms'] = []
+        with self.assertRaisesRegex(ValueError, 'Postedit context mismatch'):
+            packet.check_postedit_context(old, self.run, view, states)
 
     def test_review_images_reject_invalid_missing_and_unsafe_inputs(self):
         self.add(1)
@@ -692,6 +721,7 @@ class PacketTests(PacketFixture, unittest.TestCase):
         self.assertEqual(batch['packet_id'], shown['header']['packet_id'])
         self.assertEqual(batch['encoded_bytes'], len(packet.encoded(shown)))
         self.assertEqual(batch['image_pixels'], sum(i['width'] * i['height'] for i in shown['images']))
+        self.assertEqual(batch['context_format'], shown['header']['review_context']['format'])
         self.assertEqual(packet.encoded(planned), packet.encoded(packet.plan_review_batches(args)))
         self.assertEqual(before, {str(p): p.read_bytes() for p in self.run.rglob('*') if p.is_file()})
         for options, expected in (

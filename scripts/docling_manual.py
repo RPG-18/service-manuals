@@ -257,12 +257,16 @@ def _check_images(payload: Any, path: Path, run: Path, *, image_encoding: dict |
     return errors
 
 
-def validate_document(path: Path, page_no: int, run: Path) -> dict:
+def validate_document(path: Path, page_no: int, run: Path, *, manifest: dict | None = None) -> dict:
     """Separate native integrity errors from extraction-quality findings."""
     errors: list[str] = []
     findings: list[str] = []
     try:
-        encoding = _run_image_encoding(run)
+        if manifest is None:
+            encoding = _run_image_encoding(run)
+        else:
+            source_raster_name(manifest)
+            encoding = manifest.get("image_encoding")
         path = _inside(run, Path(path))
         payload = read_json(path)
         document = DoclingDocument.model_validate(payload)

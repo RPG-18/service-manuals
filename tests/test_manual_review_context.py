@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from scripts.manual_review_context import ReviewContext
+from scripts.manual_review_context import CURRENT_FORMAT, ReviewContext
 from tests.test_manual_glossary import BEGIN, END, LINK, TABLE, term
 
 
@@ -52,7 +52,7 @@ class ReviewContextTests(unittest.TestCase):
         self.assertEqual(shell['columns'][4:], ('Explanation', 'Fixture'))
         self.assertEqual([row['columns'][3] for row in payload['terms'][-3:]],
                          ['context', 'preserve', 'unresolved'])
-        # Short terms cannot enter through the deliberately broad word-key channel.
+        # Exact EN tokens keep short terms and their boundaries.
         self.assertEqual(sources(self.context.select([('AX  LE', '')])), ['ax', 'ax le'])
         self.assertEqual(sources(self.context.select([('LHS', '')])), ['LH'])
 
@@ -80,7 +80,7 @@ class ReviewContextTests(unittest.TestCase):
 
     def test_notes_navigation_absolute_lines_and_rules_are_complete(self):
         payload = self.context.select([('LH', '')])
-        self.assertEqual(payload['format'], 'compact-review-v2')
+        self.assertEqual(payload['format'], 'compact-review-v3')
         self.assertEqual(payload['rules_text'], f'Full rules before.\n{LINK}\n\nFull rules after.\n')
         self.assertIn('Full legend and limitations.', payload['glossary_notes'])
         self.assertIn('Complete appendix note → not a normative pair.', payload['glossary_notes'])
@@ -154,10 +154,10 @@ class ReviewContextTests(unittest.TestCase):
 
     def test_all_candidates_and_variant_ru_forms_survive_without_a_cap(self):
         glossary = TABLE + term('bush', 'втулка', variants='bushes → кольца')
-        glossary += ''.join(term(f'widget {index}', f'предмет {index}') for index in range(80))
+        glossary += ''.join(term(f'widget {index}', 'контрольный предмет') for index in range(80))
         context = ReviewContext(snapshot(glossary))
         self.assertEqual(sources(context.select([('', 'кольцами')])), ['bush'])
-        payload = context.select(iter([('', 'предметами')]))
+        payload = context.select(iter([('', 'контрольными предметами')]))
         self.assertEqual(sources(payload), [f'widget {index}' for index in range(80)])
 
     def test_engine_only_and_mixed_observed_terms_ignore_section_taxonomy(self):
@@ -194,3 +194,167 @@ class ReviewContextTests(unittest.TestCase):
         self.assertEqual(context.term_count, 15)
         self.assertEqual(set(context.select([])),
                          {'format', 'rules_text', 'glossary_notes', 'terms', 'sections'})
+
+    def test_mixed_russian_phrases_keep_literal_codes_and_numbers(self):
+        glossary = TABLE + term('ABS modulator', 'модулятор ABS; гидравлический модулятор ABS',
+                                status='context')
+        glossary += term('Phillips screwdriver', 'отвёртка Phillips')
+        glossary += term('12-pole plug', '12-полюсный разъём',
+                         variants='twelve pole plug → разъём 12 V')
+        context = ReviewContext(snapshot(glossary))
+        for text, expected in (
+            ('Проверьте модулятор ABS.', ['ABS modulator']),
+            ('Проверьте гидравлический модулятор ABS.', ['ABS modulator']),
+            ('Пользуйтесь отвёрткой Phillips.', ['Phillips screwdriver']),
+            ('Осмотрите 12-полюсного разъёма контакты.', ['12-pole plug']),
+            ('Подключите разъём 12 V.', ['12-pole plug']),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(sources(context.select([('different English wording', text)])), expected)
+        for text in ('ABS', 'Phillips', 'модулятор ABSsuffix', 'модулятор ABS2',
+                     'модуляторABS', 'отвёртка PhillipsX', '13-полюсный разъём',
+                     'разъём 12V', 'разъём 12 Volt'):
+            with self.subTest(text=text):
+                self.assertEqual(sources(context.select([('', text)])), [])
+        self.assertEqual(sources(context.select([('', 'модулятор'), ('', 'ABS')])), [])
+
+    def test_russian_whole_phrases_reject_first_four_and_shared_word_hits(self):
+        glossary = TABLE + term('wheel', 'колесо') + term('installation', 'установка')
+        glossary += term('oil filter', 'масляный фильтр')
+        glossary += term('oil pump', 'масляный насос')
+        glossary += term('front fork', 'передняя вилка')
+        glossary += term('inspect bearing', 'проверьте подшипник')
+        context = ReviewContext(snapshot(glossary))
+        for text in ('коленчатого', 'установите', 'масляного', 'передний', 'проверьте',
+                     'Проверьте масляного цвета передний кожух.'):
+            with self.subTest(text=text):
+                self.assertEqual(sources(context.select([('', text)])), [])
+        self.assertEqual(sources(context.select([('', 'Замените масляного фильтра элемент.')])),
+                         ['oil filter'])
+        self.assertEqual(sources(context.select([('', 'Снимите переднюю вилку.')])),
+                         ['front fork'])
+
+    def test_russian_noun_adjective_inflections_and_explicit_alternatives(self):
+        glossary = TABLE + term('oil filter', 'масляный фильтр')
+        glossary += term('front fork', 'передняя вилка')
+        glossary += term('shaft', 'вал; ось', status='context')
+        glossary += term('seal', 'уплотнение', variants='seals → уплотнительные кольца')
+        context = ReviewContext(snapshot(glossary))
+        for text, expected in [
+            ('МАСЛЯНЫМИ ФИЛЬТРАМИ', ['oil filter']),
+            ('масляных фильтров', ['oil filter']),
+            ('передней вилкой', ['front fork']),
+            ('передних вилках', ['front fork']),
+            ('вала', ['shaft']), ('оси', ['shaft']), ('осей', ['shaft']),
+            ('уплотнительными кольцами', ['seal']),
+        ]:
+            with self.subTest(text=text):
+                self.assertEqual(sources(context.select([('wrong translation', text)])), expected)
+
+    def test_regular_ie_noun_forms_match_without_english(self):
+        context = ReviewContext(snapshot(TABLE + term('seal', 'уплотнение')
+                                        + term('connection', 'соединение')))
+        for en in ('', 'wrong translation'):
+            for text in ('уплотнение', 'уплотнения', 'уплотнению', 'уплотнением', 'уплотнении',
+                         'уплотнений', 'уплотнениям', 'уплотнениями', 'уплотнениях'):
+                with self.subTest(en=en, text=text):
+                    self.assertEqual(sources(context.select([(en, text)])), ['seal'])
+            for text in ('соединения', 'соединением', 'соединении'):
+                with self.subTest(en=en, text=text):
+                    self.assertEqual(sources(context.select([(en, text)])), ['connection'])
+
+    def test_regular_ie_noun_phrases_keep_boundaries(self):
+        context = ReviewContext(snapshot(TABLE + term('shaft seal', 'уплотнение вала')))
+        self.assertEqual(sources(context.select([('', 'уплотнениями валов')])), ['shaft seal'])
+        for pairs in (
+            [('', 'уплотнениями, валов')],
+            [('', 'валов уплотнениями')],
+            [('уплотнениями', 'валов')],
+            [('', 'уплотнениями'), ('', 'валов')],
+            [('', 'уплотнениеLatin вала')],
+            [('', 'уплотнение2 вала')],
+        ):
+            with self.subTest(pairs=pairs):
+                self.assertEqual(sources(context.select(pairs)), [])
+
+    def test_noun_stems_resembling_inflection_endings_are_not_lost(self):
+        context = ReviewContext(snapshot(TABLE + term('connector', 'разъём')
+                                        + term('clamp', 'зажим') + term('helmet', 'шлем')))
+        for text, expected in (
+            ('разъём', ['connector']), ('разъёмами', ['connector']),
+            ('зажим', ['clamp']), ('зажимами', ['clamp']),
+            ('шлем', ['helmet']), ('шлемами', ['helmet']),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(sources(context.select([('', text)])), expected)
+
+    def test_short_russian_terms_survive_missing_or_wrong_english(self):
+        context = ReviewContext(snapshot(TABLE + term('shaft', 'вал')
+                                        + term('axle', 'ось') + term('bolt', 'болт')))
+        for en in ('', 'unrelated mistranslation'):
+            self.assertEqual(sources(context.select([(en, 'валом, осью и болтами')])),
+                             ['shaft', 'axle', 'bolt'])
+        for text in ('валик', 'болтать', 'полуось', 'валLatin', 'Latinось', 'болт2'):
+            with self.subTest(text=text):
+                self.assertEqual(sources(context.select([('', text)])), [])
+
+    def test_russian_phrases_never_bridge_fields_pairs_or_punctuation(self):
+        context = ReviewContext(snapshot(TABLE + term('oil filter', 'масляный фильтр')))
+        for pairs in [
+            [('масляного', 'фильтра')], [('', 'масляного'), ('', 'фильтра')],
+            [('', 'масляного, фильтра')], [('', 'масляного; фильтра')],
+            [('', 'масляного. фильтра')], [('', 'масляного/фильтра')],
+            [('', 'масляного (фильтра)')], [('', 'масляного нового фильтра')],
+            [('', 'фильтра масляного')],
+        ]:
+            with self.subTest(pairs=pairs):
+                self.assertEqual(sources(context.select(pairs)), [])
+        self.assertEqual(sources(context.select([('', 'масляного\n\tфильтра')])),
+                         ['oil filter'])
+
+    def test_explicit_russian_punctuation_is_literal(self):
+        context = ReviewContext(snapshot(TABLE + term('lock bolt', 'болт-фиксатор')))
+        self.assertEqual(sources(context.select([('', 'болтом-фиксатором')])), ['lock bolt'])
+        for text in ('болтом фиксатором', 'болтом, фиксатором', 'болтом'):
+            self.assertEqual(sources(context.select([('', text)])), [])
+
+    def test_format_selection_rejects_unknown_and_exposes_current_default(self):
+        self.assertEqual(CURRENT_FORMAT, 'compact-review-v3')
+        self.assertEqual(self.context.format, CURRENT_FORMAT)
+        with self.assertRaisesRegex(ValueError, 'Unknown review context format'):
+            ReviewContext(snapshot(self.glossary), format='compact-review-v4')
+
+    def test_v2_reproduces_frozen_complete_payload_bytes(self):
+        # Golden v2 output includes intentionally broad first-four-letter hits,
+        # nested exact EN matches, variants, notes and absolute snapshot lines.
+        glossary = TABLE + term('wheel', 'колесо')
+        glossary += term('installation', 'установка')
+        glossary += term('oil filter', 'масляный фильтр')
+        glossary += term('bush', 'втулка', variants='bushes → кольца')
+        glossary += '\n## Приложение\nComplete note.\n'
+        for newline in ('\n', '\r\n'):
+            rules = snapshot(glossary.replace('\n', newline), newline)
+            context = ReviewContext(rules, format='compact-review-v2')
+            expected = {
+                'format': 'compact-review-v2',
+                'rules_text': f'Full rules before.{newline}{LINK}{newline}{newline}Full rules after.{newline}',
+                'glossary_notes': f'## 1. Synthetic terms{newline}{newline}## Приложение{newline}Complete note.{newline}',
+                'terms': [
+                    {'section': '1. Synthetic terms', 'line': 7,
+                     'columns': ('wheel', '—', 'колесо', 'approved', 'Explanation', 'Fixture')},
+                    {'section': '1. Synthetic terms', 'line': 8,
+                     'columns': ('installation', '—', 'установка', 'approved', 'Explanation', 'Fixture')},
+                    {'section': '1. Synthetic terms', 'line': 9,
+                     'columns': ('oil filter', '—', 'масляный фильтр', 'approved', 'Explanation', 'Fixture')},
+                    {'section': '1. Synthetic terms', 'line': 10,
+                     'columns': ('bush', 'bushes → кольца', 'втулка', 'approved', 'Explanation', 'Fixture')},
+                ],
+                'sections': [
+                    {'title': '1. Synthetic terms', 'first_line': 4, 'last_line': 11},
+                    {'title': 'Приложение', 'first_line': 12, 'last_line': 13},
+                ],
+            }
+            self.assertEqual(context.format, 'compact-review-v2')
+            payload = context.select([('bushes', 'коленчатого установите масляного')])
+            self.assertEqual(json.dumps(payload, ensure_ascii=False).encode('utf-8'),
+                             json.dumps(expected, ensure_ascii=False).encode('utf-8'))

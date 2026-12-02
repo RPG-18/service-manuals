@@ -17,7 +17,7 @@ from scripts.manual_context import manifest_page_count
 from scripts.manual_images import source_raster_name
 from scripts.manual_presentation import page_size, top_box
 from scripts.manual_review import _findings, _hash, _identity, _pointers, _relative, _text, review_errors
-from scripts.manual_review_context import ReviewContext
+from scripts.manual_review_context import CURRENT_FORMAT, ReviewContext
 from scripts.manual_translation import (
     _ADMONITION_MAP, _BLANK_PLACEHOLDER, _FIG_REF, _NUMBER, _admonition_pattern,
     _gate, _protected_matches, _validate_patch, fields, load_json, validate_translation,
@@ -288,13 +288,13 @@ def eligible_donors(run: Path, manifest: dict, targets: list[int]) -> list[int]:
     return donors
 
 
-def _review_inputs(run, manifest, views, states):
+def _review_inputs(run, manifest, views, states, *, context_format=CURRENT_FORMAT):
     """Read the checked snapshot and image headers once per operation."""
     path = _relative(run, manifest['translation_rules_snapshot'])
     data = path.read_bytes()
     require(hashlib.sha256(data).hexdigest() == manifest['translation_rules_sha256'],
             'Translation rules snapshot hash mismatch')
-    context = ReviewContext(data.decode('utf-8'))
+    context = ReviewContext(data.decode('utf-8'), format=context_format)
     images, dimensions = {}, {}
     for view in views:
         shown = view['materials']
@@ -397,7 +397,8 @@ def _build_packet(args, role):
         packet['reuse_candidates'], donor_revisions = attach_reuse(run, manifest, donors, packet['pages'], states)
     if role == 'review':
         review_context, images = _review_inputs(
-            run, manifest, packet['pages'] + packet['context_pages'], states)
+            run, manifest, packet['pages'] + packet['context_pages'], states,
+            context_format=getattr(args, 'context_format', CURRENT_FORMAT))
         packet = _finalize_review(packet, manifest, states, review_context, images)
         return run, packet, states
     header['packet_id'] = hashlib.sha256(encoded([
@@ -713,7 +714,8 @@ def _postedit_draft_pairs(reply, state):
 def build_postedit_context(run: Path, packet: dict, states: dict, *,
                            draft_path: Path | None = None,
                            findings_path: Path | None = None,
-                           selector: ReviewContext | None = None) -> dict:
+                           selector: ReviewContext | None = None,
+                           context_format: str = CURRENT_FORMAT) -> dict:
     require(draft_path is None or findings_path is None, 'Findings require current RU')
     run = Path(run).absolute()
     rules = _relative(run, Path(packet['header']['rules']).relative_to(run).as_posix())
@@ -723,7 +725,7 @@ def build_postedit_context(run: Path, packet: dict, states: dict, *,
     require(all(state['revision']['translation_rules_sha256'] == digest for state in states.values()),
             'Translation rules snapshot hash mismatch')
     if selector is None:
-        selector = ReviewContext(data.decode('utf-8'))
+        selector = ReviewContext(data.decode('utf-8'), format=context_format)
     else:
         require(selector.rules_sha256 == digest, 'Postedit context selector mismatch')
     targets = {view['page']: states[view['page']] for view in packet['pages']}
@@ -778,7 +780,8 @@ def check_postedit_context(value: dict, run: Path, packet: dict, states: dict, *
                            findings_path: Path | None = None,
                            selector: ReviewContext | None = None) -> dict:
     expected = build_postedit_context(run, packet, states, draft_path=draft_path,
-                                      findings_path=findings_path, selector=selector)
+                                      findings_path=findings_path, selector=selector,
+                                      context_format=value['context']['format'])
     require(encoded(value) == encoded(expected), 'Postedit context mismatch')
     return expected
 
@@ -933,7 +936,9 @@ def plan_review_batches(args) -> dict:
             views[page], states[page] = page_data(run, page, manifest, 'review')
         except (ValueError, OSError, KeyError, TypeError, AttributeError) as exc:
             raise ValueError(f'Page {page}: {exc}') from exc
-    context, images = _review_inputs(run, manifest, list(views.values()), states)
+    context, images = _review_inputs(
+        run, manifest, list(views.values()), states,
+        context_format=getattr(args, 'context_format', CURRENT_FORMAT))
 
     def candidate(pages):
         packet = _finalize_review(
@@ -947,6 +952,7 @@ def plan_review_batches(args) -> dict:
                     if value > limits[key]]
         return {'pages': format_page_ranges(pages), 'context_pages': format_page_ranges(neighbors),
                 'job_context': packet['header']['job_context'], 'review': identity,
+                'context_format': context.format,
                 'packet_id': packet['header']['packet_id'], 'encoded_bytes': size,
                 'image_pixels': pixels, 'oversized': bool(exceeded), 'exceeded': exceeded}
 
@@ -1005,6 +1011,8 @@ def main(argv=None):
                 command.add_argument('--reuse-all', action='store_true')
         if name in ('show', 'report'):
             command.add_argument('--translator-id')
+            command.add_argument('--context-format', choices=('compact-review-v2', CURRENT_FORMAT),
+                                 default=CURRENT_FORMAT)
             command.add_argument('--reviewer-id')
             command.add_argument('--method', choices=('independent', 'self'))
     plan = commands.add_parser('plan-batches')
@@ -1024,6 +1032,8 @@ def main(argv=None):
     review_plan.add_argument('--max-pages', type=int, default=4)
     review_plan.add_argument('--max-bytes', type=int, default=64000)
     review_plan.add_argument('--max-image-pixels', type=int, default=12000000)
+    review_plan.add_argument('--context-format', choices=('compact-review-v2', CURRENT_FORMAT),
+                             default=CURRENT_FORMAT)
     review_plan.add_argument('--output', type=Path)
     postedit = commands.add_parser('postedit-context')
     postedit.add_argument('--run', type=Path, required=True)

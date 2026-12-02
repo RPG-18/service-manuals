@@ -6,7 +6,10 @@ import os
 from pathlib import Path
 import unittest
 from contextlib import redirect_stdout
+from copy import deepcopy
 from unittest.mock import patch
+
+from PIL import Image
 
 from scripts import manual_packet as packet
 from scripts import manual_pipeline as pipeline
@@ -112,6 +115,57 @@ class PipelineTests(PacketFixture, unittest.TestCase):
     def state(self):
         return load_json(self.run / 'pipeline/state.json')
 
+    def external_page_image(self, page) -> Path:
+        en = self.directory(page) / 'en.json'
+        payload = load_json(en)
+        image = payload['pages'][str(page)]['image']
+        asset = en.parent / 'checked.png'
+        Image.new('RGB', (int(image['size']['width']), int(image['size']['height']))).save(asset)
+        image['uri'] = asset.name
+        atomic_json(en, payload)
+        self.documents[page] = payload
+        self.manifest = load_json(self.run / 'manifest.json')
+        self.manifest['pages'][str(page)]['reviewed_en_sha256'] = sha256(en)
+        self.save()
+        return asset
+
+    def test_refresh_rechecks_changed_inputs_between_calls(self):
+        self.setup_queue()
+        en = self.directory(1) / 'en.json'
+        asset = self.external_page_image(1)
+        self.queue('1')
+        self.assertEqual(self.dispatch(api=0, agents=0), [])
+        state = self.state()
+        self.assertEqual(state['pages']['1']['phase'], 'draft_ready')
+        manifest_path = self.run / 'manifest.json'
+        invalid_manifest = load_json(manifest_path)
+        invalid_manifest['image_encoding'] = {'codec': 'invalid'}
+        mutations = (
+            ('image changed', asset, b'not an image'),
+            ('image removed', asset, None),
+            ('EN changed', en, b'{}'),
+            ('extraction report changed', self.directory(1) / 'review.md', b'changed'),
+            ('rules snapshot changed', self.run / self.manifest['translation_rules_snapshot'], b'changed'),
+            ('image policy changed', manifest_path, invalid_manifest),
+        )
+        for label, path, replacement in mutations:
+            with self.subTest(label=label):
+                original = path.read_bytes()
+                try:
+                    if replacement is None:
+                        path.unlink()
+                    elif isinstance(replacement, dict):
+                        atomic_json(path, replacement)
+                    else:
+                        atomic_bytes(path, replacement)
+                    current = deepcopy(state)
+                    readiness = pipeline.refresh(self.run, current, load_json(manifest_path))
+                    self.assertFalse(readiness[1])
+                    self.assertEqual(current['pages']['1']['phase'], 'needs_attention')
+                    self.assertTrue(current['pages']['1']['diagnostics'])
+                finally:
+                    atomic_bytes(path, original)
+
     def test_ready_pages_do_not_wait_for_pending_en_and_no_duplicate_ready(self):
         self.setup_queue((1, 2, 4))
         self.queue('1-4', section='Engine')
@@ -183,6 +237,95 @@ class PipelineTests(PacketFixture, unittest.TestCase):
         manifest = load_json(self.run / 'manifest.json')
         for p in (1, 2):
             self.assertEqual(review_errors(self.run, manifest, manifest['pages'][str(p)]), [])
+
+    def test_legacy_review_claim_accepts_and_recovers_without_changing_packet(self):
+        self.setup_queue((1, 2))
+        for page in (1, 2):
+            self.direct(page)
+        self.manifest = load_json(self.run / 'manifest.json')
+        for page in (1, 2):
+            self.manifest['pages'][str(page)]['translator_id'] = 'fixture-translator'
+        self.save()
+        self.queue('1-2')
+        with patch.object(pipeline, 'CURRENT_FORMAT', 'compact-review-v2'), \
+                patch.object(packet, 'CURRENT_FORMAT', 'compact-review-v2'):
+            first, second = self.dispatch(api=0)
+        originals = {a['job']: Path(a['packet_path']).read_bytes() for a in (first, second)}
+        self.write_reply(first)
+        self.assertEqual(pipeline.accept(self.selected(first))['phase'], 'verified')
+        self.write_reply(second)
+        with patch.object(pipeline, 'commit_review', side_effect=RuntimeError('interrupted')):
+            with self.assertRaisesRegex(RuntimeError, 'interrupted'):
+                pipeline.accept(self.selected(second))
+        recovered = pipeline.resume(self.args())['recovered']
+        self.assertEqual(recovered[0]['phase'], 'verified')
+        for assignment in (first, second):
+            self.assertEqual(Path(assignment['packet_path']).read_bytes(), originals[assignment['job']])
+
+    def test_unclaimed_legacy_review_singletons_are_replanned_together(self):
+        self.setup_queue((1, 2, 3))
+        for page in (1, 2, 3):
+            self.direct(page)
+        self.manifest = load_json(self.run / 'manifest.json')
+        for page in (1, 2, 3):
+            self.manifest['pages'][str(page)]['translator_id'] = 'fixture-translator'
+        self.save()
+        self.queue('1-3', section='Engine')
+        selector = packet.ReviewContext
+        with patch.object(packet, 'ReviewContext',
+                          side_effect=lambda rules, **kw: selector(rules, format='compact-review-v2')):
+            with pipeline.coordinator(self.args()) as (run, state, manifest):
+                pipeline.refresh(run, state, manifest)
+                group = state['groups'][0]
+                for page in (1, 2, 3):
+                    pipeline.new_job(run, state, 'review', [page], group, 'fixture-translator')
+                pipeline.save(run, state)
+        old_jobs = self.state()['jobs']
+        originals = {job['id']: (self.run / f"pipeline/jobs/{job['id']}/packet.json").read_bytes()
+                     for job in old_jobs}
+        assignments = self.dispatch(api=0, agents=1)
+        self.assertEqual([a['pages'] for a in assignments], [[1, 2, 3]])
+        current = self.state()
+        self.assertTrue(all(j['state'] == 'stale' for j in current['jobs'] if j['id'] in originals))
+        view = load_json(Path(assignments[0]['packet_path']))
+        self.assertEqual(view['header']['review_context']['format'], 'compact-review-v3')
+        for identifier, original in originals.items():
+            self.assertEqual((self.run / f'pipeline/jobs/{identifier}/packet.json').read_bytes(), original)
+
+    def test_legacy_review_migration_preserves_corrected_translator_attribution(self):
+        self.setup_queue((1, 2))
+        for page in (1, 2):
+            self.direct(page)
+        self.manifest = load_json(self.run / 'manifest.json')
+        for page in (1, 2):
+            self.manifest['pages'][str(page)]['translator_id'] = 'fixture-translator'
+        self.save()
+        self.queue('1-2', section='Engine')
+        selector = packet.ReviewContext
+        with patch.object(packet, 'ReviewContext',
+                          side_effect=lambda rules, **kw: selector(rules, format='compact-review-v2')):
+            self.assertEqual(self.dispatch(api=0, agents=0), [])
+        originals = {job['id']: (self.run / f"pipeline/jobs/{job['id']}/packet.json").read_bytes()
+                     for job in self.state()['jobs']}
+        en_hash = sha256(self.directory(1) / 'en.json')
+        self.manifest = load_json(self.run / 'manifest.json')
+        self.manifest['pages']['1']['translator_id'] = 'corrected-translator'
+        self.save()
+        assignments = self.dispatch(api=0)
+        self.assertEqual([a['pages'] for a in assignments], [[1], [2]])
+        for assignment in assignments:
+            page = assignment['pages'][0]
+            expected = 'corrected-translator' if page == 1 else 'fixture-translator'
+            view = load_json(Path(assignment['packet_path']))
+            self.assertEqual(view['header']['review']['translator_id'], expected)
+            self.assertEqual(self.state()['pages'][str(page)]['translator_id'], expected)
+            self.write_reply(assignment)
+            self.assertEqual(pipeline.accept(self.selected(assignment))['phase'], 'verified')
+            self.assertEqual(load_json(self.run / 'manifest.json')['pages'][str(page)]['translator_id'],
+                             expected)
+        self.assertEqual(sha256(self.directory(1) / 'en.json'), en_hash)
+        for identifier, original in originals.items():
+            self.assertEqual((self.run / f'pipeline/jobs/{identifier}/packet.json').read_bytes(), original)
 
     def test_independent_reviews_preserve_other_manifest_entries(self):
         self.setup_queue((1, 2))
@@ -1019,6 +1162,344 @@ class PipelineTests(PacketFixture, unittest.TestCase):
         self.assertEqual((next_review[0]['kind'], next_review[0]['pages']), ('review', [1, 2]))
         self.assertEqual(next_review[0]['context_pages'], review['context_pages'])
         self.assertTrue(next_review[0]['oversized'])
+
+    def legacy_repaired_review(self, *, independent=False, external_image_page=None,
+                               registered_context=False):
+        self.setup_queue((1, 2, 3, 4), review_max_pages=2)
+        if external_image_page is not None:
+            self.external_page_image(external_image_page)
+        for page in (1, 2, 3, 4):
+            self.direct(page)
+        self.manifest = load_json(self.run / 'manifest.json')
+        for page in (1, 2, 3, 4):
+            self.manifest['pages'][str(page)]['translator_id'] = 'fixture-translator'
+        self.save()
+        if registered_context:
+            self.queue('4', section='Context')
+            context_review = self.dispatch(api=0, agents=1)[0]
+            self.assertEqual(context_review['pages'], [4])
+            self.write_reply(context_review)
+            self.assertEqual(pipeline.accept(self.selected(context_review))['phase'], 'verified')
+            self.manifest = load_json(self.run / 'manifest.json')
+        if independent:
+            self.queue('1-2', context='4', section='Engine')
+            self.queue('3', section='Independent section')
+        else:
+            self.queue('1-3', context='4', section='Engine')
+        review = self.dispatch(api=0, agents=1)[0]
+        self.assertEqual(review['pages'], [1, 2])
+        finding = dict(id='wrong', field=2, severity='major', status='open',
+                       explanation='Synthetic defect', resolution=None)
+        self.write_reply(review, {1: self.review_reply(1, [finding]), 2: self.review_reply(2)})
+        pipeline.accept(self.selected(review))
+        repair = self.dispatch(api=0, agents=1)[0]
+        changed = self.translation(1)
+        changed['translated']['1'] = 'Вал 4.960 mm'
+        self.write_reply(repair, {1: changed, 2: self.translation(2)})
+        with pipeline.coordinator(self.args()) as (run, state, manifest):
+            state['limits']['review_max_bytes'] = 1
+            pipeline.save(run, state)
+        review_inputs = packet._review_inputs
+        def legacy_inputs(*args, **kw):
+            kw['context_format'] = 'compact-review-v2'
+            return review_inputs(*args, **kw)
+        with patch.object(packet, '_review_inputs', side_effect=legacy_inputs):
+            pipeline.accept(self.selected(repair))
+        with pipeline.coordinator(self.args()) as (run, state, manifest):
+            old = next(job for job in state['jobs'] if job.get('predecessor') == repair['job'])
+            old.pop('context_format')
+            pipeline.save(run, state)
+        return repair, old
+
+    def test_legacy_repaired_packet_migrates_without_rebatching_or_stale_attribution(self):
+        repair, old = self.legacy_repaired_review()
+        self.assertTrue(old['oversized'])
+        old_packet = self.run / f"pipeline/jobs/{old['id']}/packet.json"
+        original = old_packet.read_bytes()
+        self.manifest = load_json(self.run / 'manifest.json')
+        for page in (1, 2):
+            self.manifest['pages'][str(page)]['translator_id'] = 'corrected-translator'
+        self.save()
+        replacement = self.dispatch(api=0, agents=1)[0]
+        self.assertEqual(replacement['pages'], [1, 2])
+        self.assertEqual(replacement['context_pages'], [4])
+        job = next(j for j in self.state()['jobs'] if j['id'] == replacement['job'])
+        self.assertEqual(job['predecessor'], repair['job'])
+        self.assertTrue(job['oversized'])
+        self.assertEqual(job['context_format'], 'compact-review-v3')
+        self.assertEqual(job['translator_id'], 'corrected-translator')
+        self.assertEqual(old_packet.read_bytes(), original)
+        self.assertEqual(self.state()['pages']['3']['phase'], 'review_ready')
+        self.write_reply(replacement)
+        self.assertEqual(pipeline.accept(self.selected(replacement))['phase'], 'verified')
+        manifest = load_json(self.run / 'manifest.json')
+        self.assertTrue(all(manifest['pages'][str(p)]['translator_id'] == 'corrected-translator'
+                            for p in (1, 2)))
+
+    def test_legacy_repaired_review_releases_changed_reviewed_en_for_new_draft(self):
+        _, old = self.legacy_repaired_review()
+        job_dir = self.run / f"pipeline/jobs/{old['id']}"
+        originals = {name: (job_dir / name).read_bytes() for name in ('packet.json', 'snapshot.json')}
+        old_ru = (self.directory(1) / 'ru.json').read_bytes()
+        en = self.directory(1) / 'en.json'
+        payload = load_json(en)
+        payload['texts'][0]['text'] = 'Camshaft'
+        self.documents[1] = payload
+        atomic_json(en, payload)
+        self.manifest = load_json(self.run / 'manifest.json')
+        self.manifest['pages']['1']['reviewed_en_sha256'] = sha256(en)
+        self.save()
+        assignments = self.dispatch(api=1, agents=0)
+        self.assertEqual([(a['kind'], a['pages']) for a in assignments], [('draft', [1])])
+        current = self.state()
+        self.assertEqual(next(j for j in current['jobs'] if j['id'] == old['id'])['state'], 'stale')
+        self.assertEqual(current['pages']['1']['translator_id'], pipeline.TRANSLATOR)
+        histories = list((self.directory(1) / 'translation-history').glob('*/ru.json'))
+        self.assertIn(old_ru, [path.read_bytes() for path in histories])
+        for name, original in originals.items():
+            self.assertEqual((job_dir / name).read_bytes(), original)
+        self.assertEqual(self.complete_draft(assignments[0])['phase'], 'postedit_ready')
+
+    def test_legacy_repaired_review_rechecks_restored_target_image_after_zero_slots(self):
+        repair, old = self.legacy_repaired_review(external_image_page=1)
+        old_packet = self.run / f"pipeline/jobs/{old['id']}/packet.json"
+        original_packet = old_packet.read_bytes()
+        asset = self.directory(1) / 'checked.png'
+        original_image = asset.read_bytes()
+        atomic_bytes(asset, b'corrupt target image')
+        for agents in (0, 1):
+            assignments = self.dispatch(api=0, agents=agents)
+            self.assertEqual([a['pages'] for a in assignments], [] if agents == 0 else [[3]])
+            current = self.state()
+            self.assertEqual(current['pages']['1']['phase'], 'needs_attention')
+            self.assertEqual(next(j for j in current['jobs'] if j['id'] == old['id'])['state'], 'ready')
+        self.write_reply(assignments[0])
+        self.assertEqual(pipeline.accept(self.selected(assignments[0]))['phase'], 'verified')
+        atomic_bytes(asset, original_image)
+        replacement = self.dispatch(api=0, agents=1)[0]
+        self.assertEqual(replacement['pages'], [1, 2])
+        self.assertEqual(replacement['context_pages'], [4])
+        current = self.state()
+        job = next(j for j in current['jobs'] if j['id'] == replacement['job'])
+        self.assertEqual(job['predecessor'], repair['job'])
+        self.assertEqual(job['context_format'], 'compact-review-v3')
+        self.assertTrue(job['oversized'])
+        self.assertFalse(current['pages']['1']['diagnostics'])
+        self.assertEqual(old_packet.read_bytes(), original_packet)
+        self.write_reply(replacement)
+        self.assertEqual(pipeline.accept(self.selected(replacement))['phase'], 'verified')
+
+    def test_legacy_repaired_review_rechecks_restored_registered_context(self):
+        repair, old = self.legacy_repaired_review(
+            independent=True, external_image_page=4, registered_context=True)
+        job_dir = self.run / f"pipeline/jobs/{old['id']}"
+        originals = {name: (job_dir / name).read_bytes() for name in ('packet.json', 'snapshot.json')}
+        asset = self.directory(4) / 'checked.png'
+        original_image = asset.read_bytes()
+        current = self.state()
+        context_record = current['pages']['4']
+        self.assertEqual(context_record['phase'], 'verified')
+        context_job = next(j for j in current['jobs'] if j['id'] == context_record['job_id'])
+        self.assertEqual((context_job['kind'], context_job['state']), ('review', 'succeeded'))
+        entry = load_json(self.run / 'manifest.json')['pages']['4']
+        report = self.run / entry['translation_review_path']
+        original_report = report.read_bytes()
+
+        atomic_bytes(asset, b'corrupt context image')
+        self.assertEqual(self.dispatch(api=0, agents=0), [])
+        current = self.state()
+        self.assertEqual(current['pages']['4']['phase'], 'needs_attention')
+        self.assertTrue(current['pages']['4']['diagnostics'])
+        self.assertEqual(next(j for j in current['jobs'] if j['id'] == old['id'])['state'], 'ready')
+        independent = self.dispatch(api=0, agents=1)
+        self.assertEqual([a['pages'] for a in independent], [[3]])
+        self.write_reply(independent[0])
+        self.assertEqual(pipeline.accept(self.selected(independent[0]))['phase'], 'verified')
+        self.assertEqual(self.dispatch(api=0, agents=1), [])
+
+        atomic_bytes(asset, original_image)
+        replacements = self.dispatch(api=0, agents=1)
+        self.assertEqual(len(replacements), 1)
+        replacement = replacements[0]
+        self.assertEqual((replacement['kind'], replacement['pages'], replacement['context_pages']),
+                         ('review', [1, 2], [4]))
+        current = self.state()
+        job = next(j for j in current['jobs'] if j['id'] == replacement['job'])
+        self.assertEqual(job['predecessor'], repair['job'])
+        self.assertEqual(job['context_format'], 'compact-review-v3')
+        self.assertTrue(job['oversized'])
+        self.assertEqual(current['pages']['4']['phase'], 'verified')
+        self.assertEqual(current['pages']['4']['diagnostics'], [])
+        self.assertEqual(current['pages']['4']['job_id'], context_job['id'])
+        self.write_reply(replacement)
+        self.assertEqual(pipeline.accept(self.selected(replacement))['phase'], 'verified')
+        for name, original in originals.items():
+            self.assertEqual((job_dir / name).read_bytes(), original)
+        self.assertEqual(report.read_bytes(), original_report)
+        self.assertEqual(load_json(self.run / 'manifest.json')['pages']['4'], entry)
+
+    def test_ordinary_legacy_review_rechecks_restored_target_after_zero_slots(self):
+        self.setup_queue((1, 2))
+        asset = self.external_page_image(1)
+        for page in (1, 2):
+            self.direct(page)
+        self.manifest = load_json(self.run / 'manifest.json')
+        for page in (1, 2):
+            self.manifest['pages'][str(page)]['translator_id'] = 'fixture-translator'
+        self.save()
+        self.queue('1', section='Engine')
+        self.queue('2', section='Independent section')
+        review_inputs = packet._review_inputs
+        def legacy_inputs(*args, **kw):
+            kw['context_format'] = 'compact-review-v2'
+            return review_inputs(*args, **kw)
+        with patch.object(packet, '_review_inputs', side_effect=legacy_inputs):
+            with pipeline.coordinator(self.args()) as (run, state, manifest):
+                pipeline.refresh(run, state, manifest)
+                old = pipeline.new_job(run, state, 'review', [1], state['groups'][0], 'fixture-translator')
+                pipeline.save(run, state)
+        self.assertNotIn('predecessor', old)
+        self.assertEqual(old['context_format'], 'compact-review-v2')
+        job_dir = self.run / f"pipeline/jobs/{old['id']}"
+        originals = {name: (job_dir / name).read_bytes() for name in ('packet.json', 'snapshot.json')}
+        original_image = asset.read_bytes()
+        atomic_bytes(asset, b'corrupt target image')
+        for _ in range(2):
+            self.assertEqual(self.dispatch(api=0, agents=0), [])
+            current = self.state()
+            deferred = next(j for j in current['jobs'] if j['id'] == old['id'])
+            self.assertEqual(deferred['state'], 'ready')
+            self.assertEqual(deferred['error'], 'Awaiting ready targets and context for review migration')
+            self.assertEqual(deferred['attempts'], [])
+            self.assertEqual(current['pages']['1']['phase'], 'needs_attention')
+            self.assertEqual([j['id'] for j in current['jobs'] if 1 in j['pages']], [old['id']])
+        independent = self.dispatch(api=0, agents=1)
+        self.assertEqual([a['pages'] for a in independent], [[2]])
+        self.write_reply(independent[0])
+        self.assertEqual(pipeline.accept(self.selected(independent[0]))['phase'], 'verified')
+
+        atomic_bytes(asset, original_image)
+        replacements = self.dispatch(api=0, agents=1)
+        self.assertEqual([(a['kind'], a['pages']) for a in replacements], [('review', [1])])
+        replacement = replacements[0]
+        current = self.state()
+        self.assertEqual(next(j for j in current['jobs'] if j['id'] == old['id'])['state'], 'stale')
+        job = next(j for j in current['jobs'] if j['id'] == replacement['job'])
+        self.assertEqual(job['context_format'], 'compact-review-v3')
+        self.write_reply(replacement)
+        self.assertEqual(pipeline.accept(self.selected(replacement))['phase'], 'verified')
+        for name, original in originals.items():
+            self.assertEqual((job_dir / name).read_bytes(), original)
+
+    def test_review_context_recovery_preserves_failed_worker(self):
+        self.legacy_repaired_review(independent=True, external_image_page=4, registered_context=True)
+        with pipeline.coordinator(self.args()) as (run, state, manifest):
+            self.assertEqual(pipeline.reservations(state), [])
+            group = next(g for g in state['groups'] if g['pages'] == [4])
+            job = pipeline.new_job(run, state, 'review', [4], group, 'fixture-translator')
+            pipeline.save(run, state)
+        assignment = self.dispatch(api=0, agents=1)[0]
+        self.assertEqual((assignment['job'], assignment['pages']), (job['id'], [4]))
+        self.attach_worker(assignment)
+        pipeline.fail(self.selected(assignment, worker_stopped=True, reason='Observed stopped context review'))
+        failed = next(j for j in self.state()['jobs'] if j['id'] == job['id'])
+        self.assertEqual(len(failed['attempts']), 1)
+        entry = load_json(self.run / 'manifest.json')['pages']['4']
+        self.assertEqual((entry['translation_status'], entry['translation_review']), ('verified', 'verified'))
+        for _ in range(2):
+            assignments = self.dispatch(api=0, agents=1)
+            self.assertFalse(any(4 in a['pages'] for a in assignments))
+            current = self.state()
+            self.assertEqual(current['pages']['4']['phase'], 'needs_attention')
+            self.assertEqual(current['pages']['4']['job_id'], job['id'])
+            self.assertEqual(next(j for j in current['jobs'] if j['id'] == job['id']), failed)
+            self.assertFalse(any(4 in j['pages'] and j['state'] in pipeline.ACTIVE | {'ready'}
+                                 for j in current['jobs']))
+
+    def assert_legacy_migration_error_is_local(self, fault):
+        repair, old = self.legacy_repaired_review(independent=True)
+        old_packet = self.run / f"pipeline/jobs/{old['id']}/packet.json"
+        original = old_packet.read_bytes()
+        self.manifest = load_json(self.run / 'manifest.json')
+        restored = None
+        if fault == 'translator':
+            self.manifest['pages']['1']['translator_id'] = 'different-translator'
+            self.save()
+        elif fault == 'pending_context':
+            self.manifest['pages']['4']['extraction_review'] = 'pending'
+            self.save()
+        else:
+            path = self.directory(4) / ('ru.json' if fault == 'missing_ru' else 'source.png')
+            restored = path, path.read_bytes()
+            if fault == 'missing_ru':
+                path.unlink()
+            else:
+                atomic_bytes(path, b'corrupt source raster')
+        assignments = self.dispatch(api=0)
+        self.assertEqual([a['pages'] for a in assignments], [[3]])
+        deferred = next(j for j in self.state()['jobs'] if j['id'] == old['id'])
+        self.assertEqual(deferred['state'], 'ready')
+        self.assertTrue(deferred['error'])
+        self.assertEqual(deferred['pages'], [1, 2])
+        self.assertEqual(deferred['context_pages'], [4])
+        self.assertEqual(old_packet.read_bytes(), original)
+        self.write_reply(assignments[0])
+        self.assertEqual(pipeline.accept(self.selected(assignments[0]))['phase'], 'verified')
+        if restored is not None:
+            atomic_bytes(*restored)
+        else:
+            self.manifest = load_json(self.run / 'manifest.json')
+            if fault == 'translator':
+                self.manifest['pages']['1']['translator_id'] = 'fixture-translator'
+            else:
+                self.manifest['pages']['4']['extraction_review'] = 'verified'
+            self.save()
+        replacement = self.dispatch(api=0, agents=1)[0]
+        self.assertEqual(replacement['pages'], [1, 2])
+        self.assertEqual(replacement['context_pages'], [4])
+        current = next(j for j in self.state()['jobs'] if j['id'] == replacement['job'])
+        self.assertEqual(current['predecessor'], repair['job'])
+        self.assertTrue(current['oversized'])
+        self.assertEqual(current['context_format'], 'compact-review-v3')
+        self.assertEqual(old_packet.read_bytes(), original)
+        self.assertTrue(all(not self.state()['pages'][str(p)]['diagnostics'] for p in (1, 2)))
+
+    def test_legacy_migration_translator_conflict_does_not_block_independent_group(self):
+        self.assert_legacy_migration_error_is_local('translator')
+
+    def test_legacy_migration_pending_context_does_not_block_independent_group(self):
+        self.assert_legacy_migration_error_is_local('pending_context')
+
+    def test_legacy_migration_missing_context_ru_does_not_block_independent_group(self):
+        self.assert_legacy_migration_error_is_local('missing_ru')
+
+    def test_legacy_migration_bad_context_raster_does_not_block_independent_group(self):
+        self.assert_legacy_migration_error_is_local('bad_raster')
+
+    def test_failed_legacy_repair_review_retry_preserves_format_and_exact_scope(self):
+        repair, old = self.legacy_repaired_review()
+        with patch.object(pipeline, 'CURRENT_FORMAT', 'compact-review-v2'), \
+                patch.object(packet, 'CURRENT_FORMAT', 'compact-review-v2'):
+            assignment = self.dispatch(api=0, agents=1)[0]
+        self.assertEqual(assignment['job'], old['id'])
+        original = Path(assignment['packet_path']).read_bytes()
+        self.attach_worker(assignment)
+        pipeline.fail(self.selected(assignment, worker_stopped=True, reason='Observed stopped review'))
+        for _ in range(2):
+            retried = pipeline.retry(self.selected(assignment, worker_stopped=True,
+                                                   reason='Retry stopped legacy review'))
+            self.assertEqual(retried, {'job': old['id'], 'state': 'ready'})
+            self.assertEqual(Path(assignment['packet_path']).read_bytes(), original)
+        replacement = self.dispatch(api=0, agents=1)[0]
+        self.assertEqual(replacement['pages'], [1, 2])
+        self.assertEqual(replacement['context_pages'], [4])
+        current = next(j for j in self.state()['jobs'] if j['id'] == replacement['job'])
+        self.assertEqual(current['predecessor'], repair['job'])
+        self.assertTrue(current['oversized'])
+        self.assertEqual(current['context_format'], 'compact-review-v3')
+        self.write_reply(replacement)
+        self.assertEqual(pipeline.accept(self.selected(replacement))['phase'], 'verified')
+        self.assertEqual(Path(assignment['packet_path']).read_bytes(), original)
 
     def test_bootstrapped_ru_is_the_baseline_of_repair_cycle_detection(self):
         self.setup_queue()

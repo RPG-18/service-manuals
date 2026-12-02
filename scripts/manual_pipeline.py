@@ -23,7 +23,7 @@ from scripts.docling_manual import atomic_bytes, atomic_json, bind_reports, pars
 from scripts.manual_context import check_source, manifest_page_count
 from scripts.manual_pipeline_io import durable_json, durable_mkdir, sync_directory, sync_tree_directories
 from scripts.manual_review import _relative, check_rules, review_errors
-from scripts.manual_review_context import ReviewContext
+from scripts.manual_review_context import CURRENT_FORMAT, ReviewContext
 
 REVIEWER = 'openai-codex/gpt-6.1-sol'
 TRANSLATOR = 'yandex-translate-v2'
@@ -209,7 +209,13 @@ def options(run, job, *, role=None):
 
 
 def build(run, job):
-    _, view, states = packet._build_packet(options(run, job), 'review' if job['kind'] == 'review' else 'translate')
+    args = options(run, job)
+    if job['kind'] == 'review' and 'packet_sha256' in job:
+        # Reproduce every published review, including failed/ready retries.
+        path = job_path(run, job) / 'packet.json'
+        require(sha256(path) == job['packet_sha256'], 'Damaged job packet')
+        args.context_format = read(path)['header']['review_context']['format']
+    _, view, states = packet._build_packet(args, 'review' if job['kind'] == 'review' else 'translate')
     return view, states
 
 
@@ -266,25 +272,49 @@ def verification_fingerprint(run, manifest, page):
 
 
 def refresh(run, state, manifest):
-    protected = set().union(*(w | r for _, w, r in reservations(state))) if reservations(state) else set()
+    reserved = reservations(state)
+    protected = set().union(*(w | r for _, w, r in reserved)) if reserved else set()
     registered = sorted({p for g in state['groups'] for p in g['pages'] + g['context_pages']})
+    jobs = {}
+    pending_review_pages, pending_review_context = set(), set()
+    for job in state['jobs']:
+        jobs[job['id']] = job
+        if job['kind'] == 'review' and job['state'] == 'ready':
+            pending_review_pages.update(job['pages'])
+            pending_review_context.update(job['context_pages'])
     readiness = {}
     for page in registered:
         record = state['pages'].get(str(page))
         entry = manifest['pages'][str(page)]
         en = path_for(run, f'pages/page-{page:04d}/en.json')
         current = digest(en)
+        translator_changed = (record is not None and record['phase'] == 'review_ready'
+                              and record.get('translator_id') != entry.get('translator_id'))
         try:
             if current is None or entry.get('extraction_review') not in {'verified', 'blocked'}:
                 phase, diagnostics = 'waiting_en', ['Awaiting reviewed EN']
             else:
-                translation._gate(run, page)
+                translation._gate(run, page, manifest=manifest)
                 if page in protected:
                     readiness[page] = True
                     continue
                 verification_changed = record is not None and record['phase'] == 'verified' and \
                     verification_fingerprint(run, manifest, page) != record.get('verified_fingerprint')
-                if record is None or record['en_sha256'] != current or record['phase'] == 'waiting_en' or verification_changed:
+                # Ready reviews have no running worker to retry. A verified
+                # context may also recover, but never retry its stopped worker.
+                current_job = jobs.get(record.get('job_id')) if record is not None else None
+                recheck_context = (page in pending_review_context
+                                   and entry.get('translation_status') == 'verified'
+                                   and entry.get('translation_review') == 'verified'
+                                   and record is not None
+                                   and (record.get('job_id') is None
+                                        or (current_job is not None
+                                            and current_job['kind'] == 'review'
+                                            and current_job['state'] == 'succeeded')))
+                recheck_review = (record is not None and record['phase'] == 'needs_attention'
+                                  and (page in pending_review_pages or recheck_context))
+                if (record is None or record['en_sha256'] != current or record['phase'] == 'waiting_en'
+                        or verification_changed or translator_changed or recheck_review):
                     prior_coverage = en.parent / 'coverage.json'
                     superseded = prior_coverage.is_file() and read(prior_coverage).get('en_sha256') != current
                     translation.inventory_page(run, page)
@@ -311,7 +341,8 @@ def refresh(run, state, manifest):
             record.update(phase=phase, diagnostics=diagnostics)
         if record is not None and page not in protected:
             changed = record['en_sha256'] != current
-            if changed or record['en_sha256'] is None or record['phase'] != phase or phase in {'waiting_en', 'needs_attention'}:
+            if (changed or record['en_sha256'] is None or record['phase'] != phase
+                    or phase in {'waiting_en', 'needs_attention'} or translator_changed):
                 record.update(phase=phase, en_sha256=current, diagnostics=diagnostics)
                 if changed:
                     record['job_id'] = None
@@ -349,6 +380,7 @@ def new_job(run, state, kind, pages, group, translator, **extra):
     view, states = build(run, job)
     snap = snapshot(run, job, states)
     if kind == 'review':
+        job['context_format'] = view['header']['review_context']['format']
         job['baseline_vector'] = dict(pages=pages,
             en=[states[p]['revision']['en_sha256'] for p in pages],
             rules=state['translation_rules_sha256'],
@@ -394,6 +426,50 @@ def chunks(pages, maximum, section):
 
 
 def plan_ready(run, state, readiness):
+    # Ordinary old projections may be regrouped, but a repaired packet must
+    # receive a whole-packet re-review with its original targets and context.
+    jobs = {job['id']: job for job in state['jobs']}
+    reserved = reservations(state)
+    for job in list(state['jobs']):
+        if (job['kind'] == 'review' and job['state'] == 'ready'
+                and job.get('context_format', 'compact-review-v2') != CURRENT_FORMAT):
+            predecessor = jobs.get(job.get('predecessor'))
+            if predecessor is not None and predecessor['kind'] == 'repair':
+                if conflicts(job['pages'], job['context_pages'], reserved):
+                    job['error'] = 'Repaired packet dependencies are reserved'
+                    continue
+                try:
+                    require(all(readiness.get(p) for p in job['pages']),
+                            'Awaiting ready targets for repaired packet')
+                    path = job_path(run, job) / 'snapshot.json'
+                    require(sha256(path) == job['snapshot_sha256'], 'Damaged job snapshot')
+                    recorded = read(path)
+                    if any(recorded['states'][str(p)]['revision']['en_sha256']
+                           != state['pages'][str(p)]['en_sha256'] for p in job['pages']):
+                        job.update(state='stale', error='Reviewed EN changed; replanning')
+                        continue
+                    require(all(readiness.get(p) for p in job['context_pages']),
+                            'Awaiting ready context for repaired packet')
+                    translators = {state['pages'][str(p)]['translator_id'] for p in job['pages']}
+                    require(len(translators) == 1, 'Repaired packet has inconsistent translator attribution')
+                    new_job(run, state, 'review', job['pages'],
+                            dict(context_pages=job['context_pages'], job_context=job['job_context']),
+                            next(iter(translators)), predecessor=predecessor['id'])
+                except (ValueError, OSError, KeyError) as exc:
+                    job['error'] = str(exc)
+                    for page in job['pages']:
+                        state['pages'][str(page)]['diagnostics'] = [str(exc)]
+                    continue
+                for page in job['pages']:
+                    state['pages'][str(page)]['diagnostics'] = []
+            else:
+                if conflicts(job['pages'], job['context_pages'], reserved):
+                    job['error'] = 'Review migration dependencies are reserved'
+                    continue
+                if not all(readiness.get(p) for p in job['pages'] + job['context_pages']):
+                    job['error'] = 'Awaiting ready targets and context for review migration'
+                    continue
+            job.update(state='stale', error='Review context format changed; replanning')
     # Repair missing hand-offs after a crash between receipt and registration.
     for previous in list(state['jobs']):
         if previous['state'] != 'succeeded' or any(j.get('predecessor') == previous['id'] for j in state['jobs']):
@@ -409,7 +485,6 @@ def plan_ready(run, state, readiness):
         elif previous['kind'] == 'repair' and phases_ == {'review_ready'}:
             followup(run, state, previous, 'review', predecessor=previous['id'])
     occupied = {p for job in state['jobs'] if job['state'] in ACTIVE | {'ready'} for p in job['pages']}
-    reserved = reservations(state)
     for group in state['groups']:
         for kind, phase in [('review', 'review_ready'), ('draft', 'draft_ready')]:
             candidates = [p for p in group['pages'] if p not in occupied and
@@ -529,6 +604,11 @@ def dispatch(args):
         pending = sorted(state['jobs'], key=lambda j: (KINDS.index(j['kind']), order[j['pages'][0]], j['pages'][0]))
         for job in pending:
             if job['state'] != 'ready' or conflicts(job['pages'], job['context_pages'], active):
+                continue
+            # A deferred legacy repair review still owns its exact scope;
+            # do not send it through generic stale-input rebatching.
+            if (job['kind'] == 'review'
+                    and job.get('context_format', 'compact-review-v2') != CURRENT_FORMAT):
                 continue
             if not (api if job['kind'] == 'draft' else agents):
                 continue

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 import re
 
@@ -33,6 +34,7 @@ class GlossaryEntry:
     spellings: tuple[tuple[str, str], ...]
 
 
+@lru_cache(maxsize=4)
 def parse_entries(glossary: str) -> tuple[GlossaryEntry, ...]:
     """Validate the entire glossary and retain every status and explicit form."""
     section = 'glossary'

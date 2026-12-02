@@ -137,9 +137,10 @@ def _page_dir(run: Path, page_no: int, page_count: int) -> Path:
     return directory
 
 
-def _gate(run: Path, page_no: int, *, require_rules: bool = True
+def _gate(run: Path, page_no: int, *, require_rules: bool = True, manifest: dict | None = None
           ) -> tuple[Path, dict, str, DoclingDocument, dict, str | None]:
-    manifest = load_json(run / "manifest.json")
+    if manifest is None:
+        manifest = load_json(run / "manifest.json")
     page_count = manifest_page_count(manifest)
     directory = _page_dir(run, page_no, page_count)
     rules_errors = check_rules(run, manifest, require=require_rules)
@@ -157,7 +158,7 @@ def _gate(run: Path, page_no: int, *, require_rules: bool = True
         raise TranslationError("Extraction review report is absent or stale")
     if entry.get("review_method") not in {"independent", "self"}:
         raise TranslationError("Extraction review method is not recorded")
-    checks = validate_document(directory / "en.json", page_no, run)
+    checks = validate_document(directory / "en.json", page_no, run, manifest=manifest)
     if checks["errors"]:
         raise TranslationError("Invalid EN: " + "; ".join(map(str, checks["errors"])))
     document = DoclingDocument.model_validate(load_json(directory / "en.json"))
