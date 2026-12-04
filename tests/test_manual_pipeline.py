@@ -374,6 +374,36 @@ class PipelineTests(PacketFixture, unittest.TestCase):
             self.assertEqual((self.run / f'pipeline/jobs/{job}/attempt-0001/reply.json').read_bytes(), content)
         self.assertEqual(self.dispatch(api=0), [])
 
+    def test_rereview_major_findings_recover_only_the_current_owner_handoff(self):
+        self.setup_queue()
+        self.direct(1)
+        self.manifest['pages']['1']['translator_id'] = 'fixture-translator'
+        self.save()
+        self.queue('1')
+        original, = self.dispatch(api=0)
+        self.write_reply(original)
+        self.assertEqual(pipeline.accept(self.selected(original))['phase'], 'verified')
+        old_reply = Path(original['reply_path']).read_bytes()
+        pipeline.rereview(self.args(pages='1', context_pages=None, reason='Check again'))
+        latest, = self.dispatch(api=0)
+        finding = dict(id='new-defect', field=2, severity='major', status='open',
+                       explanation='Newly identified defect', resolution=None)
+        self.write_reply(latest, {1: self.review_reply(1, [finding])})
+        with patch.object(pipeline, 'followup', side_effect=OSError('before handoff registration')):
+            with self.assertRaisesRegex(OSError, 'handoff'):
+                pipeline.accept(self.selected(latest))
+        checkpoint = self.state()
+        self.assertEqual(checkpoint['pages']['1']['job_id'], latest['job'])
+        self.assertEqual(checkpoint['jobs'][-1]['state'], 'succeeded')
+        repair, = self.dispatch(api=0)
+        self.assertEqual((repair['kind'], repair['findings_path']), ('repair', latest['reply_path']))
+        state = self.state()
+        repairs = [job for job in state['jobs'] if job['kind'] == 'repair']
+        self.assertEqual([job['predecessor'] for job in repairs], [latest['job']])
+        self.assertEqual(state['pages']['1']['job_id'], repair['job'])
+        self.assertEqual(Path(original['reply_path']).read_bytes(), old_reply)
+        self.assertEqual(self.dispatch(api=0), [])
+
     def test_rereview_rejects_unfinished_targets_and_overlapping_context(self):
         self.setup_queue((1, 2))
         self.queue('1-2')
@@ -464,6 +494,46 @@ class PipelineTests(PacketFixture, unittest.TestCase):
                                      new_wire_format=True, reason='Duplicate request'))
         second, = self.dispatch()
         self.assertEqual((second['job'], second['attempt']), (result['job'], 1))
+
+    def test_legacy_migration_releases_claimed_and_ready_predecessors_after_dependency_restore(self):
+        self.setup_queue((1, 2))
+        self.queue('1-2')
+        self.dispatch(api=0, agents=0)
+        state = self.state()
+        for job in state['jobs']:
+            job.pop('wire_format')
+        atomic_json(self.run / 'pipeline/state.json', state)
+        claimed, ready = self.dispatch()
+        # A stopped attempt can already have been returned to the ready queue.
+        state = self.state()
+        state['jobs'][1]['state'] = 'ready'
+        state['jobs'][1]['attempts'][-1]['worker_stopped'] = True
+        atomic_json(self.run / 'pipeline/state.json', state)
+        with patch.object(pipeline.translation, '_gate', side_effect=ValueError('Temporary evidence unavailable')):
+            self.assertEqual(self.dispatch(api=0, agents=0), [])
+        self.assertTrue(all(record['phase'] == 'needs_attention' for record in self.state()['pages'].values()))
+        historical = {}
+        for work in (claimed, ready):
+            directory = Path(work['packet_path']).parent.parent
+            historical[work['job']] = {path: path.read_bytes() for path in directory.rglob('*') if path.is_file()}
+        replacements = [pipeline.retry(self.args(job=work['job'], worker_stopped=True,
+                        new_wire_format=True, reason='Restore stopped legacy draft'))
+                        for work in (claimed, ready)]
+        state = self.state()
+        for work in (claimed, ready):
+            old = next(job for job in state['jobs'] if job['id'] == work['job'])
+            self.assertEqual(old['state'], 'cancelled')
+            self.assertTrue(old['attempts'][-1]['worker_stopped'])
+            self.assertNotIn('wire_format', old)
+            for path, content in historical[work['job']].items():
+                self.assertEqual(path.read_bytes(), content)
+        self.assertEqual(pipeline.status(self.args())['protected'], [])
+        dispatched = self.dispatch()
+        self.assertEqual({work['job'] for work in dispatched}, {item['job'] for item in replacements})
+        self.assertEqual({record['job_id'] for record in self.state()['pages'].values()},
+                         {item['job'] for item in replacements})
+        self.assertEqual({item['job'] for item in pipeline.status(self.args())['protected']},
+                         {item['job'] for item in replacements})
 
     def test_draft_rejects_changed_wire_profile_before_http(self):
         self.setup_queue()
@@ -1057,6 +1127,52 @@ class PipelineTests(PacketFixture, unittest.TestCase):
         self.assertNotEqual(assignment['job'], old_job)
         self.assertEqual(sentinel.read_bytes(), original)
         self.assertEqual(assignment['attempt'], 1)
+
+    def test_orphan_draft_recovery_preserves_legacy_and_current_wire_profiles(self):
+        for page in (1, 2, 3):
+            self.add(page, empty=True)
+        pipeline.init(self.args(api_workers=3))
+        self.queue('1-3')
+        self.dispatch(api=0, agents=0)
+        state = self.state()
+        state['jobs'][0].pop('wire_format')
+        state['jobs'][1]['wire_format'] = None
+        historical = {}
+        for job in state['jobs']:
+            directory = pipeline.job_path(self.run, job)
+            orphan = directory / 'attempt-0001'
+            orphan.mkdir()
+            atomic_json(orphan / 'assignment.json', {'orphan': 'never delivered'})
+            historical[job['pages'][0]] = (
+                deepcopy(job), pipeline.draft_journal(self.run, job),
+                {path: path.read_bytes() for path in directory.rglob('*') if path.is_file()})
+        atomic_json(self.run / 'pipeline/state.json', state)
+        with patch.object(packet, 'translate_texts', side_effect=AssertionError('network')):
+            assignments = self.dispatch(api=3)
+            self.assertEqual(len(assignments), 3)
+            for work in assignments:
+                page = work['pages'][0]
+                old, journal, files = historical[page]
+                current = next(job for job in self.state()['jobs'] if job['id'] == work['job'])
+                self.assertNotEqual(current['id'], old['id'])
+                self.assertEqual({key: current[key] for key in ('wire_format',) if key in current},
+                                 {key: old[key] for key in ('wire_format',) if key in old})
+                self.assertEqual('wire_format' in work, 'wire_format' in old)
+                self.assertEqual(work.get('wire_format'), old.get('wire_format'))
+                self.assertEqual(pipeline.draft_journal(self.run, current), journal)
+                self.assertFalse(journal.exists())
+                result = pipeline.run_draft(self.selected(work))
+                if page < 3:
+                    self.assertEqual(result['status'], 'failed')
+                    self.assertIn('--new-wire-format', result['error'])
+                    pipeline.fail(self.selected(work, worker_stopped=True, reason='Legacy draft refused'))
+                    with self.assertRaisesRegex(ValueError, 'new-wire-format'):
+                        pipeline.retry(self.args(job=work['job'], worker_stopped=True, reason='Retry'))
+                else:
+                    self.assertEqual(result['status'], 'succeeded')
+                self.assertFalse(journal.exists())
+                for path, content in files.items():
+                    self.assertEqual(path.read_bytes(), content)
 
     def test_new_reviewed_en_archives_previous_ru_without_resending_old_packet(self):
         self.setup_queue()

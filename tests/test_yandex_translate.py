@@ -473,12 +473,77 @@ class YandexJournalTest(unittest.TestCase):
 
     def test_cached_results_need_no_key_or_connection(self):
         self.cache()
-        del os.environ['YANDEX_TRANSLATE_API_KEY']
         self.connection.side_effect = AssertionError('network is forbidden')
         before = self.files()
-        self.assertEqual(self.translate(), ['вал'])
-        self.connection.assert_not_called()
-        self.assertEqual(before, self.files())
+        for key in (None, 'invalid\nkey'):
+            with self.subTest(key=key):
+                if key is None:
+                    os.environ.pop('YANDEX_TRANSLATE_API_KEY', None)
+                else:
+                    os.environ['YANDEX_TRANSLATE_API_KEY'] = key
+                self.assertEqual(self.translate(), ['вал'])
+                self.connection.assert_not_called()
+                self.assertEqual(before, self.files())
+
+    def test_rejection_after_preflight_checks_credentials_before_consuming_grant(self):
+        original_lock = journal.locked
+        for index, key in enumerate((None, 'invalid\nkey')):
+            with self.subTest(key=key):
+                self.path = self.root / f'journal-{index}'
+                os.environ['YANDEX_TRANSLATE_API_KEY'] = KEY
+                self.cache()
+                if key is None:
+                    del os.environ['YANDEX_TRANSLATE_API_KEY']
+                else:
+                    os.environ['YANDEX_TRANSLATE_API_KEY'] = key
+                before = {}
+                armed = True
+
+                @contextmanager
+                def reject_before_lock(path, *, create=False):
+                    nonlocal armed
+                    if armed:
+                        armed = False
+                        journal.reject_success(path, 1, 1, 'marker lost')
+                        journal.authorize_retry(path, 1, 1, 'approved')
+                        before['files'] = self.files()
+                        before['tree'] = set(self.path.rglob('*'))
+                    with original_lock(path, create=create) as locked_path:
+                        yield locked_path
+
+                with patch.object(journal, 'locked', side_effect=reject_before_lock):
+                    with self.assertRaisesRegex(ValueError, 'YANDEX_TRANSLATE_API_KEY'):
+                        self.translate()
+                self.assertFalse(armed)
+                self.assertEqual(before['files'], self.files())
+                self.assertEqual(before['tree'], set(self.path.rglob('*')))
+                self.connection.assert_not_called()
+                self.http.request.assert_not_called()
+                grant = self.saved(name='retry').read_bytes()
+                os.environ['YANDEX_TRANSLATE_API_KEY'] = KEY
+                self.http.getresponse.return_value = success('новый')
+                self.assertEqual(self.translate(), ['новый'])
+                self.http.request.assert_called_once()
+                self.assertTrue(self.saved(attempt=2).is_file())
+                self.assertEqual(grant, self.saved(name='retry').read_bytes())
+
+    def test_sender_captures_credentials_before_started_record(self):
+        self.cache()
+        journal.reject_success(self.path, 1, 1, 'marker lost')
+        journal.authorize_retry(self.path, 1, 1, 'approved')
+        original_json = journal.durable_json
+
+        def remove_key_after_started(path, value):
+            original_json(path, value)
+            if Path(path).name == 'started.json':
+                del os.environ['YANDEX_TRANSLATE_API_KEY']
+
+        self.http.getresponse.return_value = success('новый')
+        with patch.object(journal, 'durable_json', side_effect=remove_key_after_started):
+            self.assertEqual(self.translate(), ['новый'])
+        self.http.request.assert_called_once()
+        self.assertEqual(self.http.request.call_args.args[3]['Authorization'], f'Api-Key {KEY}')
+        self.assertNotIn(KEY, ''.join(p.read_text() for p in self.path.rglob('*.json')))
 
     def test_partial_cache_without_key_never_creates_next_started(self):
         texts = ['x' * 10000, 'y']

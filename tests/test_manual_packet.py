@@ -665,6 +665,24 @@ class PacketTests(PacketFixture, unittest.TestCase):
                                      self.manifest, True)
         self.assertEqual(shown['crops'][1]['object'], '#/pictures/1')
 
+        # A corrected image must not redirect the old crop to another occurrence.
+        second['image'] = {**second['image'],
+                           'uri': str((self.run / assets[1]['path']).relative_to(directory))}
+        atomic_json(directory / 'en.json', native)
+        shown, _ = packet.materials(self.run, directory, self.manifest['pages']['1'],
+                                     self.manifest, True)
+        self.assertEqual(shown['crops'][1]['object'], '#/pictures/1')
+
+        # If the occurrence was removed, its crop has no current object.
+        native['pictures'].remove(second)
+        native['body']['children'].remove({'$ref': '#/pictures/1'})
+        atomic_json(directory / 'en.json', native)
+        shown, _ = packet.materials(self.run, directory, self.manifest['pages']['1'],
+                                     self.manifest, True)
+        self.assertIsNone(shown['crops'][1]['object'])
+        self.assertEqual(shown['crops'][1]['raw_object'], '#/pictures/0')
+        self.assertIn('object_unavailable', shown['crops'][1])
+
     def test_review_v2_preserves_projection_and_deduplicates_only_image_bytes(self):
         for page in (1, 2):
             self.add(page)

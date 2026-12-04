@@ -399,8 +399,6 @@ def new_job(run, state, kind, pages, group, translator, **extra):
     job = dict(id=identifier, kind=kind, pages=pages, context_pages=group['context_pages'],
                job_context=group['job_context'], translator_id=translator, state='ready',
                attempts=[], created_at=now(), **extra)
-    if kind == 'draft':
-        job['wire_format'] = packet.YANDEX_WIRE_FORMAT
     inputs = {}
     for key in ('draft_path', 'findings_path'):
         if key in job:
@@ -508,7 +506,9 @@ def plan_ready(run, state, readiness):
             job.update(state='stale', error='Review context format changed; replanning')
     # Repair missing hand-offs after a crash between receipt and registration.
     for previous in list(state['jobs']):
-        if previous['state'] != 'succeeded' or any(j.get('predecessor') == previous['id'] for j in state['jobs']):
+        if (previous['state'] != 'succeeded'
+                or any(state['pages'][str(p)]['job_id'] != previous['id'] for p in previous['pages'])
+                or any(j.get('predecessor') == previous['id'] for j in state['jobs'])):
             continue
         phases_ = {state['pages'][str(p)]['phase'] for p in previous['pages']}
         old_attempt = previous['attempts'][-1]
@@ -554,6 +554,7 @@ def plan_ready(run, state, readiness):
                                 targets = parse_pages(batch['pages'], manifest_page_count(read(run / 'manifest.json')))
                                 exceeded = ['draft_max_bytes'] if batch['estimated_chars'] > state['limits']['draft_max_bytes'] else []
                                 new_job(run, state, kind, targets, group, TRANSLATOR,
+                                        wire_format=packet.YANDEX_WIRE_FORMAT,
                                         oversized=bool(exceeded), exceeded=exceeded,
                                         estimated_bytes=batch['estimated_chars'])
                     occupied.update(pages)
@@ -690,7 +691,8 @@ def dispatch(args):
                 old_job = job
                 old_job.update(state='cancelled', error='Orphan attempt preserved')
                 extras = {key: old_job[key] for key in
-                          ('draft_path', 'findings_path', 'predecessor', 'oversized', 'exceeded', 'estimated_bytes')
+                          ('draft_path', 'findings_path', 'predecessor', 'oversized', 'exceeded', 'estimated_bytes',
+                           'wire_format')
                           if key in old_job}
                 job = new_job(run, state, old_job['kind'], old_job['pages'],
                               dict(context_pages=old_job['context_pages'], job_context=old_job['job_context']),
@@ -1319,8 +1321,11 @@ def retry(args):
         if new_format:
             replacement = new_job(run, state, 'draft', job['pages'],
                                   dict(context_pages=job['context_pages'], job_context=job['job_context']),
-                                  job['translator_id'], predecessor=job['id'], retry_reason=args.reason)
+                                  job['translator_id'], predecessor=job['id'], retry_reason=args.reason,
+                                  wire_format=packet.YANDEX_WIRE_FORMAT)
             attempt.update(worker_stopped=True)
+            if job['state'] in ACTIVE | {'ready'}:
+                job.update(state='cancelled', error='Legacy draft superseded by explicit wire-format retry')
             phases(state, replacement, 'draft_ready')
             save(run, state)
             return {'job': replacement['id'], 'state': 'ready', 'predecessor': job['id']}

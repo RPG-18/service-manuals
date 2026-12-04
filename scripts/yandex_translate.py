@@ -221,11 +221,13 @@ def translate_texts(texts: list[str], rules: str, *, journal_dir: Path | None = 
     plan = preflight(texts, rules, journal_dir=journal_dir)
     if journal_dir is not None:
         from scripts.manual_yandex_journal import execute
-        def send(payload):
-            # Recheck credentials only when a new request is actually needed.
-            glossary = payload.get('glossaryConfig', {}).get('glossaryData', {}).get('glossaryPairs', [])
-            return _translate_batch(payload['texts'], glossary, _api_key())
-        return execute(journal_dir, plan, send)
+        def prepare_send():
+            key = _api_key()
+            def send(payload):
+                glossary = payload.get('glossaryConfig', {}).get('glossaryData', {}).get('glossaryPairs', [])
+                return _translate_batch(payload['texts'], glossary, key)
+            return send
+        return execute(journal_dir, plan, prepare_send)
     key = _api_key()
     result = []
     for _, _, payload in plan:

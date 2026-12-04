@@ -283,14 +283,16 @@ def locked(path, *, create=False):
             fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
 
 
-def execute(path, plan, send):
-    # The caller has already checked all payloads, histories and the API key.
+def execute(path, plan, prepare_send):
+    """Prepare the sender under lock, only if validated histories need HTTP."""
     new = not Path(path).exists()
     with locked(path, create=True) as path:
         if new and set(p.name for p in path.iterdir()) == {'.lock'}:
             durable_json(path / 'plan.json', plan)
         _, histories = inspect(path, plan)
         require_resolved(plan, histories)
+        needs_send = any(not h or 'success' not in h[-1] or 'rejected' in h[-1] for h in histories)
+        send = prepare_send() if needs_send else None
         result = []
         for batch, history in zip(plan['batches'], histories):
             if history and 'success' in history[-1] and 'rejected' not in history[-1]:

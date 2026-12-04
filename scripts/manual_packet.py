@@ -84,9 +84,10 @@ def materials(run, directory, entry, manifest, required):
                 kind = 'tables' if asset['kind'] == 'table_crop' else 'pictures'
                 candidates = image_objects.get((kind, str(path)), []) if path is not None else []
                 provenance = asset.get('provenance')
-                if len(candidates) != 1 and provenance:
-                    candidates = [node for node in candidates or objects[kind]
-                                  if node.get('prov') == provenance]
+                if provenance:
+                    candidates = [node for node in candidates if node.get('prov') == provenance]
+                    if not candidates:
+                        candidates = [node for node in objects[kind] if node.get('prov') == provenance]
                 reference = candidates[0]['self_ref'] if len(candidates) == 1 else None
                 binding = {'object': reference}
                 if reference != asset.get('self_ref'):
