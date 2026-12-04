@@ -202,7 +202,7 @@ class PacketTests(PacketFixture, unittest.TestCase):
             return [terms[text] for text in texts]
 
         _, view, _ = packet.build(self.options('1', context_pages='2', model=None), 'translate')
-        expected_default = self.run / 'yandex-batches' / view['header']['packet_id']
+        expected_default = packet.yandex_journal_path(self.run, view['header']['packet_id'])
         for expected_journal, extra in (
                 (expected_default, []),
                 (self.root / 'explicit-journal', ['--journal-dir', str(self.root / 'explicit-journal')])):
@@ -227,7 +227,7 @@ class PacketTests(PacketFixture, unittest.TestCase):
                                     fields(self.documents[1]).items() if pointer in result['unchanged']})
         self.assertIn('Рис. 5.2.14', result['translated'].values())
 
-    def test_yandex_restores_protected_spans_and_rejects_a_damaged_reply(self):
+    def test_yandex_keeps_protected_spans_out_of_api_and_assembles_fields(self):
         rules = self.run / self.manifest['translation_rules_snapshot']
         packet_data = {'header': {'packet_id': 'sample', 'rules': str(rules)}}
         sources = [('I', 'table_cell', None), ('a', 'text', {'$ref': '#/pictures/0'}),
@@ -240,37 +240,70 @@ class PacketTests(PacketFixture, unittest.TestCase):
         states = {36: {'ids': {pointer: i for i, pointer in enumerate(items, 1)},
                        'items': items, 'blocked': {},
                        'revision': {'translation_rules_sha256': self.manifest['translation_rules_sha256']}}}
-        with patch.object(packet, 'translate_texts', return_value=[
-            'ZXQ1000QXZ: Установите ZXQ1001QXZ с ZXQ1002QXZ при ZXQ1003QXZ.',
-            'Используйте ZXQ1000QXZ. Давление масла ZXQ1001QXZ; снимите стержень. Используйте ZXQ1002QXZ.',
-            'ZXQ1000QXZ - Осмотреть. ZXQ1001QXZ - Отрегулировать. ZXQ1002QXZ - Заменить.',
-            'Родстер ZXQ1000QXZ с двигателем ZXQ1001QXZ: ZXQ1002QXZ.',
-        ]) as send:
+        translations = {
+            ': Fit': ': Установите', 'with': 'с', 'at': 'при',
+            'Use': 'Используйте', '. Oil pressure is': '. Давление масла',
+            '; remove the bar. Use': '; снимите стержень. Используйте',
+            '- Inspect.': '- Осмотреть.', '- Adjust.': '- Отрегулировать.',
+            '- Replace.': '- Заменить.', 'A': 'Один',
+            'roadster with a': 'родстер с', 'engine: the': 'двигателем:',
+        }
+        expected_wire = [
+            ': Fit', 'with', 'at', 'Use', '. Oil pressure is', '; remove the bar. Use',
+            '- Inspect.', '- Adjust.', '- Replace.', 'A', 'roadster with a', 'engine: the',
+        ]
+        self.assertEqual(packet.yandex_wire_texts(packet_data, states), expected_wire)
+        with patch.object(packet, 'translate_texts',
+                          side_effect=lambda texts, rules: [translations[text] for text in texts]) as send:
             result = packet.yandex_draft(packet_data, states)['pages']['36']
-        self.assertEqual(send.call_args.args[0], [
-            'ZXQ1000QXZ: Fit ZXQ1001QXZ with ZXQ1002QXZ at ZXQ1003QXZ.',
-            'Use ZXQ1000QXZ. Oil pressure is ZXQ1001QXZ; remove the bar. Use ZXQ1002QXZ.',
-            'ZXQ1000QXZ - Inspect. ZXQ1001QXZ - Adjust. ZXQ1002QXZ - Replace.',
-            'A ZXQ1000QXZ roadster with a ZXQ1001QXZ engine: the ZXQ1002QXZ.',
-        ])
+        self.assertEqual(send.call_args.args[0], expected_wire)
         self.assertEqual(set(result['unchanged']), {'1', '2'})
         self.assertEqual(result['translated'], {
             '3': 'ВНИМАНИЕ', '4': 'ВНИМАНИЕ: Установите (a) с 13 mm при 50,000 Km.',
             '5': 'Используйте ST30294/a. Давление масла 2 bar; снимите стержень. Используйте SAE 10W-50.',
             '6': 'I - Осмотреть. A - Отрегулировать. R - Заменить.',
-            '7': 'Родстер Royal Enfield с двигателем 648cc: Shotgun 650.',
+            '7': 'Один Royal Enfield родстер с 648cc двигателем: Shotgun 650.',
         })
-        for damaged in (
-            '"1000" ZXQ1001QXZ ZXQ1002QXZ ZXQ1003QXZ',
-            'ZXQ1000QXZ ZXQ1001QXZ ZXQ1001QXZ ZXQ1002QXZ ZXQ1003QXZ',
-            'ZXQ1000QXZ ZXQ1002QXZ ZXQ1001QXZ ZXQ1003QXZ',
-            'ZXQ1000QXZ ZXQ1001QXZ ZXQ1002QXZ zxq1003qxz',
-            'ZXQ1000QXZ ZXQ1001QXZ ZXQ1002QXZ ZXQ1003QXZ ZXQ 1004 QXZ',
-        ):
-            with self.subTest(damaged=damaged), \
-                    patch.object(packet, 'translate_texts', return_value=[damaged, '', '', '']), \
-                    self.assertRaisesRegex(ValueError, 'Page 36, field 4: Yandex changed'):
-                packet.yandex_draft(packet_data, states)
+
+    def test_yandex_fragment_wire_preserves_failed_cases_whitespace_and_adjacent_literals(self):
+        rules = self.run / self.manifest['translation_rules_snapshot']
+        view = {'header': {'packet_id': 'literal-cases', 'rules': str(rules)}}
+        sources = ['Fit (a) at 206.', 'Fit (a) at 240.', 'Valve(s)', 'pipe(s)',
+                   'Wait 45sec.', ' \tFit (a)(s)13 mm\n', '(a)(s)13 mm', ' \t\n', '',
+                   'Private blocked 240 (a)']
+        items = {f'/p/{i}': {'source': source, 'label': 'text'}
+                 for i, source in enumerate(sources, 1)}
+        states = {1: {'ids': {p: i for i, p in enumerate(items, 1)}, 'items': items,
+                      'blocked': {'/p/10': 'Unreadable'}, 'revision': {
+                          'translation_rules_sha256': self.manifest['translation_rules_sha256']}}}
+        expected_wire = ['Fit', 'at', 'Fit', 'at', 'Valve', 'pipe', 'Wait', 'sec.', 'Fit']
+        translations = {'Fit': 'Установите', 'at': 'на', 'Valve': 'Клапан',
+                        'pipe': 'трубка', 'Wait': 'Ждите', 'sec.': 'сек.'}
+
+        def translate(texts, rules):
+            self.assertEqual(texts, expected_wire)
+            # Service whitespace must not displace source boundary whitespace.
+            return [' ' + translations[text] + ' ' for text in texts]
+
+        self.assertEqual(packet.yandex_wire_texts(view, states), expected_wire)
+        with patch.object(packet, 'translate_texts', side_effect=translate):
+            reply = packet.yandex_draft(view, states)['pages']['1']
+        self.assertEqual(reply['translated'], {
+            '1': 'Установите (a) на 206.', '2': 'Установите (a) на 240.',
+            '3': 'Клапан(s)', '4': 'трубка(s)', '5': 'Ждите 45сек.',
+            '6': ' \tУстановите (a)(s)13 mm\n'})
+        self.assertEqual(set(reply['unchanged']), {'7', '8'})
+        self.assertNotIn('9', reply['translated'])
+        self.assertNotIn('10', reply['translated'])
+        local_states = {1: {**states[1],
+                            'ids': {p: i for p, i in states[1]['ids'].items() if i >= 7}}}
+        journal = self.root / 'local-only-journal'
+        with patch.dict(os.environ, {}, clear=True), \
+                patch('scripts.yandex_translate.HTTPSConnection', side_effect=AssertionError('Network')):
+            local = packet.yandex_draft(view, local_states, journal_dir=journal)['pages']['1']
+        self.assertEqual(local['translated'], {})
+        self.assertEqual(set(local['unchanged']), {'7', '8'})
+        self.assertFalse(journal.exists())
 
     def test_cli_full_and_neighbor_round_trip(self):
         for page in range(1, 5):
@@ -586,6 +619,70 @@ class PacketTests(PacketFixture, unittest.TestCase):
         self.save()
         return assets
 
+    def test_materials_bind_reordered_crops_to_current_native_images(self):
+        self.add(1)
+        assets = self.crop_assets(1, [('red.png', 'red', '#/pictures/0'),
+                                     ('blue.png', 'blue', '#/pictures/1')])
+        directory = self.directory(1)
+        native = load_json(directory / 'en.json')
+        first = native['pictures'][0]
+        second = dict(first, self_ref='#/pictures/1', children=[], captions=[])
+        native['pictures'].append(second)
+        native['body']['children'].append({'$ref': '#/pictures/1'})
+        for node, asset in zip((first, second), reversed(assets)):
+            node['image'] = {'uri': str((self.run / asset['path']).relative_to(directory)),
+                             'mimetype': 'image/png', 'dpi': 72,
+                             'size': {'width': 20, 'height': 10}}
+        atomic_json(directory / 'en.json', native)
+        before = {p: p.read_bytes() for p in directory.rglob('*') if p.is_file()}
+        shown, _ = packet.materials(self.run, directory, self.manifest['pages']['1'],
+                                     self.manifest, True)
+        self.assertEqual([crop['object'] for crop in shown['crops'][1:]],
+                         ['#/pictures/1', '#/pictures/0'])
+        self.assertEqual([crop['raw_object'] for crop in shown['crops'][1:]],
+                         ['#/pictures/0', '#/pictures/1'])
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+        # A shared raster does not establish which native occurrence owns a crop.
+        first['image'] = second['image']
+        atomic_json(directory / 'en.json', native)
+        shown, _ = packet.materials(self.run, directory, self.manifest['pages']['1'],
+                                     self.manifest, True)
+        self.assertIsNone(shown['crops'][1]['object'])
+        self.assertIn('object_unavailable', shown['crops'][1])
+        self.assertIsNone(shown['crops'][2]['object'])
+
+        # Original geometry can disambiguate repeated image bytes and legacy refs.
+        second['prov'] = [dict(second['prov'][0], bbox={
+            'l': 10, 't': 70, 'r': 40, 'b': 40, 'coord_origin': 'BOTTOMLEFT'})]
+        atomic_json(directory / 'en.json', native)
+        result = directory / 'raw' / 'attempt-0001' / 'result.json'
+        record = load_json(result)
+        record['assets'][1]['provenance'] = second['prov']
+        atomic_json(result, record)
+        self.manifest['pages']['1']['files'][result.relative_to(self.run).as_posix()] = sha256(result)
+        shown, _ = packet.materials(self.run, directory, self.manifest['pages']['1'],
+                                     self.manifest, True)
+        self.assertEqual(shown['crops'][1]['object'], '#/pictures/1')
+
+        # A corrected image must not redirect the old crop to another occurrence.
+        second['image'] = {**second['image'],
+                           'uri': str((self.run / assets[1]['path']).relative_to(directory))}
+        atomic_json(directory / 'en.json', native)
+        shown, _ = packet.materials(self.run, directory, self.manifest['pages']['1'],
+                                     self.manifest, True)
+        self.assertEqual(shown['crops'][1]['object'], '#/pictures/1')
+
+        # If the occurrence was removed, its crop has no current object.
+        native['pictures'].remove(second)
+        native['body']['children'].remove({'$ref': '#/pictures/1'})
+        atomic_json(directory / 'en.json', native)
+        shown, _ = packet.materials(self.run, directory, self.manifest['pages']['1'],
+                                     self.manifest, True)
+        self.assertIsNone(shown['crops'][1]['object'])
+        self.assertEqual(shown['crops'][1]['raw_object'], '#/pictures/0')
+        self.assertIn('object_unavailable', shown['crops'][1])
+
     def test_review_v2_preserves_projection_and_deduplicates_only_image_bytes(self):
         for page in (1, 2):
             self.add(page)
@@ -604,10 +701,13 @@ class PacketTests(PacketFixture, unittest.TestCase):
         shown = view['pages'][0]['materials']
         self.assertEqual(shown['source_raster'], 'image-1')
         self.assertEqual(shown['crops'][0], {
-            'kind': 'table_crop', 'object': '#/tables/0', 'image': None, 'unavailable': 'No crop'})
+            'kind': 'table_crop', 'object': None, 'raw_object': '#/tables/0',
+            'object_unavailable': 'No unique current EN object for this raw asset',
+            'image': None, 'unavailable': 'No crop'})
         self.assertEqual([crop['image'] for crop in shown['crops'][1:]],
                          ['image-2', 'image-2', 'image-3'])
-        self.assertEqual([crop['object'] for crop in shown['crops'][1:]],
+        self.assertEqual([crop['object'] for crop in shown['crops'][1:]], [None, None, None])
+        self.assertEqual([crop['raw_object'] for crop in shown['crops'][1:]],
                          ['#/pictures/0', '#/pictures/1', '#/pictures/2'])
         self.assertEqual(view['context_pages'][0]['materials']['source_raster'], 'image-4')
         self.assertEqual(len(view['images']), 4)
@@ -809,8 +909,9 @@ class PacketTests(PacketFixture, unittest.TestCase):
         states = {1: {'ids': {p: i for i, p in enumerate(items, 1)}, 'items': items,
                       'blocked': {}, 'revision': {
                           'translation_rules_sha256': self.manifest['translation_rules_sha256']}}}
-        wires = [packet._protect_yandex(item)[0] for item in items.values()]
-        translated = [wire.replace('Fit ', 'Уст. ').replace('Use ', 'Исп. ') for wire in wires]
+        wires = packet.yandex_wire_texts(view, states)
+        translated = [wire.replace('Fit', 'Уст.').replace('Use', 'Исп.')
+                      for wire in wires]
         journal = self.root / 'journal'
         with patch.dict(os.environ, {'YANDEX_TRANSLATE_API_KEY': 'offline-fixture-key'}), \
                 patch('scripts.yandex_translate.HTTPSConnection') as transport:
@@ -837,27 +938,27 @@ class PacketTests(PacketFixture, unittest.TestCase):
                 patch('scripts.yandex_translate.HTTPSConnection', side_effect=AssertionError('Network')):
             self.assertEqual(packet.yandex_draft(view, states, journal_dir=journal), result)
 
-    def test_damaged_saved_marker_is_not_healed_with_a_paid_repeat(self):
+    def test_explicit_historical_journal_is_refused_without_rewriting_or_http(self):
         from tests.test_yandex_translate import success
 
         rules = self.run / self.manifest['translation_rules_snapshot']
-        view = {'header': {'packet_id': 'synthetic-marker', 'rules': str(rules)}}
+        view = {'header': {'packet_id': 'synthetic-old-wire', 'rules': str(rules)}}
         states = {1: {'ids': {'/p': 1}, 'items': {'/p': {
             'source': 'Fit with 13 mm', 'label': 'text'}}, 'blocked': {},
             'revision': {'translation_rules_sha256': self.manifest['translation_rules_sha256']}}}
-        journal = self.root / 'marker-journal'
+        journal = self.root / 'old-marker-journal'
         with patch.dict(os.environ, {'YANDEX_TRANSLATE_API_KEY': 'offline-fixture-key'}), \
                 patch('scripts.yandex_translate.HTTPSConnection') as transport:
-            transport.return_value.getresponse.return_value = success('Установите без маркера')
-            with self.assertRaisesRegex(ValueError, 'Yandex changed'):
-                packet.yandex_draft(view, states, journal_dir=journal)
-        saved = journal / 'batch-0001' / 'attempt-0001' / 'success.json'
-        before = saved.read_bytes()
+            transport.return_value.getresponse.return_value = success('Установите с ZXQ1000QXZ')
+            packet.translate_texts(['Fit with ZXQ1000QXZ'], rules.read_text(encoding='utf-8'),
+                                   journal_dir=journal)
+        before = {p.relative_to(journal): p.read_bytes() for p in journal.rglob('*') if p.is_file()}
         with patch.dict(os.environ, {}, clear=True), \
                 patch('scripts.yandex_translate.HTTPSConnection', side_effect=AssertionError('Network')), \
-                self.assertRaisesRegex(ValueError, 'Yandex changed'):
+                self.assertRaisesRegex(ValueError, 'plan'):
             packet.yandex_draft(view, states, journal_dir=journal)
-        self.assertEqual(saved.read_bytes(), before)
+        self.assertEqual({p.relative_to(journal): p.read_bytes()
+                          for p in journal.rglob('*') if p.is_file()}, before)
 
     def test_yandex_cli_local_only_needs_no_key_or_journal(self):
         self.add(1, empty=True)
@@ -867,7 +968,7 @@ class PacketTests(PacketFixture, unittest.TestCase):
                 patch('scripts.yandex_translate.HTTPSConnection', side_effect=AssertionError('Network')), \
                 patch.object(packet.sys, 'stdout', SimpleNamespace(buffer=output)):
             self.assertEqual(packet.main(['yandex-draft', '--run', str(self.run), '--pages', '1']), 0)
-        self.assertFalse((self.run / 'yandex-batches').exists())
+        self.assertFalse(packet.yandex_journal_path(self.run, 'unused').parent.exists())
         self.assertEqual(json.loads(output.getvalue())['pages'],
                          {'1': {'translated': {}, 'unchanged': {}, 'reuse': []}})
 
@@ -882,7 +983,7 @@ class PacketTests(PacketFixture, unittest.TestCase):
             self.assertEqual(packet.main(['yandex-draft', '--run', str(self.run), '--pages', '1']), 1)
         self.assertEqual(output.getvalue(), b'')
         self.assertIn('YANDEX_TRANSLATE_API_KEY', error.getvalue())
-        self.assertFalse((self.run / 'yandex-batches').exists())
+        self.assertFalse(packet.yandex_journal_path(self.run, 'unused').parent.exists())
 
 
 class PosteditContextTests(PacketFixture, unittest.TestCase):
@@ -1144,10 +1245,9 @@ class PosteditContextTests(PacketFixture, unittest.TestCase):
         from tests.test_yandex_translate import success
         options, run, view, states, draft = self.prepare()
         before = packet.encoded(view)
-        journal = run / 'yandex-batches' / view['header']['packet_id']
+        journal = packet.yandex_journal_path(run, view['header']['packet_id'])
         journal.parent.mkdir()
-        _, targets, _ = packet._yandex_inputs(view, states)
-        wires = [target[2] for target in targets]
+        wires = packet.yandex_wire_texts(view, states)
         with patch.dict(os.environ, {'YANDEX_TRANSLATE_API_KEY': 'offline-fixture-key'}), \
                 patch('scripts.yandex_translate.HTTPSConnection') as transport:
             transport.return_value.getresponse.return_value = success(*wires)

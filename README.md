@@ -60,7 +60,7 @@ omp
 /translation-progress "artifacts/selected-manual-run"
 ```
 
-Панель читает manifest и work-queue, но не показывает все активные задачи диспетчера. [Подробности прогресса](doc/translation.md#прогресс).
+Панель показывает прогресс из manifest и активные задания из `pipeline/state.json`: занятые слоты, исполнителей, страницы и этапы. Для RUN без диспетчера читает `work-queue.json`. [Подробности прогресса](doc/translation.md#прогресс).
 
 ```text
 /translate-manual "manuals/Selected manual.pdf" resume "artifacts/selected-manual-run"

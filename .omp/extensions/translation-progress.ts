@@ -8,6 +8,7 @@ const INTERVAL_MS = 2_000;
 const MAX_BATCHES = 6;
 const STAGES: Record<string, string> = {
 	pending_en: "в очереди на сверку EN",
+	pending_en_proof: "визуальная сверка EN",
 	en_incomplete: "сверка EN не завершена",
 	en_corrections_pending: "нужны исправления EN",
 	pending_en_bind: "подтверждение сверки EN",
@@ -21,6 +22,23 @@ const STAGES: Record<string, string> = {
 	pending_ru_rereview: "повторная рецензия RU",
 	pending_ru_bind: "привязка рецензии RU",
 };
+const JOB_KINDS: Record<string, string> = {
+	draft: "черновик Yandex",
+	postedit: "вычитка RU",
+	review: "рецензия RU",
+	repair: "исправления RU",
+};
+const PHASES: Record<string, string> = {
+	waiting_en: "ожидают EN",
+	draft_ready: "ожидают Yandex",
+	postedit_ready: "ожидают вычитки",
+	review_ready: "ожидают рецензии",
+	repair_ready: "ожидают исправлений",
+	active: "в работе",
+	verified: "проверены",
+	source_blocked: "блокировки источника",
+	needs_attention: "требуют внимания",
+};
 
 type Page = {
 	conversion_status: string;
@@ -31,6 +49,8 @@ type Page = {
 };
 type Manifest = {
 	kind: string;
+	source_sha256: string;
+	translation_rules_sha256?: string;
 	page_count: number;
 	target_pages: number[];
 	pages: Record<string, Page>;
@@ -43,6 +63,22 @@ type Batch = {
 	subsets?: Batch[];
 };
 type Queue = { kind: string; batches: Batch[] };
+type PipelineJob = {
+	id: string;
+	kind: string;
+	state: string;
+	pages: number[];
+	attempts: { worker_id: string | null }[];
+};
+type Pipeline = {
+	kind: string;
+	schema_version: number;
+	source_sha256: string;
+	translation_rules_sha256: string;
+	limits: { agent_workers: number; api_workers: number };
+	pages: Record<string, { phase: string }>;
+	jobs: PipelineJob[];
+};
 type Span = { t: string; s?: string };
 type Line = Span[];
 
@@ -152,9 +188,58 @@ function queueLines(queue: Queue | undefined, manifest: Manifest): Line[] {
 		}
 	}
 	return active.length ? [
-		[{ t: "Последние этапы по очереди", s: "strong" }], ...active,
+		[{ t: "Этапы ручной очереди · work-queue.json", s: "strong" }], ...active,
 		...(extra ? [[{ t: `  Ещё пакетов: ${extra}`, s: "dim" }]] : []),
 	] : [[{ t: "В очереди нет отмеченных незавершённых этапов", s: "dim" }]];
+}
+
+function pipelineLines(pipeline: Pipeline, manifest: Manifest): Line[] {
+	if (!pipeline || pipeline.kind !== "native-translation-pipeline" || pipeline.schema_version !== 1 ||
+		typeof pipeline.source_sha256 !== "string" || typeof pipeline.translation_rules_sha256 !== "string" ||
+		!pipeline.pages || typeof pipeline.pages !== "object" || Array.isArray(pipeline.pages) ||
+		!Array.isArray(pipeline.jobs) || !pipeline.limits ||
+		![pipeline.limits.agent_workers, pipeline.limits.api_workers].every(n => Number.isSafeInteger(n) && n > 0)) {
+		throw new Error("Не удалось прочитать pipeline/state.json");
+	}
+	if (pipeline.source_sha256 !== manifest.source_sha256 ||
+		pipeline.translation_rules_sha256 !== manifest.translation_rules_sha256) {
+		throw new Error("Источник или правила pipeline/state.json не совпадают с манифестом");
+	}
+	const active = pipeline.jobs.filter(job => job.state === "claimed" || job.state === "committing");
+	let agents = 0, api = 0, registered = 0;
+	const counts = new Map<string, number>();
+	for (const job of active) {
+		if (job.kind === "draft") api++;
+		else agents++;
+	}
+	for (const page of manifest.target_pages) {
+		const record = pipeline.pages[page];
+		if (!record) continue;
+		registered++;
+		counts.set(record.phase, (counts.get(record.phase) ?? 0) + 1);
+	}
+	const lines: Line[] = [
+		[{ t: "Диспетчер · pipeline/state.json", s: "strong" }],
+		[{ t: `Занятые слоты: агенты ${agents}/${pipeline.limits.agent_workers}  ·  API ${api}/${pipeline.limits.api_workers}` }],
+	];
+	for (const job of active) {
+		const worker = job.attempts.at(-1)?.worker_id ?? "исполнитель ещё не привязан";
+		const stage = JOB_KINDS[job.kind] ?? job.kind;
+		lines.push([{ t: `  ${safe(job.id)} · ${safe(stage)}${job.state === "committing" ? " (приёмка)" : ""} · с. ${rangeLabel(job.pages)} · ${safe(worker)}` }]);
+	}
+	if (!active.length) lines.push([{ t: "Нет зарезервированных заданий", s: "dim" }]);
+	lines.push([{ t: `Страницы диспетчера: ${registered}/${manifest.target_pages.length}`, s: "strong" }]);
+	let phases: string[] = [];
+	for (const [phase, count] of counts) {
+		phases.push(`${safe(PHASES[phase] ?? phase)}: ${count}`);
+		if (phases.length === 3) {
+			lines.push([{ t: phases.join("  ·  ") }]);
+			phases = [];
+		}
+	}
+	if (phases.length) lines.push([{ t: phases.join("  ·  ") }]);
+	lines.push([{ t: "Занятые слоты — резервирования, не проверка живости исполнителей", s: "dim" }]);
+	return lines;
 }
 
 export default function translationProgress(pi: ExtensionAPI) {
@@ -185,6 +270,7 @@ export default function translationProgress(pi: ExtensionAPI) {
 			const run = resolve(ctx.cwd, path);
 			const readManifest = jsonFile<Manifest>(join(run, "manifest.json"));
 			const readQueue = jsonFile<Queue>(join(run, "work-queue.json"), true);
+			const readPipeline = jsonFile<Pipeline>(join(run, "pipeline/state.json"), true);
 			await ctx.ui.custom<void>((_ui, _theme, keybindings, done) => {
 				const lines = signal<Line[]>([]);
 				const warning = signal("");
@@ -192,17 +278,20 @@ export default function translationProgress(pi: ExtensionAPI) {
 				let updating = false;
 				let previous: Manifest | undefined;
 				let previousQueue: Queue | undefined;
+				let previousPipeline: Pipeline | undefined;
 				const refresh = async () => {
 					if (disposed || updating) return;
 					updating = true;
 					try {
-						const [manifest, queue] = await Promise.all([readManifest(), readQueue()]);
+						const [manifest, pipeline] = await Promise.all([readManifest(), readPipeline()]);
+						const queue = pipeline === undefined ? await readQueue() : undefined;
 						if (disposed) return;
 						if (!manifest) throw new Error("Нет манифеста RUN");
-						if (manifest !== previous || queue !== previousQueue) {
-							lines.set([...progress(manifest), [], ...queueLines(queue, manifest)]);
+						if (manifest !== previous || queue !== previousQueue || pipeline !== previousPipeline) {
+							lines.set([...progress(manifest), [], ...(pipeline !== undefined ? pipelineLines(pipeline, manifest) : queueLines(queue, manifest))]);
 							previous = manifest;
 							previousQueue = queue;
+							previousPipeline = pipeline;
 						}
 						warning.set("");
 					} catch (error) {

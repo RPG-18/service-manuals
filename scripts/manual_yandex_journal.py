@@ -193,18 +193,24 @@ def inspect(path, expected=None, *, allow_missing_parent=False):
             for n, attempt_path in enumerate(children, 1):
                 if not attempt_path.is_dir():
                     _error('invalid attempt directory')
-                _entries(attempt_path, {'started.json', 'success.json', 'error.json', 'retry.json'})
+                _entries(attempt_path, {'started.json', 'success.json', 'error.json', 'retry.json', 'rejected.json'})
                 records = {p.stem: _read(p) for p in attempt_path.iterdir()}
-                if n > 1 and (not history[-1].get('retry') or 'success' in history[-1]):
+                if n > 1 and (not history[-1].get('retry') or
+                              ('success' in history[-1] and 'rejected' not in history[-1])):
                     _error('attempt has no retry authorization')
                 if not records:
                     history.append(records)
                     continue
                 if 'started' not in records or ('success' in records and 'error' in records):
                     _error('inconsistent attempt records')
+                if 'rejected' in records and 'success' not in records:
+                    _error('rejection requires a success')
                 for name, record in records.items():
                     fields = {'started': 'started_at retry_of', 'success': 'translations translations_sha256 completed_at',
-                              'error': 'failed_at message', 'retry': 'reason'}[name]
+                              'error': 'failed_at message', 'retry': 'reason',
+                              'rejected': 'batch success_sha256 rejected_at reason'}[name]
+                    if name == 'retry' and 'rejected' in records:
+                        fields += ' rejection_sha256'
                     _keys(record, 'request_sha256 attempt ' + fields)
                     if (record['request_sha256'] != batch['request_sha256']
                             or type(record['attempt']) is not int or record['attempt'] != n):
@@ -226,7 +232,15 @@ def inspect(path, expected=None, *, allow_missing_parent=False):
                         _time(record['failed_at'])
                         if not isinstance(record['message'], str) or not record['message']:
                             _error('invalid error message')
-                    elif not isinstance(record['reason'], str) or not record['reason'].strip() or 'success' in records:
+                    elif name == 'rejected':
+                        if (type(record['batch']) is not int or record['batch'] != batch['index']
+                                or record['success_sha256'] != digest(records['success'])
+                                or not isinstance(record['reason'], str) or not record['reason'].strip()):
+                            _error('invalid success rejection')
+                        _time(record['rejected_at'])
+                    elif (not isinstance(record['reason'], str) or not record['reason'].strip()
+                          or ('success' in records and 'rejected' not in records)
+                          or ('rejected' in records and record['rejection_sha256'] != digest(records['rejected']))):
                         _error('invalid retry authorization')
                 history.append(records)
         histories.append(history)
@@ -235,7 +249,8 @@ def inspect(path, expected=None, *, allow_missing_parent=False):
 
 def pending(plan, histories):
     return [{'batch': b['index'], 'attempt': len(h)} for b, h in zip(plan['batches'], histories)
-            if h and 'started' in h[-1] and 'success' not in h[-1] and 'retry' not in h[-1]]
+            if h and 'started' in h[-1] and ('success' not in h[-1] or 'rejected' in h[-1])
+            and 'retry' not in h[-1]]
 
 
 def require_resolved(plan, histories):
@@ -268,17 +283,19 @@ def locked(path, *, create=False):
             fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
 
 
-def execute(path, plan, send):
-    # The caller has already checked all payloads, histories and the API key.
+def execute(path, plan, prepare_send):
+    """Prepare the sender under lock, only if validated histories need HTTP."""
     new = not Path(path).exists()
     with locked(path, create=True) as path:
         if new and set(p.name for p in path.iterdir()) == {'.lock'}:
             durable_json(path / 'plan.json', plan)
         _, histories = inspect(path, plan)
         require_resolved(plan, histories)
+        needs_send = any(not h or 'success' not in h[-1] or 'rejected' in h[-1] for h in histories)
+        send = prepare_send() if needs_send else None
         result = []
         for batch, history in zip(plan['batches'], histories):
-            if history and 'success' in history[-1]:
+            if history and 'success' in history[-1] and 'rejected' not in history[-1]:
                 result.extend(history[-1]['success']['translations'])
                 continue
             n = len(history) + 1 if history and history[-1] else max(1, len(history))
@@ -299,6 +316,33 @@ def execute(path, plan, send):
         return result
 
 
+def reject_success(journal_dir: Path, batch_index: int, attempt_index: int, reason: str) -> dict:
+    """Reject an intact latest wire success without authorizing another request."""
+    if not _number(batch_index) or not _number(attempt_index) or not isinstance(reason, str) or not reason.strip():
+        _error('rejection requires positive batch/attempt and a nonempty reason')
+    inspect(journal_dir)
+    with locked(journal_dir) as path:
+        plan, histories = inspect(path)
+        if batch_index > len(histories):
+            _error('unknown batch')
+        history = histories[batch_index - 1]
+        if len(history) != attempt_index or not history or 'success' not in history[-1]:
+            _error('rejection must name the last successful attempt')
+        latest = history[-1]
+        existing = latest.get('rejected')
+        if existing is not None:
+            if existing['reason'] != reason:
+                _error('success rejection mismatch')
+            return existing
+        if 'retry' in latest:
+            _error('success already has retry authorization')
+        record = {'request_sha256': plan['batches'][batch_index - 1]['request_sha256'],
+                  'batch': batch_index, 'attempt': attempt_index,
+                  'success_sha256': digest(latest['success']), 'rejected_at': timestamp(), 'reason': reason}
+        durable_json(path / f'batch-{batch_index:04d}' / f'attempt-{attempt_index:04d}' / 'rejected.json', record)
+        return record
+
+
 def authorize_retry(journal_dir: Path, batch_index: int, attempt_index: int, reason: str) -> dict:
     if not _number(batch_index) or not _number(attempt_index) or not isinstance(reason, str) or not reason.strip():
         _error('retry requires positive batch/attempt and a nonempty reason')
@@ -308,10 +352,13 @@ def authorize_retry(journal_dir: Path, batch_index: int, attempt_index: int, rea
         if batch_index > len(histories):
             _error('unknown batch')
         history = histories[batch_index - 1]
-        if len(history) != attempt_index or not history or 'started' not in history[-1] or 'success' in history[-1]:
+        if (len(history) != attempt_index or not history or 'started' not in history[-1]
+                or ('success' in history[-1] and 'rejected' not in history[-1])):
             _error('retry must name the last unresolved started attempt')
         record = {'request_sha256': plan['batches'][batch_index - 1]['request_sha256'],
                   'attempt': attempt_index, 'reason': reason}
+        if 'rejected' in history[-1]:
+            record['rejection_sha256'] = digest(history[-1]['rejected'])
         existing = history[-1].get('retry')
         if existing is not None and existing != record:
             _error('retry authorization mismatch')
@@ -326,7 +373,7 @@ def journal_status(journal_dir: Path) -> dict:
         return {'pending': [], 'new_attempts': 0, 'reused_batches': 0, 'attempted_wire_characters': 0}
     return {'pending': pending(plan, histories),
             'new_attempts': sum('started' in a for h in histories for a in h),
-            'reused_batches': sum(bool(h and 'success' in h[-1]) for h in histories),
+            'reused_batches': sum(bool(h and 'success' in h[-1] and 'rejected' not in h[-1]) for h in histories),
             'attempted_wire_characters': sum(sum(map(len, b['payload']['texts'])) * sum('started' in a for a in h)
                                             for b, h in zip(plan['batches'], histories))}
 
@@ -334,14 +381,16 @@ def journal_status(journal_dir: Path) -> dict:
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
-    retry = commands.add_parser('authorize-retry')
-    retry.add_argument('--journal', type=Path, required=True)
-    retry.add_argument('--batch', type=int, required=True)
-    retry.add_argument('--attempt', type=int, required=True)
-    retry.add_argument('--reason', required=True)
+    for command in ('authorize-retry', 'reject-success'):
+        action = commands.add_parser(command)
+        action.add_argument('--journal', type=Path, required=True)
+        action.add_argument('--batch', type=int, required=True)
+        action.add_argument('--attempt', type=int, required=True)
+        action.add_argument('--reason', required=True)
     args = parser.parse_args(argv)
     try:
-        print(json.dumps(authorize_retry(args.journal, args.batch, args.attempt, args.reason), ensure_ascii=False))
+        action = authorize_retry if args.command == 'authorize-retry' else reject_success
+        print(json.dumps(action(args.journal, args.batch, args.attempt, args.reason), ensure_ascii=False))
     except (ValueError, OSError) as error:
         print(str(error), file=sys.stderr)
         return 1

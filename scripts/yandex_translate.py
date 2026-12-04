@@ -209,7 +209,7 @@ def preflight(texts, rules, *, journal_dir=None, allow_missing_parent=False):
     plan = make_plan(rules, batches)
     _, histories = inspect(journal_dir, plan, allow_missing_parent=allow_missing_parent)
     require_resolved(plan, histories)
-    if not histories or any(not h or 'success' not in h[-1] for h in histories):
+    if not histories or any(not h or 'success' not in h[-1] or 'rejected' in h[-1] for h in histories):
         _api_key()
     return plan
 
@@ -221,11 +221,13 @@ def translate_texts(texts: list[str], rules: str, *, journal_dir: Path | None = 
     plan = preflight(texts, rules, journal_dir=journal_dir)
     if journal_dir is not None:
         from scripts.manual_yandex_journal import execute
-        def send(payload):
-            # Recheck credentials only when a new request is actually needed.
-            glossary = payload.get('glossaryConfig', {}).get('glossaryData', {}).get('glossaryPairs', [])
-            return _translate_batch(payload['texts'], glossary, _api_key())
-        return execute(journal_dir, plan, send)
+        def prepare_send():
+            key = _api_key()
+            def send(payload):
+                glossary = payload.get('glossaryConfig', {}).get('glossaryData', {}).get('glossaryPairs', [])
+                return _translate_batch(payload['texts'], glossary, key)
+            return send
+        return execute(journal_dir, plan, prepare_send)
     key = _api_key()
     result = []
     for _, _, payload in plan:

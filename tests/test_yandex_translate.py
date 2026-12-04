@@ -292,6 +292,137 @@ class YandexJournalTest(unittest.TestCase):
         self.connection.reset_mock()
         self.http.request.reset_mock()
 
+    def test_rejected_success_requires_grant_then_only_its_batch_is_sent_and_cached(self):
+        texts = ['x' * 10000, 'y']
+        self.http.getresponse.side_effect = [success('первый'), success('непригодный')]
+        self.assertEqual(self.translate(texts), ['первый', 'непригодный'])
+        first = self.saved().read_bytes()
+        rejected_success = self.saved(2).read_bytes()
+        self.connection.reset_mock()
+        self.http.request.reset_mock()
+        with self.assertRaisesRegex(ValueError, 'last unresolved'):
+            journal.authorize_retry(self.path, 2, 1, 'not rejected yet')
+        rejection = journal.reject_success(self.path, 2, 1, 'protected marker lost')
+        before = self.files()
+        self.assertEqual(journal.reject_success(self.path, 2, 1, 'protected marker lost'), rejection)
+        self.assertEqual(before, self.files())
+        self.assertEqual(rejection['success_sha256'], journal.digest(json.loads(rejected_success)))
+        self.assertEqual(journal.journal_status(self.path), {
+            'pending': [{'batch': 2, 'attempt': 1}], 'new_attempts': 2,
+            'reused_batches': 1, 'attempted_wire_characters': 10001})
+        with self.assertRaisesRegex(ValueError, 'batch 2 attempt 1'):
+            self.translate(texts)
+        self.connection.assert_not_called()
+        self.assertEqual(before, self.files())
+        grant = journal.authorize_retry(self.path, 2, 1, 'repeat payment approved')
+        self.assertEqual(grant['rejection_sha256'], journal.digest(rejection))
+        before = self.files()
+        self.assertEqual(journal.authorize_retry(self.path, 2, 1, 'repeat payment approved'), grant)
+        self.assertEqual(journal.reject_success(self.path, 2, 1, 'protected marker lost'), rejection)
+        self.assertEqual(before, self.files())
+        with self.assertRaisesRegex(ValueError, 'mismatch'):
+            journal.authorize_retry(self.path, 2, 1, 'different permission')
+        del os.environ['YANDEX_TRANSLATE_API_KEY']
+        with self.assertRaisesRegex(ValueError, 'YANDEX_TRANSLATE_API_KEY'):
+            self.translate(texts)
+        self.assertEqual(before, self.files())
+        self.connection.assert_not_called()
+        os.environ['YANDEX_TRANSLATE_API_KEY'] = KEY
+        self.http.getresponse.side_effect = [success('новый')]
+        self.assertEqual(self.translate(texts), ['первый', 'новый'])
+        self.http.request.assert_called_once()
+        self.assertEqual(json.loads(self.http.request.call_args.args[2])['texts'], ['y'])
+        self.assertEqual(self.saved().read_bytes(), first)
+        self.assertEqual(self.saved(2).read_bytes(), rejected_success)
+        self.assertTrue(self.saved(2, 2).is_file())
+        self.assertEqual(journal.journal_status(self.path), {
+            'pending': [], 'new_attempts': 3, 'reused_batches': 2,
+            'attempted_wire_characters': 10002})
+        with self.assertRaisesRegex(ValueError, 'last successful'):
+            journal.reject_success(self.path, 2, 1, 'protected marker lost')
+        self.connection.reset_mock()
+        del os.environ['YANDEX_TRANSLATE_API_KEY']
+        before = self.files()
+        self.assertEqual(self.translate(texts), ['первый', 'новый'])
+        self.assertEqual(before, self.files())
+        self.connection.assert_not_called()
+
+    def test_rejection_rejects_wrong_identity_conflicts_and_non_success(self):
+        self.cache()
+        for batch, attempt, reason in [(True, 1, 'x'), (0, 1, 'x'), (2, 1, 'x'),
+                                       (1, 0, 'x'), (1, 2, 'x'), (1, 1, ' ')]:
+            before = self.files()
+            with self.assertRaises(ValueError):
+                journal.reject_success(self.path, batch, attempt, reason)
+            self.assertEqual(before, self.files())
+        journal.reject_success(self.path, 1, 1, 'marker lost')
+        before = self.files()
+        with self.assertRaisesRegex(ValueError, 'mismatch'):
+            journal.reject_success(self.path, 1, 1, 'different reason')
+        self.assertEqual(before, self.files())
+        self.connection.assert_not_called()
+        self.path = self.root / 'interrupted'
+        self.http.getresponse.side_effect = KeyboardInterrupt
+        with self.assertRaises(KeyboardInterrupt):
+            self.translate()
+        journal.authorize_retry(self.path, 1, 1, 'approved')
+        before = self.files()
+        with self.assertRaisesRegex(ValueError, 'last successful'):
+            journal.reject_success(self.path, 1, 1, 'not a success')
+        self.assertEqual(before, self.files())
+
+    def test_rejection_and_bound_authorization_detect_tampering_before_http(self):
+        self.cache()
+        journal.reject_success(self.path, 1, 1, 'marker lost')
+        journal.authorize_retry(self.path, 1, 1, 'approved')
+        original_files = self.files()
+        changes = [
+            ('rejected', 'batch', 2), ('rejected', 'attempt', 2),
+            ('rejected', 'request_sha256', '0' * 64),
+            ('rejected', 'success_sha256', '0' * 64),
+            ('rejected', 'rejected_at', 'invalid'), ('rejected', 'reason', ''),
+            ('rejected', 'reason', 'substituted rejection'),
+            ('retry', 'rejection_sha256', '0' * 64),
+            ('success', 'completed_at', '2026-01-01T00:00:00+00:00')]
+        for name, field, value in changes:
+            with self.subTest(name=name, field=field):
+                path = self.saved(name=name)
+                original = path.read_bytes()
+                record = json.loads(original)
+                record[field] = value
+                path.write_text(json.dumps(record))
+                before = self.files()
+                with self.assertRaises(ValueError):
+                    journal.inspect(self.path)
+                with self.assertRaises(ValueError):
+                    journal.journal_status(self.path)
+                with self.assertRaises(ValueError):
+                    self.translate()
+                with self.assertRaises(ValueError):
+                    journal.authorize_retry(self.path, 1, 1, 'approved')
+                with self.assertRaises(ValueError):
+                    journal.reject_success(self.path, 1, 1, 'marker lost')
+                self.assertEqual(before, self.files())
+                path.write_bytes(original)
+        self.assertEqual(original_files, self.files())
+        self.connection.assert_not_called()
+
+    def test_reject_success_cli_is_idempotent_and_does_not_authorize_http(self):
+        self.cache()
+        command = [sys.executable, '-B', '-m', 'scripts.manual_yandex_journal',
+                   'reject-success', '--journal', str(self.path), '--batch', '1',
+                   '--attempt', '1', '--reason', 'protected marker lost']
+        first = subprocess.run(command, capture_output=True, text=True, timeout=5)
+        self.assertEqual(first.returncode, 0, first.stderr)
+        before = self.files()
+        second = subprocess.run(command, capture_output=True, text=True, timeout=5)
+        self.assertEqual(second.returncode, 0, second.stderr)
+        self.assertEqual(json.loads(first.stdout), json.loads(second.stdout))
+        self.assertEqual(before, self.files())
+        with self.assertRaisesRegex(ValueError, 'batch 1 attempt 1'):
+            self.translate()
+        self.connection.assert_not_called()
+
     def test_partial_resume_reuses_exact_first_payload_and_retries_only_second(self):
         texts = ['camshaft ' + 'x' * 6000, 'brake caliper ' + 'y' * 6000]
         failure = response(503, raw=KEY.encode())
@@ -342,12 +473,77 @@ class YandexJournalTest(unittest.TestCase):
 
     def test_cached_results_need_no_key_or_connection(self):
         self.cache()
-        del os.environ['YANDEX_TRANSLATE_API_KEY']
         self.connection.side_effect = AssertionError('network is forbidden')
         before = self.files()
-        self.assertEqual(self.translate(), ['вал'])
-        self.connection.assert_not_called()
-        self.assertEqual(before, self.files())
+        for key in (None, 'invalid\nkey'):
+            with self.subTest(key=key):
+                if key is None:
+                    os.environ.pop('YANDEX_TRANSLATE_API_KEY', None)
+                else:
+                    os.environ['YANDEX_TRANSLATE_API_KEY'] = key
+                self.assertEqual(self.translate(), ['вал'])
+                self.connection.assert_not_called()
+                self.assertEqual(before, self.files())
+
+    def test_rejection_after_preflight_checks_credentials_before_consuming_grant(self):
+        original_lock = journal.locked
+        for index, key in enumerate((None, 'invalid\nkey')):
+            with self.subTest(key=key):
+                self.path = self.root / f'journal-{index}'
+                os.environ['YANDEX_TRANSLATE_API_KEY'] = KEY
+                self.cache()
+                if key is None:
+                    del os.environ['YANDEX_TRANSLATE_API_KEY']
+                else:
+                    os.environ['YANDEX_TRANSLATE_API_KEY'] = key
+                before = {}
+                armed = True
+
+                @contextmanager
+                def reject_before_lock(path, *, create=False):
+                    nonlocal armed
+                    if armed:
+                        armed = False
+                        journal.reject_success(path, 1, 1, 'marker lost')
+                        journal.authorize_retry(path, 1, 1, 'approved')
+                        before['files'] = self.files()
+                        before['tree'] = set(self.path.rglob('*'))
+                    with original_lock(path, create=create) as locked_path:
+                        yield locked_path
+
+                with patch.object(journal, 'locked', side_effect=reject_before_lock):
+                    with self.assertRaisesRegex(ValueError, 'YANDEX_TRANSLATE_API_KEY'):
+                        self.translate()
+                self.assertFalse(armed)
+                self.assertEqual(before['files'], self.files())
+                self.assertEqual(before['tree'], set(self.path.rglob('*')))
+                self.connection.assert_not_called()
+                self.http.request.assert_not_called()
+                grant = self.saved(name='retry').read_bytes()
+                os.environ['YANDEX_TRANSLATE_API_KEY'] = KEY
+                self.http.getresponse.return_value = success('новый')
+                self.assertEqual(self.translate(), ['новый'])
+                self.http.request.assert_called_once()
+                self.assertTrue(self.saved(attempt=2).is_file())
+                self.assertEqual(grant, self.saved(name='retry').read_bytes())
+
+    def test_sender_captures_credentials_before_started_record(self):
+        self.cache()
+        journal.reject_success(self.path, 1, 1, 'marker lost')
+        journal.authorize_retry(self.path, 1, 1, 'approved')
+        original_json = journal.durable_json
+
+        def remove_key_after_started(path, value):
+            original_json(path, value)
+            if Path(path).name == 'started.json':
+                del os.environ['YANDEX_TRANSLATE_API_KEY']
+
+        self.http.getresponse.return_value = success('новый')
+        with patch.object(journal, 'durable_json', side_effect=remove_key_after_started):
+            self.assertEqual(self.translate(), ['новый'])
+        self.http.request.assert_called_once()
+        self.assertEqual(self.http.request.call_args.args[3]['Authorization'], f'Api-Key {KEY}')
+        self.assertNotIn(KEY, ''.join(p.read_text() for p in self.path.rglob('*.json')))
 
     def test_partial_cache_without_key_never_creates_next_started(self):
         texts = ['x' * 10000, 'y']

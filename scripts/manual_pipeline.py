@@ -191,6 +191,40 @@ def enqueue(args):
         return {'group': group}
 
 
+def rereview(args):
+    """Schedule a fresh review without rewriting accepted reports or RU."""
+    require(isinstance(args.reason, str) and args.reason.strip(), '--reason must not be empty')
+    with coordinator(args) as (run, state, manifest):
+        count = manifest_page_count(manifest)
+        pages = parse_pages(args.pages, count)
+        context = parse_pages(args.context_pages, count) if args.context_pages is not None else []
+        require(pages and not set(pages) & set(context), 'Context pages cannot be targets')
+        require(not conflicts(pages, context, reservations(state)), 'Pages are reserved by active workers')
+        for page in pages + context:
+            record = state['pages'].get(str(page))
+            require(record is not None and record['phase'] in {'verified', 'source_blocked'},
+                    f'Page {page}: rereview requires a completed review')
+            require(record['en_sha256'] == digest(path_for(run, f'pages/page-{page:04d}/en.json')),
+                    f'Page {page}: reviewed EN changed')
+        jobs = {job['id']: job for job in state['jobs']}
+        previous = [jobs[state['pages'][str(p)]['job_id']] for p in pages]
+        require(all(j['kind'] == 'review' and j['state'] == 'succeeded' for j in previous),
+                'Rereview requires accepted predecessor reviews')
+        metadata = previous[0]['job_context']
+        translator = previous[0]['translator_id']
+        require(all(j['job_context'] == metadata and j['translator_id'] == translator for j in previous),
+                'Rereview targets must share job context and translator')
+        require(all(manifest['pages'][str(p)].get('translator_id') == translator for p in pages),
+                'Rereview translator attribution changed')
+        group = dict(context_pages=context, job_context=metadata)
+        job = new_job(run, state, 'review', pages, group, translator,
+                      rereview_reason=args.reason,
+                      review_predecessors=list(dict.fromkeys(j['id'] for j in previous)))
+        phases(state, job, 'review_ready')
+        save(run, state)
+        return {'job': job['id'], 'state': job['state'], 'pages': pages, 'context_pages': context}
+
+
 def reservations(state):
     return [(job, set(job['pages']), set(job['context_pages'])) for job in state['jobs'] if job['state'] in ACTIVE]
 
@@ -472,7 +506,9 @@ def plan_ready(run, state, readiness):
             job.update(state='stale', error='Review context format changed; replanning')
     # Repair missing hand-offs after a crash between receipt and registration.
     for previous in list(state['jobs']):
-        if previous['state'] != 'succeeded' or any(j.get('predecessor') == previous['id'] for j in state['jobs']):
+        if (previous['state'] != 'succeeded'
+                or any(state['pages'][str(p)]['job_id'] != previous['id'] for p in previous['pages'])
+                or any(j.get('predecessor') == previous['id'] for j in state['jobs'])):
             continue
         phases_ = {state['pages'][str(p)]['phase'] for p in previous['pages']}
         old_attempt = previous['attempts'][-1]
@@ -518,6 +554,7 @@ def plan_ready(run, state, readiness):
                                 targets = parse_pages(batch['pages'], manifest_page_count(read(run / 'manifest.json')))
                                 exceeded = ['draft_max_bytes'] if batch['estimated_chars'] > state['limits']['draft_max_bytes'] else []
                                 new_job(run, state, kind, targets, group, TRANSLATOR,
+                                        wire_format=packet.YANDEX_WIRE_FORMAT,
                                         oversized=bool(exceeded), exceeded=exceeded,
                                         estimated_bytes=batch['estimated_chars'])
                     occupied.update(pages)
@@ -537,6 +574,8 @@ def assignment(run, job, number, owner):
     if job['kind'] == 'draft':
         result['actor'] = TRANSLATOR
         result['draft_path'] = str(directory / 'draft.json')
+        if 'wire_format' in job:
+            result['wire_format'] = job['wire_format']
         result['argv'] = [sys.executable, '-B', '-m', 'scripts.manual_pipeline', 'run-draft',
                           '--run', str(run), '--job', job['id'], '--attempt', str(number)]
     for key in ('draft_path', 'findings_path'):
@@ -652,7 +691,8 @@ def dispatch(args):
                 old_job = job
                 old_job.update(state='cancelled', error='Orphan attempt preserved')
                 extras = {key: old_job[key] for key in
-                          ('draft_path', 'findings_path', 'predecessor', 'oversized', 'exceeded', 'estimated_bytes')
+                          ('draft_path', 'findings_path', 'predecessor', 'oversized', 'exceeded', 'estimated_bytes',
+                           'wire_format')
                           if key in old_job}
                 job = new_job(run, state, old_job['kind'], old_job['pages'],
                               dict(context_pages=old_job['context_pages'], job_context=old_job['job_context']),
@@ -719,6 +759,8 @@ def attempt_inputs(run, job, attempt):
     for key, name in [('packet_path', 'packet.json'), ('reply_path', 'reply.json')]:
         require(document[key] == str(directory / name), 'Substituted assignment output path')
     require(document['packet_id'] == job['packet_id'], 'Wrong assignment packet')
+    if job['kind'] == 'draft':
+        require(document.get('wire_format') == job.get('wire_format'), 'Changed draft wire format')
     has_path, has_hash = 'context_path' in document, 'context_sha256' in document
     require(has_path == has_hash and (not has_path or job['kind'] in ('postedit', 'repair')),
             'Damaged postedit context')
@@ -756,6 +798,14 @@ def attach(args):
         return attempt
 
 
+def draft_journal(run, job):
+    profile = job.get('wire_format')
+    if profile is None:
+        return path_for(run, f"yandex-batches/{job['packet_id']}")
+    require(profile == packet.YANDEX_WIRE_FORMAT, 'Unsupported draft wire format')
+    return path_for(run, relative(run, packet.yandex_journal_path(run, job['packet_id'])))
+
+
 def journal_metrics(path):
     from scripts.manual_yandex_journal import journal_status
     if not path.exists():
@@ -788,21 +838,16 @@ def run_draft(args):
         attempt_inputs(run, job, attempt)
         require(not (directory / 'worker-result.json').exists(), 'Worker result already exists')
         started = now()
-        journal = path_for(run, f"yandex-batches/{job['packet_id']}")
+        journal = draft_journal(run, job)
         before = journal_metrics(journal)
         try:
+            require(job.get('wire_format') == packet.YANDEX_WIRE_FORMAT,
+                    'Legacy marker draft requires explicit retry --new-wire-format')
             identity(run, state)
             view, states, recorded = fresh_job(run, job)
             targets = {p: states[p] for p in job['pages']}
             from scripts.yandex_translate import preflight
-            wires = []
-            for page_state in targets.values():
-                for pointer, item in page_state['items'].items():
-                    if pointer in page_state['blocked'] or not item['source'].strip():
-                        continue
-                    wire, literals = packet._protect_yandex(item)
-                    if literals != ():
-                        wires.append(wire)
+            wires = packet.yandex_wire_texts(view, targets)
             preflight(wires, Path(view['header']['rules']).read_bytes().decode('utf-8'),
                       journal_dir=journal, allow_missing_parent=True)
             if wires:
@@ -1235,11 +1280,21 @@ def retry(args):
     require(isinstance(args.reason, str) and args.reason.strip(), '--reason must not be empty')
     batch, api_attempt = getattr(args, 'api_batch', None), getattr(args, 'api_attempt', None)
     require((batch is None) == (api_attempt is None), '--api-batch and --api-attempt are required together')
+    new_format = getattr(args, 'new_wire_format', False)
+    require(not new_format or batch is None, '--new-wire-format cannot authorize an old API attempt')
     with coordinator(args) as (run, state, manifest):
         job, attempt = selected(state, args)
         require(job['state'] == 'succeeded' or not intent_for(run, job, attempt), 'Unfinished commit intent; use resume')
         require(job['state'] in {'failed', 'stale', 'ready'} or all(
             state['pages'][str(p)]['phase'] == 'needs_attention' for p in job['pages']), 'Job is not retryable')
+        if new_format:
+            require(job['kind'] == 'draft' and job.get('wire_format') is None,
+                    '--new-wire-format requires a legacy draft')
+            require(all(state['pages'][str(p)]['job_id'] == job['id'] for p in job['pages']),
+                    'Legacy draft has already been superseded')
+        elif job['kind'] == 'draft':
+            require(job.get('wire_format') == packet.YANDEX_WIRE_FORMAT,
+                    'Legacy marker draft requires explicit retry --new-wire-format')
         if job['state'] == 'succeeded' and job['kind'] == 'repair':
             replacement = followup(run, state, job, 'repair', findings_path=job['findings_path'],
                                    predecessor=job['id'])
@@ -1249,7 +1304,7 @@ def retry(args):
         if batch is not None:
             require(job['kind'] == 'draft', 'API retry is draft-only')
             from scripts.manual_yandex_journal import authorize_retry
-            authorize_retry(path_for(run, f"yandex-batches/{job['packet_id']}"), batch, api_attempt, args.reason)
+            authorize_retry(draft_journal(run, job), batch, api_attempt, args.reason)
         # Never change an old packet or its dependencies. A stale input requires
         # a new job, preserving the old journal and result paths.
         try:
@@ -1263,6 +1318,17 @@ def retry(args):
             refresh(run, state, manifest)
             save(run, state)
             return {'job': job['id'], 'state': 'stale', 'replan': True}
+        if new_format:
+            replacement = new_job(run, state, 'draft', job['pages'],
+                                  dict(context_pages=job['context_pages'], job_context=job['job_context']),
+                                  job['translator_id'], predecessor=job['id'], retry_reason=args.reason,
+                                  wire_format=packet.YANDEX_WIRE_FORMAT)
+            attempt.update(worker_stopped=True)
+            if job['state'] in ACTIVE | {'ready'}:
+                job.update(state='cancelled', error='Legacy draft superseded by explicit wire-format retry')
+            phases(state, replacement, 'draft_ready')
+            save(run, state)
+            return {'job': replacement['id'], 'state': 'ready', 'predecessor': job['id']}
         job.update(state='ready', retry_reason=args.reason)
         attempt.update(worker_stopped=True)
         phases(state, job, {'draft': 'draft_ready', 'postedit': 'postedit_ready', 'review': 'review_ready', 'repair': 'repair_ready'}[job['kind']])
@@ -1335,7 +1401,7 @@ def status(args):
     journals = {}
     for job in state['jobs']:
         if job['kind'] == 'draft':
-            path = path_for(run, f"yandex-batches/{job['packet_id']}")
+            path = draft_journal(run, job)
             try:
                 journals[job['id']] = journal_metrics(path)
             except (ValueError, OSError) as exc:
@@ -1349,7 +1415,8 @@ def status(args):
             if attempt.get('accepted_at'):
                 item['claimed_to_accepted_seconds'] = (datetime.fromisoformat(attempt['accepted_at']) - claimed).total_seconds()
             timings.append(item)
-    unique_journals = {job['packet_id']: journals[job['id']] for job in state['jobs'] if job['kind'] == 'draft'}
+    unique_journals = {(job['packet_id'], job.get('wire_format')): journals[job['id']]
+                       for job in state['jobs'] if job['kind'] == 'draft'}
     new_attempts = sum(record.get('new_attempts', 0) for record in unique_journals.values())
     saved_batches = sum(record.get('reused_batches', 0) for record in unique_journals.values())
     reused_batches = 0
@@ -1368,17 +1435,20 @@ def status(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
-    for name in ('init', 'enqueue', 'dispatch', 'attach', 'run-draft', 'accept', 'fail', 'retry', 'resume', 'status'):
+    for name in ('init', 'enqueue', 'rereview', 'dispatch', 'attach', 'run-draft', 'accept', 'fail', 'retry', 'resume', 'status'):
         command = commands.add_parser(name)
         command.add_argument('--run', type=Path, required=True)
         if name == 'init':
             for key, value in LIMITS.items():
                 command.add_argument('--' + key.replace('_', '-'), type=int, default=value)
-        if name == 'enqueue':
+        if name in {'enqueue', 'rereview'}:
             command.add_argument('--pages', required=True)
             command.add_argument('--context-pages')
+        if name == 'enqueue':
             for key in ('model', 'edition', 'market', 'section'):
                 command.add_argument('--' + key)
+        if name == 'rereview':
+            command.add_argument('--reason', required=True)
         if name == 'dispatch':
             command.add_argument('--owner', required=True)
             command.add_argument('--agent-slots', type=int, required=True)
@@ -1396,6 +1466,7 @@ def main(argv=None):
         if name == 'retry':
             command.add_argument('--api-batch', type=int)
             command.add_argument('--api-attempt', type=int)
+            command.add_argument('--new-wire-format', action='store_true')
     args = parser.parse_args(argv)
     try:
         result = globals()[args.command.replace('-', '_')](args)
