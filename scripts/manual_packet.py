@@ -54,6 +54,15 @@ def materials(run, directory, entry, manifest, required):
     add('source_raster', _relative(run, raster), required, entry.get('files', {}).get(raster))
     require(not required or attempt, 'Missing selected extraction attempt')
     crops = []
+    native = load_json(directory / 'en.json')
+    objects = {kind: native.get(kind, []) for kind in ('pictures', 'tables')}
+    image_objects = {}
+    for kind, nodes in objects.items():
+        for node in nodes:
+            uri = (node.get('image') or {}).get('uri')
+            if isinstance(uri, str) and not uri.startswith('data:'):
+                path = os.path.normpath(directory / uri)
+                image_objects.setdefault((kind, path), []).append(node)
     if attempt:
         result = _relative(run, f'{attempt}/result.json')
         require(result.parent.parent == directory / 'raw', 'Selected attempt belongs to another page')
@@ -72,8 +81,19 @@ def materials(run, directory, entry, manifest, required):
                 require(path is None or path.is_relative_to(result.parent), f'Crop escapes selected attempt: {path}')
                 key = f'crop-{index}'
                 add(key, path, expected=asset.get('sha256'))
-                crops.append({'path': shown.pop(key), 'kind': asset['kind'],
-                              'object': asset.get('self_ref'),
+                kind = 'tables' if asset['kind'] == 'table_crop' else 'pictures'
+                candidates = image_objects.get((kind, str(path)), []) if path is not None else []
+                provenance = asset.get('provenance')
+                if len(candidates) != 1 and provenance:
+                    candidates = [node for node in candidates or objects[kind]
+                                  if node.get('prov') == provenance]
+                reference = candidates[0]['self_ref'] if len(candidates) == 1 else None
+                binding = {'object': reference}
+                if reference != asset.get('self_ref'):
+                    binding['raw_object'] = asset.get('self_ref')
+                if reference is None:
+                    binding['object_unavailable'] = 'No unique current EN object for this raw asset'
+                crops.append({'path': shown.pop(key), 'kind': asset['kind'], **binding,
                               **({'unavailable': asset.get('reason') or 'Missing crop'} if revision[key] is None else {})})
     shown['crops'] = crops
     return shown, revision
@@ -490,8 +510,7 @@ def publish_reports(run, path, responses, states, identity, *, finish=None):
     publish(path, files, complete)
 
 
-# Yandex can turn a bracketed number into an ordinary quoted number.
-_WIRE_MARK = re.compile(r'ZXQ[0-9]+QXZ|ZXQ|QXZ', re.IGNORECASE | re.ASCII)
+YANDEX_WIRE_FORMAT = 'literal-fragments-v1'
 _LOCAL_CODE = re.compile(r'[A-Za-z]')
 _PROSE_LITERALS = re.compile(
     r'(?<!\w)(?i:km|miles?|mph)(?!\w)(?:[ \t]*\([ \t]*[x×][ \t]*'
@@ -510,20 +529,19 @@ _Y_ADMONITIONS = tuple((re.compile(_admonition_pattern(en), re.I | re.M), en, ru
                        for en, ru in _ADMONITION_MAP)
 
 
-def _wire_marker(index):
-    return f'ZXQ{1000 + index}QXZ'
+def yandex_journal_path(run, packet_id):
+    return Path(run) / f'yandex-batches-{YANDEX_WIRE_FORMAT}' / packet_id
 
 
-def _protect_yandex(item):
-    """Return a local result or one intact API field with protected spans masked."""
+def _yandex_fragments(item):
+    """Keep protected spans and boundary whitespace local; mark only prose for API."""
     source = item['source']
     stripped = source.strip()
     if stripped in {'ON', 'OFF'} or (
         _LOCAL_CODE.fullmatch(stripped)
         and (item['label'] == 'table_cell' or (item.get('parent') or {}).get('$ref', '').startswith('#/pictures/'))
     ):
-        return source, ()
-    require(_WIRE_MARK.search(source) is None, 'Source contains reserved Yandex protection markers')
+        return [(source, False)]
     spans = [(m.start(), m.end(), m[0])
              for pattern in (_PROSE_LITERALS, _BLANK_PLACEHOLDER) for m in pattern.finditer(source)]
     spans.extend((m.start(), m.end(), m[0]) for m in _protected_matches(source))
@@ -540,44 +558,34 @@ def _protect_yandex(item):
         else:
             groups.append((start, end, replacement))
     fragments = []
-    literals = []
+
+    def prose(text):
+        stripped = text.strip()
+        if not any(c.isalpha() for c in stripped):
+            fragments.append((text, False))
+            return
+        start = len(text) - len(text.lstrip())
+        end = len(text.rstrip())
+        fragments.extend(((text[:start], False), (stripped, True), (text[end:], False)))
+
     cursor = 0
-    has_prose = False
     for start, end, replacement in groups:
-        prose = source[cursor:start]
-        has_prose |= any(c.isalpha() for c in prose)
-        fragments.extend((prose, _wire_marker(len(literals))))
-        literals.append(replacement)
+        prose(source[cursor:start])
+        fragments.append((replacement, False))
         cursor = end
-    fragments.append(source[cursor:])
-    wire = ''.join(fragments)
-    if has_prose or any(c.isalpha() for c in fragments[-1]):
-        return wire, literals if literals else None
-    return _restore_yandex(wire, literals), ()
-
-
-def _restore_yandex(text, literals):
-    expected = iter(enumerate(literals))
-    error = 'Yandex changed, omitted or reordered protected spans'
-
-    def restore(match):
-        entry = next(expected, None)
-        require(entry is not None and match[0] == _wire_marker(entry[0]), error)
-        return entry[1]
-
-    result = _WIRE_MARK.sub(restore, text)
-    require(next(expected, None) is None, error)
-    return result
+    prose(source[cursor:])
+    return fragments
 
 
 def _yandex_inputs(packet, states):
-    """Prepare local literals and complete wire fields without sending requests."""
+    """Prepare local field assemblies and the exact ordered API fragments."""
     rules = Path(packet['header']['rules']).read_bytes()
     digest = hashlib.sha256(rules).hexdigest()
     require(all(state['revision']['translation_rules_sha256'] == digest for state in states.values()),
             'Translation rules snapshot changed before Yandex draft')
     pages = {}
     targets = []
+    texts = []
     for page, state in states.items():
         reply = {'translated': {}, 'unchanged': {}, 'reuse': []}
         pages[str(page)] = reply
@@ -589,33 +597,45 @@ def _yandex_inputs(packet, states):
             if not source.strip():
                 reply['unchanged'][str(number)] = 'Только пробельные символы'
                 continue
-            wire, literals = _protect_yandex(item)
-            if literals == ():
-                if wire == source:
+            parts = []
+            has_prose = False
+            for text, send in _yandex_fragments(item):
+                if send:
+                    parts.append(len(texts))
+                    texts.append(text)
+                    has_prose = True
+                else:
+                    parts.append(text)
+            if has_prose:
+                targets.append((reply, str(number), parts))
+            else:
+                local = ''.join(parts)
+                if local == source:
                     reply['unchanged'][str(number)] = 'Число, единица, код или знак по исходнику'
                 else:
-                    reply['translated'][str(number)] = wire
-                continue
-            targets.append((reply, str(number), wire, literals, page))
-    return pages, targets, rules.decode('utf-8')
+                    reply['translated'][str(number)] = local
+    return pages, targets, texts, rules.decode('utf-8')
 
 
-def _finish_yandex(packet, pages, targets, rules, journal_dir):
-    if targets:
-        texts = [wire for _, _, wire, _, _ in targets]
+def yandex_wire_texts(view, states) -> list[str]:
+    """Return exactly the draft's API fragments without API or journal I/O."""
+    return _yandex_inputs(view, states)[2]
+
+
+def _finish_yandex(packet, pages, targets, texts, rules, journal_dir):
+    if texts:
         translations = (translate_texts(texts, rules, journal_dir=journal_dir)
                         if journal_dir is not None else translate_texts(texts, rules))
-        for (reply, key, _, literals, page), russian in zip(targets, translations, strict=True):
-            try:
-                # An echoed source is not evidence that a field should stay in English.
-                reply['translated'][key] = _restore_yandex(russian, literals or ())
-            except ValueError as error:
-                raise ValueError(f'Page {page}, field {key}: {error}') from error
+        require(len(translations) == len(texts), 'Yandex returned the wrong fragment count')
+        for reply, key, parts in targets:
+            # An echoed fragment is not evidence that the field should stay in English.
+            reply['translated'][key] = ''.join(
+                translations[part].strip() if isinstance(part, int) else part for part in parts)
     return {'packet_id': packet['header']['packet_id'], 'pages': pages}
 
 
 def yandex_draft(packet, states, *, journal_dir: Path | None = None):
-    """Keep addresses local and checkpoint wire results before restoring literals."""
+    """Translate prose fragments and assemble each field with its local literals."""
     return _finish_yandex(packet, *_yandex_inputs(packet, states), journal_dir)
 
 
@@ -1073,15 +1093,15 @@ def main(argv=None):
             from scripts.yandex_translate import preflight
             from scripts.manual_pipeline_io import durable_mkdir
 
-            pages, targets, rules = _yandex_inputs(packet, states)
+            pages, targets, texts, rules = _yandex_inputs(packet, states)
             journal = args.journal_dir
             if journal is None:
-                journal = run / 'yandex-batches' / packet['header']['packet_id']
-            preflight([wire for _, _, wire, _, _ in targets], rules, journal_dir=journal,
+                journal = yandex_journal_path(run, packet['header']['packet_id'])
+            preflight(texts, rules, journal_dir=journal,
                       allow_missing_parent=args.journal_dir is None)
             if targets and args.journal_dir is None:
                 durable_mkdir(journal.parent)
-            sys.stdout.buffer.write(encoded(_finish_yandex(packet, pages, targets, rules, journal)) + b'\n')
+            sys.stdout.buffer.write(encoded(_finish_yandex(packet, pages, targets, texts, rules, journal)) + b'\n')
         elif args.command == 'report':
             responses = reply_pages(args.reply, packet, states)
             publish_reports(run, output_path(args.output, run, report=True), responses, states,

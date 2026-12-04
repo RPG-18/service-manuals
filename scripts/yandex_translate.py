@@ -209,7 +209,7 @@ def preflight(texts, rules, *, journal_dir=None, allow_missing_parent=False):
     plan = make_plan(rules, batches)
     _, histories = inspect(journal_dir, plan, allow_missing_parent=allow_missing_parent)
     require_resolved(plan, histories)
-    if not histories or any(not h or 'success' not in h[-1] for h in histories):
+    if not histories or any(not h or 'success' not in h[-1] or 'rejected' in h[-1] for h in histories):
         _api_key()
     return plan
 
