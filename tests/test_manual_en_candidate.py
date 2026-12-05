@@ -82,11 +82,12 @@ class CandidateTests(unittest.TestCase):
     def rel(self, path):
         return path.relative_to(self.run).as_posix()
 
-    def accept(self, reply=None):
+    def accept(self, reply=None, findings=None):
         atomic_json(self.worker, self.candidate)
         return validate_candidate(self.run, self.reply if reply is None else reply, self.view,
                                   job="j1", attempt=1, candidate_path=self.worker, record_dir=self.record_dir,
-                                  preparer_worker_id="preparer", findings=[self.finding])
+                                  preparer_worker_id="preparer",
+                                  findings=[self.finding] if findings is None else findings)
 
     def test_exact_bytes_corrections_and_logical_images(self):
         record = self.accept()
@@ -130,14 +131,60 @@ class CandidateTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "not authorized"):
                     self.accept()
 
+    def test_ancestor_journal_requires_authorization_for_every_changed_field(self):
+        self.candidate["texts"][0]["orig"] = "Unrelated"
+        self.change.update(target={"kind": "object", "pointer": "/texts"},
+                           before=self.baseline["texts"], after=self.candidate["texts"])
+        with self.assertRaisesRegex(ValueError, "Actual changed target is not authorized"):
+            self.accept()
+
+    def test_ancestor_journal_preserves_source_error_and_unreadable(self):
+        self.candidate["texts"][0]["orig"] = "Unrelated"
+        self.change.update(target={"kind": "object", "pointer": "/texts"},
+                           before=self.baseline["texts"], after=self.candidate["texts"])
+        for category in ("source_error", "unreadable"):
+            with self.subTest(category=category):
+                blocked = {**self.finding, "id": "blocked", "category": category,
+                           "target": {"kind": "field", "pointer": "/texts/0/orig"}}
+                with self.assertRaisesRegex(ValueError, "Actual changed target is not authorized"):
+                    self.accept(findings=[self.finding, blocked])
+
+    def test_region_authorization_cannot_override_source_blocker(self):
+        self.candidate["texts"][0]["orig"] = "Unrelated"
+        self.change.update(target={"kind": "object", "pointer": "/texts"},
+                           before=self.baseline["texts"], after=self.candidate["texts"])
+        self.finding["target"] = {"kind": "region", "pointer": "page"}
+        for category in ("source_error", "unreadable"):
+            with self.subTest(category=category):
+                blocked = {**self.finding, "id": "blocked", "category": category,
+                           "target": {"kind": "field", "pointer": "/texts/0/orig"}}
+                with self.assertRaisesRegex(ValueError, "overlaps source_error/unreadable"):
+                    self.accept(findings=[self.finding, blocked])
+
+    def test_ancestor_journal_accepts_only_authorized_field_diff(self):
+        self.change.update(target={"kind": "object", "pointer": "/texts"},
+                           before=self.baseline["texts"], after=self.candidate["texts"])
+        self.assertEqual(self.accept()["changes"][0]["target"]["pointer"], "/texts")
+
+    def test_ancestor_journal_accepts_multiple_explicit_field_findings(self):
+        self.candidate["texts"][0]["orig"] = "New"
+        self.change.update(target={"kind": "object", "pointer": "/texts"},
+                           before=self.baseline["texts"], after=self.candidate["texts"],
+                           finding_ids=["f1", "original"])
+        original = {**self.finding, "id": "original",
+                    "target": {"kind": "field", "pointer": "/texts/0/orig"}}
+        self.assertEqual(self.accept(findings=[self.finding, original])["changes"][0]["target"]["pointer"], "/texts")
+
     def test_structural_change_and_complete_journal(self):
         self.candidate["texts"][0]["orig"] = "New"
+        self.finding["target"] = {"kind": "object", "pointer": "#/texts/0"}
         self.change.update(target={"kind": "object", "pointer": "#/texts/0"},
                            before=self.baseline["texts"][0], after=self.candidate["texts"][0])
         self.assertEqual(self.accept()["changes"][0]["target"]["pointer"], "/texts/0")
 
     def test_provenance_findings_block_candidate(self):
         self.candidate["texts"][0]["prov"] = []
+        self.finding["target"] = {"kind": "object", "pointer": "#/texts/0"}
         self.change.update(target={"kind": "object", "pointer": "#/texts/0"},
                            before=self.baseline["texts"][0], after=self.candidate["texts"][0])
         with self.assertRaisesRegex(ValueError, "native validation"):
@@ -168,6 +215,81 @@ class CandidateTests(unittest.TestCase):
         self.change.update(target={"kind": "object", "pointer": "/pages/1/image"},
                            before=self.baseline["pages"]["1"]["image"], after=ref)
         self.assertNotEqual(self.accept()["images"]["occurrences"][0]["sha256"], sha256(self.asset))
+
+    def _picture_edit(self, operation):
+        document = DoclingDocument.model_validate(self.baseline)
+        provenance = ProvenanceItem(page_no=1, bbox=BoundingBox(l=0, t=8, r=8, b=0), charspan=(0, 0))
+        for color in ("white", "black"):
+            document.add_picture(image=ImageRef.from_pil(Image.new("RGB", (8, 8), color), dpi=72),
+                                 prov=provenance)
+        self.baseline = document.export_to_dict()
+        self.baseline["pages"]["1"]["image"]["uri"] = "image.png"
+        atomic_json(self.baseline_path, self.baseline)
+        self.view["header"]["native_sha256"] = sha256(self.baseline_path)
+        self.view["snapshot"]["files"][self.rel(self.baseline_path)] = sha256(self.baseline_path)
+        self.view["images"] = image_index(self.run, self.baseline, self.logical)
+        self.candidate = copy.deepcopy(self.baseline)
+        if operation in ("add", "add_front"):
+            document.add_picture(image=ImageRef.from_pil(Image.new("RGB", (8, 8), "red"), dpi=72),
+                                 prov=provenance)
+            self.candidate["pictures"] = document.export_to_dict()["pictures"]
+            self.candidate["body"] = document.export_to_dict()["body"]
+            if operation == "add_front":
+                self.candidate["pictures"] = self.candidate["pictures"][-1:] + self.candidate["pictures"][:-1]
+                for index, picture in enumerate(self.candidate["pictures"]):
+                    picture["self_ref"] = "#/pictures/" + str(index)
+        else:
+            self.candidate["pictures"] = self.candidate["pictures"][1:]
+            self.candidate["pictures"][0]["self_ref"] = "#/pictures/0"
+            self.candidate["body"]["children"] = [
+                child for child in self.candidate["body"]["children"] if child["$ref"] != "#/pictures/0"]
+            for child in self.candidate["body"]["children"]:
+                if child["$ref"] == "#/pictures/1":
+                    child["$ref"] = "#/pictures/0"
+        self.finding["target"] = {"kind": "region", "pointer": "page"}
+        self.reply["changes"] = [
+            {**self.change, "target": {"kind": "object", "pointer": "/" + key},
+             "before": self.baseline[key], "after": self.candidate[key]}
+            for key in ("pictures", "body")]
+
+    def test_structural_picture_addition_with_native_refs_and_provenance(self):
+        self._picture_edit("add")
+        record = self.accept()
+        self.assertEqual(len(record["images"]["occurrences"]), 4)
+        self.assertEqual(record["validation"], {"errors": [], "findings": []})
+        self.assertEqual(record["changes"][0]["after"], self.candidate["pictures"])
+
+    def test_structural_picture_removal_preserves_shifted_image(self):
+        self._picture_edit("remove")
+        retained = next(item for item in self.view["images"]["occurrences"]
+                        if item["pointer"] == "/pictures/1/image")
+        record = self.accept()
+        shifted = next(item for item in record["images"]["occurrences"]
+                       if item["pointer"] == "/pictures/0/image")
+        self.assertEqual(retained["sha256"], shifted["sha256"])
+        self.assertEqual(record["validation"], {"errors": [], "findings": []})
+
+    def test_structural_picture_insertion_preserves_shifted_images(self):
+        self._picture_edit("add_front")
+        previous = {item["pointer"]: item["sha256"] for item in self.view["images"]["occurrences"]}
+        current = {item["pointer"]: item["sha256"] for item in self.accept()["images"]["occurrences"]}
+        self.assertEqual(previous["/pictures/0/image"], current["/pictures/1/image"])
+        self.assertEqual(previous["/pictures/1/image"], current["/pictures/2/image"])
+
+    def test_structural_picture_addition_cannot_hide_existing_image_mutation(self):
+        self._picture_edit("add")
+        self.candidate["pictures"][0]["image"] = copy.deepcopy(self.candidate["pictures"][1]["image"])
+        self.reply["changes"][0]["after"] = self.candidate["pictures"]
+        with self.assertRaisesRegex(ValueError, "specific source-verified image"):
+            self.accept()
+
+    def test_structural_picture_removal_cannot_hide_retained_image_mutation(self):
+        self._picture_edit("remove")
+        image = ImageRef.from_pil(Image.new("RGB", (8, 8), "red"), dpi=72)
+        self.candidate["pictures"][0]["image"] = image.model_dump(mode="json")
+        self.reply["changes"][0]["after"] = self.candidate["pictures"]
+        with self.assertRaisesRegex(ValueError, "specific source-verified image"):
+            self.accept()
 
     def test_table_structure_findings_block_candidate(self):
         document = DoclingDocument.model_validate(self.baseline)

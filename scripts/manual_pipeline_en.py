@@ -89,15 +89,20 @@ def new_job(run, state, kind, pages, group, translator, **extra):
         predecessor = next((j for j in state['jobs'] if j['id'] == job.get('predecessor')), None)
         p.require(predecessor is not None and
                   state['pages'][str(pages[0])]['job_id'] == predecessor['id'], 'Recheck requires current predecessor')
-        orphan = predecessor['state'] == 'cancelled' and not predecessor['attempts'] and predecessor['kind'] == 'en_recheck'
+        orphan = predecessor['state'] == 'cancelled' and predecessor['kind'] == 'en_recheck'
         if orphan:
-            p.require(sha256(p.job_path(run, predecessor) / 'packet.json') == predecessor['packet_sha256'],
-                      'Damaged orphan recheck packet')
-            accepted = p.read(p.job_path(run, predecessor) / 'packet.json')['candidate']
+            p.require(predecessor.get('error') == 'Orphan attempt preserved' and
+                      all(a.get('worker_stopped') is True for a in predecessor['attempts']),
+                      'Orphan recheck still has an unstopped worker')
+            orphan_path = p.job_path(run, predecessor) / f"attempt-{len(predecessor['attempts']) + 1:04d}"
+            p.require(orphan_path.is_dir() and not orphan_path.is_symlink(),
+                      'Missing unpublished orphan recheck attempt')
+            p.require(not p.conflicts(pages, job['context_pages'], p.reservations(state)),
+                      'Orphan recheck scope is reserved')
+            previous_view, _, _ = fresh_job(run, predecessor)
+            accepted = previous_view['candidate']
             p.require(predecessor.get('candidate_record_path') == job['candidate_record_path'],
                       'Orphan recheck candidate changed')
-            for rel, expected in predecessor['input_hashes'].items():
-                p.require(p.digest(p.path_for(run, rel)) == expected, 'Changed orphan recheck dependency')
         else:
             p.require(predecessor['state'] == 'succeeded' and predecessor['kind'] in {'en_prepare', 'en_recheck'},
                       'Recheck requires accepted predecessor')
@@ -117,7 +122,9 @@ def new_job(run, state, kind, pages, group, translator, **extra):
         atomic_bytes(journal, b'# EN corrections\n\nNo source-verified corrections.\n')
         sync_directory(root)
         corrections = p.relative(run, journal)
-    kwargs = {key: job[key] for key in ('baseline_path', 'base_report_path', 'candidate_record_path', 'materials') if key in job}
+    kwargs = {key: job[key] for key in
+              ('baseline_path', 'base_report_path', 'candidate_record_path', 'finding_report_path', 'materials')
+              if key in job}
     kwargs['corrections_path'] = corrections
     view = en.build_packet(run, pages[0], kind, directory=root / 'native',
         context_pages=job['context_pages'], regions=job.get('regions'), **kwargs)
@@ -126,7 +133,7 @@ def new_job(run, state, kind, pages, group, translator, **extra):
     p.immutable(root / 'snapshot.json', view['snapshot'])
     job.update(packet_id=view['header']['packet_id'], packet_sha256=sha256(root / 'packet.json'),
                snapshot_sha256=sha256(root / 'snapshot.json'), input_hashes={})
-    for key in ('candidate_record_path', 'base_report_path'):
+    for key in ('candidate_record_path', 'base_report_path', 'finding_report_path'):
         if job.get(key):
             job['input_hashes'][job[key]] = sha256(p.path_for(run, job[key]))
     if job.get('ru_bindings_path'):
@@ -152,7 +159,7 @@ def fresh_job(run, job):
     p.require(view['snapshot'] == recorded and view['header']['packet_id'] == job['packet_id'], 'Substituted EN snapshot')
     for rel, expected in job.get('input_hashes', {}).items():
         p.require(p.digest(p.path_for(run, rel)) == expected, 'Changed EN predecessor input')
-    en.check_snapshot(run, recorded)
+    en.check_snapshot(run, recorded, context_pages=job['context_pages'])
     return view, {}, recorded
 
 
@@ -213,7 +220,7 @@ def refresh_page(run, state, manifest, page, record, protected):
                 en._check_evidence(run, report, allowed_files={f'pages/page-{page:04d}/{n}' for n in
                     ('en.json', 'corrections.md', 'review.md', 'ru.json', 'translation.json', 'coverage.json')})
                 intent = p.read(p.path_for(run, job['attempts'][-1]['directory']) / 'commit.json')
-                en.check_snapshot(run, report['snapshot'],
+                en.check_snapshot(run, report['snapshot'], context_pages=job['context_pages'],
                     allowed_files={rel: [item['new']] for rel, item in intent['files'].items()},
                     allowed_entries={str(page): [intent['final_entry']]})
                 p.require(p.digest(run / f'pages/page-{page:04d}/en.json') == report['header']['native_sha256'], 'Changed blocked EN')
@@ -479,7 +486,7 @@ def commit(run, state, job, attempt, intent):
         if item['new'] is not None:
             p.require(p.digest(p.path_for(run, item['prepared'])) == item['new'], 'Damaged reviewed EN bytes')
     allowed = {rel: [item['old'], item['new']] for rel, item in intent['files'].items()}
-    en.check_snapshot(run, intent['snapshot'], allowed_files=allowed,
+    en.check_snapshot(run, intent['snapshot'], allowed_files=allowed, context_pages=job['context_pages'],
                       allowed_entries={str(page): [intent['old_entry'], intent['revoked_entry'], intent['final_entry']]})
     if attempt.get('validated_at') is None:
         attempt['validated_at'] = p.now()
@@ -565,7 +572,7 @@ def _handoff(run, state, job, receipt):
         kind = 'en_recheck'
     elif outcome == 'extraction_errors':
         extra.update(baseline_path=view['header']['native_path'], corrections_path=view['header']['corrections_path'],
-                     findings=intent['report']['findings'])
+                     findings=intent['report']['findings'], finding_report_path=intent['report_path'])
         kind = 'en_prepare'
     elif outcome == 'incomplete':
         extra.update(baseline_path=view['header']['native_path'], corrections_path=view['header']['corrections_path'],
@@ -585,6 +592,25 @@ def _handoff(run, state, job, receipt):
     p.phases(state, successor, kind + '_ready')
 
 
+def replan_stale(run, state, job):
+    """Restart the current scope without carrying stale coverage or candidates."""
+    p = api()
+    p.require(job['state'] == 'stale' and
+              state['pages'][str(job['pages'][0])]['job_id'] == job['id'],
+              'Cannot replace historical EN owner')
+    root = p.job_path(run, job)
+    p.require(sha256(root / 'packet.json') == job['packet_sha256'] and
+              sha256(root / 'snapshot.json') == job['snapshot_sha256'], 'Damaged stale EN input')
+    view = p.read(root / 'packet.json')
+    p.require(view['snapshot'] == p.read(root / 'snapshot.json'), 'Substituted stale EN snapshot')
+    original = {key: job[key] for key in ('ru_bindings_path', 'ru_bindings_sha256') if key in job}
+    replacement = new_job(run, state, 'en_review', job['pages'],
+                          dict(context_pages=job['context_pages'], job_context=job['job_context']),
+                          job['translator_id'], predecessor=job['id'], regions=view['regions'], **original)
+    p.phases(state, replacement, 'en_review_ready')
+    return replacement
+
+
 def retry(run, state, job, attempt, args):
     p = api()
     p.require(state['pages'][str(job['pages'][0])]['job_id'] == job['id'], 'Cannot retry historical EN owner')
@@ -593,11 +619,7 @@ def retry(run, state, job, attempt, args):
         fresh_job(run, job)
     except (ValueError, OSError, KeyError):
         job.update(state='stale', error='EN inputs changed; fresh review required')
-        group = next(g for g in state['groups'] if job['pages'][0] in g['pages'])
-        original = {key: job[key] for key in ('ru_bindings_path', 'ru_bindings_sha256') if key in job}
-        replacement = new_job(run, state, 'en_review', job['pages'], group, job['translator_id'],
-                              predecessor=job['id'], regions=group.get('en_regions', {}).get(str(job['pages'][0])), **original)
-        p.phases(state, replacement, 'en_review_ready')
+        replacement = replan_stale(run, state, job)
         p.save(run, state)
         return {'job': replacement['id'], 'state': 'ready', 'predecessor': job['id']}
     job.update(state='ready', retry_reason=args.reason, ready_at=p.now())

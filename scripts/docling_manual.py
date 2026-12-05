@@ -206,6 +206,11 @@ def _image_bytes(uri: str, document_path: Path, run: Path) -> bytes | Path:
     relative = Path(decoded)
     if relative.is_absolute():
         raise ValueError(f"Absolute image URI: {uri!r}")
+    run = Path(run)
+    document_path = Path(document_path)
+    if not document_path.is_absolute():
+        document_path = run.resolve() / document_path.relative_to(run)
+    run = run.resolve()
     candidate = document_path.parent / relative
     image_path = _relative_file(run, candidate.relative_to(run).as_posix())
     if not image_path.is_file():
@@ -269,6 +274,9 @@ def validate_document(path: Path, page_no: int, run: Path, *, manifest: dict | N
     errors: list[str] = []
     findings: list[str] = []
     try:
+        if image_base is not None and not Path(image_base).is_absolute():
+            image_base = Path(run).resolve() / Path(image_base).relative_to(Path(run))
+        run = Path(run).resolve()
         if manifest is None:
             encoding = _run_image_encoding(run)
         else:
@@ -276,7 +284,7 @@ def validate_document(path: Path, page_no: int, run: Path, *, manifest: dict | N
             encoding = manifest.get("image_encoding")
         path = _inside(run, Path(path))
         logical_path = path if image_base is None else _relative_file(
-            run, Path(image_base).relative_to(run).as_posix())
+            run, Path(image_base).absolute().relative_to(run).as_posix())
         payload = read_json(path)
         document = DoclingDocument.model_validate(payload)
     except Exception as exc:

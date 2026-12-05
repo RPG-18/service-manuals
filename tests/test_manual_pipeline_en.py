@@ -810,3 +810,171 @@ class EnPipelineTests(EnPipelineFixture, unittest.TestCase):
         self.assertEqual(len(self.state()['jobs']), 1)
         self.assertEqual((self.run / occurrence['path']).read_bytes(), original)
         self.assertFalse((self.directory(1) / 'en.json').exists())
+
+    def test_orphan_recheck_recovery_preserves_first_and_stopped_retry_attempts(self):
+        for previous_attempts in (0, 1):
+            with self.subTest(previous_attempts=previous_attempts):
+                fixture = EnPipelineTests()
+                fixture.setUp()
+                self.addCleanup(fixture.doCleanups)
+                initial = fixture.initial()
+                preparer, finding = fixture.prepare(initial)
+                expected = fixture.write_candidate(preparer, finding)
+                fixture.accept(preparer)
+                if previous_attempts:
+                    first, = fixture.dispatch()
+                    fixture.attach(first, 'stopped-checker')
+                    pipeline.fail(fixture.selected(first, reason='Stopped verifier', worker_stopped=True))
+                    pipeline.retry(fixture.selected(first, reason='Retry verifier', worker_stopped=True))
+                before = fixture.state()
+                old = next(j for j in before['jobs'] if j['state'] == 'ready')
+                original_publish = pipeline.publish
+                orphan = pipeline.job_path(fixture.run, old) / f'attempt-{previous_attempts + 1:04d}'
+
+                def interrupted(path, files, finish=None):
+                    original_publish(path, files, finish)
+                    if path == orphan:
+                        raise OSError('Interrupted before claim checkpoint')
+
+                with patch.object(pipeline, 'publish', side_effect=interrupted):
+                    with self.assertRaisesRegex(OSError, 'claim checkpoint'):
+                        fixture.dispatch()
+                preserved = {path: path.read_bytes() for path in orphan.iterdir() if path.is_file()}
+                replacement, = fixture.dispatch()
+                self.assertNotEqual(replacement['job'], old['id'])
+                self.assertEqual(replacement['kind'], 'en_recheck')
+                self.assertEqual(fixture.view(replacement)['candidate'],
+                                 load_json(pipeline.job_path(fixture.run, old) / 'packet.json')['candidate'])
+                fixture.write_review(replacement, worker='independent-replacement')
+                fixture.accept(replacement)
+                self.assertEqual((fixture.directory(1) / 'en.json').read_bytes(), expected)
+                self.assertEqual({path: path.read_bytes() for path in preserved}, preserved)
+
+    def test_orphan_recheck_rejects_live_worker_and_changed_dependencies(self):
+        checker, _ = self.recheck(self.initial())
+        self.attach(checker, 'live-checker')
+        original = self.state()
+        job = next(j for j in original['jobs'] if j['id'] == checker['job'])
+        orphan = pipeline.job_path(self.run, job) / 'attempt-0002'
+        orphan.mkdir()
+        for damage in ('live', 'reserved', 'candidate', 'packet'):
+            with self.subTest(damage=damage):
+                state = deepcopy(original)
+                predecessor = next(j for j in state['jobs'] if j['id'] == checker['job'])
+                predecessor.update(state='cancelled', error='Orphan attempt preserved')
+                predecessor['attempts'][-1]['worker_stopped'] = damage != 'live'
+                if damage == 'reserved':
+                    state['jobs'].append(dict(id='live-reservation', state='claimed', pages=[1], context_pages=[]))
+                path = (self.run / predecessor['baseline_path'] if damage == 'candidate' else
+                        pipeline.job_path(self.run, predecessor) / 'packet.json')
+                before = path.read_bytes()
+                try:
+                    if damage in ('candidate', 'packet'):
+                        path.write_bytes(before + b' ')
+                    extras = {key: predecessor[key] for key in
+                              ('regions', 'baseline_path', 'corrections_path', 'candidate_record_path',
+                               'ru_bindings_path', 'ru_bindings_sha256') if key in predecessor}
+                    with self.assertRaises(ValueError):
+                        en_queue.new_job(self.run, state, 'en_recheck', [1],
+                            dict(context_pages=predecessor['context_pages'], job_context=predecessor['job_context']),
+                            predecessor['translator_id'], predecessor=predecessor['id'], **extras)
+                    self.assertEqual(state['pages']['1']['job_id'], predecessor['id'])
+                    self.assertFalse((self.directory(1) / 'en.json').exists())
+                finally:
+                    path.write_bytes(before)
+
+    def test_stale_rereview_retry_and_dispatch_preserve_explicit_scope(self):
+        for retry in (False, True):
+            with self.subTest(retry=retry):
+                fixture = EnPipelineTests()
+                fixture.setUp()
+                self.addCleanup(fixture.doCleanups)
+                fixture.pending(1)
+                fixture.add(2)
+                pipeline.init(fixture.args())
+                fixture.queue()
+                regions = fixture.root / 'rereview-regions.json'
+                atomic_json(regions, {'kind': 'native-en-region-scope', 'schema_version': 1, 'pages': {'1': [
+                    {'id': 'explicit-page', 'bbox': [0, 0, 100, 100], 'units': 'pdf_points', 'origin': 'TOPLEFT'}]}})
+                pipeline.rereview(fixture.args(pages='1', context_pages='2', stage='en',
+                    reason='Explicit context and regions', en_regions=regions))
+                fixture.dispatch(agents=0)
+                state = fixture.state()
+                old = next(j for j in state['jobs'] if j['state'] == 'ready')
+                old['job_context']['section'] = 'Explicit review context'
+                atomic_json(fixture.run / 'pipeline/state.json', state)
+                historical = load_json(pipeline.job_path(fixture.run, old) / 'packet.json')
+                if retry:
+                    first, = fixture.dispatch()
+                    fixture.attach(first)
+                    pipeline.fail(fixture.selected(first, worker_stopped=True, reason='Stopped'))
+                context = fixture.directory(2) / 'en.json'
+                context.write_bytes(context.read_bytes() + b' ')
+                if retry:
+                    pipeline.retry(fixture.selected(first, worker_stopped=True, reason='Changed context'))
+                replacement, = fixture.dispatch()
+                current = next(j for j in fixture.state()['jobs'] if j['id'] == replacement['job'])
+                view = fixture.view(replacement)
+                self.assertEqual(current['context_pages'], [2])
+                self.assertEqual(current['job_context'], old['job_context'])
+                self.assertEqual(view['regions'], historical['regions'])
+                self.assertEqual(view['scope']['source_to_native'], ['explicit-page'])
+                self.assertNotEqual(view['header']['revision_id'], historical['header']['revision_id'])
+                self.assertIsNone(view['continuation'])
+                self.assertIsNone(view['candidate'])
+                self.assertEqual(load_json(pipeline.job_path(fixture.run, old) / 'packet.json'), historical)
+
+    def test_stale_prepare_and_recheck_preserve_original_ru_bindings_until_archive(self):
+        for stale_stage in ('en_prepare', 'en_recheck'):
+            with self.subTest(stale_stage=stale_stage):
+                fixture = EnPipelineTests()
+                fixture.setUp()
+                self.addCleanup(fixture.doCleanups)
+                fixture.add(1)
+                fixture.direct(1)
+                fixture.add(2)
+                fixture.manifest = load_json(fixture.run / 'manifest.json')
+                fixture.manifest['pages']['1'].update(translation_review='verified', translation_status='verified',
+                    translator_id='original-translator', reviewer_id='original-reviewer',
+                    reviewed_ru_sha256=sha256(fixture.directory(1) / 'ru.json'))
+                fixture.save()
+                original_binding = fixture.entry()
+                original_ru = {name: (fixture.directory(1) / name).read_bytes()
+                               for name in ('ru.json', 'translation.json', 'coverage.json')}
+                pipeline.init(fixture.args())
+                fixture.queue(context='2')
+                pipeline.rereview(fixture.args(pages='1', context_pages='2', stage='en',
+                    reason='Source correction required', en_regions=None))
+                first, = fixture.dispatch()
+                finding = fixture.finding(first)
+                fixture.write_review(first, findings=[finding])
+                fixture.accept(first)
+                if stale_stage == 'en_recheck':
+                    preparer, = fixture.dispatch()
+                    fixture.write_candidate(preparer, finding)
+                    fixture.accept(preparer)
+                old = next(j for j in fixture.state()['jobs'] if j['state'] == 'ready')
+                self.assertEqual(old['kind'], stale_stage)
+                before_image = old['ru_bindings_path']
+                before_hash = old['ru_bindings_sha256']
+                context = fixture.directory(2) / 'en.json'
+                context.write_bytes(context.read_bytes() + b' ')
+                fixture.manifest = load_json(fixture.run / 'manifest.json')
+                fixture.manifest['pages']['2']['reviewed_en_sha256'] = sha256(context)
+                fixture.save()
+                fresh, = fixture.dispatch()
+                replacement = next(j for j in fixture.state()['jobs'] if j['id'] == fresh['job'])
+                self.assertEqual(replacement['ru_bindings_path'], before_image)
+                self.assertEqual(replacement['ru_bindings_sha256'], before_hash)
+                self.assertEqual(fixture.view(fresh)['header']['stage'], 'en_review')
+                self.assertIsNone(fixture.view(fresh)['candidate'])
+                preparer, finding = fixture.prepare(fresh)
+                expected = fixture.write_candidate(preparer, finding)
+                fixture.accept(preparer)
+                checker, = fixture.dispatch()
+                fixture.write_review(checker, worker='fresh-independent-checker')
+                fixture.accept(checker)
+                history, = (fixture.directory(1) / 'translation-history').glob('en-*')
+                self.assertEqual(load_json(history / 'bindings.json'), original_binding)
+                self.assertEqual({name: (history / name).read_bytes() for name in original_ru}, original_ru)
+                self.assertEqual((fixture.directory(1) / 'en.json').read_bytes(), expected)

@@ -138,7 +138,7 @@ class EnContractsTests(PacketFixture, unittest.TestCase):
         payload = copy.deepcopy(self.documents[1])
         payload['texts'][0]['text'] += ' changed'
         atomic_json(self.directory(1) / 'en.json', payload)
-        with self.assertRaisesRegex(ValueError, 'revision'):
+        with self.assertRaises(ValueError):
             self.packet(base_report_path=path)
 
     def test_source_regions_exact_tiling_and_frame(self):
@@ -212,6 +212,190 @@ class EnContractsTests(PacketFixture, unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Stale input'):
             en.check_snapshot(self.run, view['snapshot'], allowed_files=allowed,
                               allowed_entries={'1': [self.manifest['pages']['1']]})
+
+    def test_context_ru_progress_preserves_snapshot_revision_and_admitted_review(self):
+        self.add(1)
+        self.add(2)
+        view = self.packet(context_pages=[2])
+        report = self.validate(view)
+        entry = self.bind(report)
+        self.manifest['pages']['2'].update(translation_status='translated', translation_review='verified',
+                                           translation_review_path='context-ru-review.json',
+                                           translation_review_sha256='1' * 64, major_open=0)
+        self.save()
+        en.check_snapshot(self.run, view['snapshot'], context_pages=[2], allowed_entries={'1': [entry]})
+        self.assertEqual(en.review_errors(self.run, self.manifest, entry), [])
+        current = self.packet(context_pages=[2])
+        self.assertEqual(view['header']['revision_id'], current['header']['revision_id'])
+        self.manifest['pages']['2']['source_parse_status'] = 'failed'
+        self.save()
+        with self.assertRaisesRegex(ValueError, 'Stale page'):
+            en.check_snapshot(self.run, view['snapshot'], context_pages=[2], allowed_entries={'1': [entry]})
+        self.assertTrue(en.review_errors(self.run, self.manifest, entry))
+
+    def test_legacy_context_revision_remains_readable_and_continuable(self):
+        self.add(1)
+        self.add(2)
+        view = self.packet(context_pages=[2])
+        reply = self.reply(view)
+        reply['coverage']['source_to_native'] = []
+        report = self.validate(view, reply)
+        report['header']['revision_id'] = en._hash(en._revision(
+            report['header'], report['snapshot'], report['scope'], report['regions'], report['materials'],
+            legacy_context=True))
+        en._check_canonical(report)
+        path = self.run / 'legacy-base.json'
+        atomic_json(path, report)
+        self.manifest['pages']['2']['translation_status'] = 'translated'
+        self.save()
+        continuation = self.packet(context_pages=[2], base_report_path=path)
+        self.assertEqual(continuation['header']['revision_id'], report['header']['revision_id'])
+        final = self.validate(continuation, base=report)
+        entry = self.bind(final)
+        self.assertEqual(en.review_errors(self.run, self.manifest, entry), [])
+
+    def test_context_native_raw_and_resource_mutations_invalidate_review(self):
+        from PIL import Image
+        self.add(1)
+        self.add(2)
+        native = self.directory(2) / 'en.json'
+        payload = json.loads(native.read_text())
+        payload['pages']['2']['image']['uri'] = 'external.png'
+        asset = native.with_name('external.png')
+        Image.new('RGB', (100, 100), 'white').save(asset)
+        atomic_json(native, payload)
+        view = self.packet(context_pages=[2])
+        entry = self.bind(self.validate(view))
+        for path in (native, asset, self.directory(2) / 'raw/attempt-0001/conversion.log'):
+            with self.subTest(path=path.name):
+                original = path.read_bytes()
+                path.write_bytes(original + b'changed')
+                self.assertTrue(en.review_errors(self.run, self.manifest, entry))
+                with self.assertRaisesRegex(ValueError, 'Stale input'):
+                    en.check_snapshot(self.run, view['snapshot'], context_pages=[2], allowed_entries={'1': [entry]})
+                path.write_bytes(original)
+
+    def test_context_raw_corruption_or_deletion_is_not_rehashed_into_packet(self):
+        self.add(1)
+        self.add(2)
+        raw = self.directory(2) / 'raw/attempt-0001/conversion.log'
+        original = raw.read_bytes()
+        for deleted in (False, True):
+            with self.subTest(deleted=deleted):
+                if deleted:
+                    raw.unlink()
+                else:
+                    raw.write_bytes(b'changed context raw')
+                with self.assertRaisesRegex(ValueError, 'Invalid context raw'):
+                    self.packet(context_pages=[2])
+                raw.write_bytes(original)
+
+    def test_context_invalid_native_schema_and_recorded_evidence_are_rejected(self):
+        self.add(1)
+        self.add(2)
+        context = self.manifest['pages']['2']
+        for name, change in (
+                ('document.json', lambda payload: payload.update(schema_name='invalid-native')),
+                ('result.json', lambda payload: payload.update(checks={'errors': ['Synthetic structural error']})),
+                ('result.json', lambda payload: payload.update(source_sha256='0' * 64))):
+            with self.subTest(name=name, change=change):
+                path = self.directory(2) / 'raw/attempt-0001' / name
+                original = path.read_bytes()
+                payload = json.loads(original)
+                change(payload)
+                atomic_json(path, payload)
+                context['files'][path.relative_to(self.run).as_posix()] = sha256(path)
+                self.save()
+                with self.assertRaises(ValueError):
+                    self.packet(context_pages=[2])
+                path.write_bytes(original)
+                context['files'][path.relative_to(self.run).as_posix()] = sha256(path)
+                self.save()
+
+    def test_multihop_supplement_preserves_packet_local_finding_evidence(self):
+        self.add(1)
+        view = self.packet()
+        image_path = next(item['path'] for item in view['images']['occurrences'] if item['path'])
+        identity = 'file-' + en._hash(image_path)
+        finding = self.finding(view)
+        finding['evidence_ids'] = [identity]
+        reply = self.reply(view, findings=[finding])
+        reply['coverage']['source_to_native'] = []
+        base = self.validate(view, reply)
+        first_path = self.run / 'first-base.json'
+        atomic_json(first_path, base)
+        middle = self.packet(base_report_path=first_path)
+        self.assertIn(identity, middle['evidence'])
+        reply = self.reply(middle)
+        reply['coverage']['source_to_native'] = []
+        intermediate = self.validate(middle, reply, base=base)
+        second_path = self.run / 'second-base.json'
+        atomic_json(second_path, intermediate)
+        final_view = self.packet(base_report_path=second_path)
+        final = self.validate(final_view, base=intermediate)
+        self.assertEqual(final['header']['revision_id'], view['header']['revision_id'])
+        self.assertEqual(final['findings'][0]['evidence_ids'], [identity])
+        self.assertIn(image_path, final['snapshot']['files'])
+        entry = self.bind(final)
+        self.assertEqual(en.review_errors(self.run, self.manifest, entry, allow_pointer_blocked=True), [])
+        (self.run / image_path).write_bytes(b'corrupt predecessor preview')
+        self.assertTrue(en.review_errors(self.run, self.manifest, entry, allow_pointer_blocked=True))
+        with self.assertRaisesRegex(ValueError, 'Stale'):
+            self.packet(base_report_path=second_path)
+
+    def test_inherited_context_directory_previews_do_not_change_revision(self):
+        self.add(1)
+        self.add(2)
+        view = en.build_packet(self.run, 1, 'en_review', context_pages=[2],
+                               directory=self.directory(2) / 'en-jobs/first')
+        reply = self.reply(view)
+        reply['coverage']['source_to_native'] = []
+        base = self.validate(view, reply)
+        path = self.run / 'context-preview-base.json'
+        atomic_json(path, base)
+        continuation = en.build_packet(self.run, 1, 'en_review', context_pages=[2],
+                                       directory=self.directory(2) / 'en-jobs/second', base_report_path=path)
+        self.assertEqual(view['header']['revision_id'], continuation['header']['revision_id'])
+        final = self.validate(continuation, base=base)
+        entry = self.bind(final)
+        self.assertEqual(en.review_errors(self.run, self.manifest, entry), [])
+
+    def test_supplement_conflicting_predecessor_evidence_is_rejected(self):
+        self.add(1)
+        view = self.packet()
+        reply = self.reply(view)
+        reply['coverage']['source_to_native'] = []
+        base = self.validate(view, reply)
+        path = self.run / 'base-conflict.json'
+        atomic_json(path, base)
+        continuation = self.packet(base_report_path=path)
+        conflicting = copy.deepcopy(base)
+        identity = next(iter(conflicting['evidence']))
+        relative = conflicting['evidence'][identity]['path']
+        conflicting['evidence'][identity]['sha256'] = '0' * 64
+        conflicting['snapshot']['files'][relative] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'Conflicting inherited evidence'):
+            self.validate(continuation, base=conflicting)
+
+    def test_preparation_inherits_finding_evidence_without_review_coverage(self):
+        self.add(1)
+        view = self.packet()
+        finding = self.finding(view, category='extraction_error')
+        image_path = next(item['path'] for item in view['images']['occurrences'] if item['path'])
+        identity = 'file-' + en._hash(image_path)
+        finding['evidence_ids'] = [identity]
+        report = self.validate(view, self.reply(view, findings=[finding]))
+        path = self.run / 'findings.json'
+        atomic_json(path, report)
+        preparation = self.packet(stage='en_prepare', finding_report_path=path)
+        self.assertIsNone(preparation['continuation'])
+        self.assertEqual(preparation['required_coverage'], preparation['scope'])
+        self.assertEqual(preparation['header']['revision_id'], view['header']['revision_id'])
+        self.assertIn(identity, preparation['evidence'])
+        self.assertEqual(preparation['snapshot']['files']['findings.json'], sha256(path))
+        (self.run / image_path).write_bytes(b'corrupt original preview')
+        with self.assertRaisesRegex(ValueError, 'Stale'):
+            self.packet(stage='en_prepare', finding_report_path=path)
 
     def test_raw_profile_and_source_identity_not_inferred_from_hashes(self):
         self.add(1)

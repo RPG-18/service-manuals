@@ -6,10 +6,12 @@ these immutable records still requires an independent full-page recheck.
 from __future__ import annotations
 
 import copy
+from collections import defaultdict, deque
 import hashlib
 import json
 import math
 import os
+from itertools import zip_longest
 import re
 from pathlib import Path
 
@@ -92,11 +94,105 @@ def _walk(value, pointer=""):
             yield from _walk(child, pointer + "/" + str(index))
 
 
+def _changed_targets(before, after, pointer):
+    """Expand journal containers so one field finding cannot authorize siblings."""
+    if _same(before, after):
+        return
+    if type(before) is dict and type(after) is dict:
+        for key in before.keys() | after.keys():
+            child = pointer + "/" + key.replace("~", "~0").replace("/", "~1")
+            if key not in before or key not in after:
+                yield child
+            else:
+                yield from _changed_targets(before[key], after[key], child)
+    elif type(before) is list and type(after) is list:
+        for index in range(max(len(before), len(after))):
+            child = pointer + "/" + str(index)
+            if index >= len(before) or index >= len(after):
+                yield child
+            else:
+                yield from _changed_targets(before[index], after[index], child)
+    else:
+        yield pointer
+
+
+def _image_shape(value, *, include_images=True):
+    """Match retained array objects independently of self-ref renumbering."""
+    if isinstance(value, dict):
+        if not include_images and {"uri", "mimetype", "size"} <= value.keys():
+            return "<ImageRef>"
+        return {key: _image_shape(child, include_images=include_images)
+                for key, child in value.items() if key != "self_ref"}
+    if isinstance(value, list):
+        return [_image_shape(child, include_images=include_images) for child in value]
+    return value
+
+
+def _array_pairs(before, after):
+    # Prefer exact surviving objects, including images, so deleting the first
+    # of otherwise identical pictures does not compare its image to the next.
+    # Then pair replacements by their non-image structure. In particular a
+    # changed image cannot masquerade as an unrelated deletion plus insertion.
+    pairs, used = {}, set()
+    for include_images in (True, False):
+        available = defaultdict(deque)
+        for index, value in enumerate(after):
+            if index not in used:
+                available[_json(_image_shape(value, include_images=include_images))].append(index)
+        for index, value in enumerate(before):
+            if index not in pairs:
+                matches = available[_json(_image_shape(value, include_images=include_images))]
+                if matches:
+                    pairs[index] = matches.popleft()
+                    used.add(pairs[index])
+    remaining_old = [index for index in range(len(before)) if index not in pairs]
+    remaining_new = [index for index in range(len(after)) if index not in used]
+    yield from pairs.items()
+    yield from zip_longest(remaining_old, remaining_new)
+
+
+def _image_pairs(before, after, old_pointer="", new_pointer=""):
+    """Align surviving occurrences; flag only actual array insertions/deletions.
+
+    Replacement objects are paired, not treated as an image removal plus addition:
+    otherwise a broad array journal could conceal an unrelated image mutation.
+    """
+    if isinstance(before, dict) and isinstance(after, dict):
+        if {"uri", "mimetype", "size"} <= before.keys() and {"uri", "mimetype", "size"} <= after.keys():
+            yield old_pointer, new_pointer, False
+            return
+        for key in before.keys() | after.keys():
+            suffix = "/" + key.replace("~", "~0").replace("/", "~1")
+            yield from _image_pairs(before.get(key), after.get(key),
+                                    old_pointer + suffix, new_pointer + suffix)
+    elif isinstance(before, list) and isinstance(after, list):
+        for left, right in _array_pairs(before, after):
+            if left is not None and right is not None:
+                yield from _image_pairs(before[left], after[right],
+                                        old_pointer + "/" + str(left),
+                                        new_pointer + "/" + str(right))
+            elif left is not None:
+                for suffix, node in _walk(before[left]):
+                    if isinstance(node, dict) and {"uri", "mimetype", "size"} <= node.keys():
+                        yield old_pointer + "/" + str(left) + suffix, None, True
+            else:
+                for suffix, node in _walk(after[right]):
+                    if isinstance(node, dict) and {"uri", "mimetype", "size"} <= node.keys():
+                        yield None, new_pointer + "/" + str(right) + suffix, True
+    else:
+        for value, pointer, old in ((before, old_pointer, True), (after, new_pointer, False)):
+            for suffix, node in _walk(value):
+                if isinstance(node, dict) and {"uri", "mimetype", "size"} <= node.keys():
+                    yield (pointer + suffix, None, False) if old else (None, pointer + suffix, False)
+
+
 def _fresh(run, view):
     # The canonical packet owner checks manifest, source and rule identities too.
     from scripts.manual_en import check_snapshot
-    check_snapshot(run, view["snapshot"])
     header = view["header"]
+    check_snapshot(run, view["snapshot"],
+                   context_pages=[page for page in view["snapshot"]["entries"]
+                                  if str(page) != str(header["page_no"])])
     for name in ("native", "raw", "corrections"):
         relative, expected = header[name + "_path"], header[name + "_sha256"]
         if relative is None:
@@ -204,6 +300,7 @@ def validate_candidate(run, reply, view, *, job, attempt, candidate_path,
                 raise ValueError(f"Invalid {key}")
         if any(i not in view["evidence"] for i in change["evidence_ids"]):
             raise ValueError("Unknown change evidence")
+        authorized = []
         for identity in change["finding_ids"]:
             finding = by_id.get(identity)
             if (finding is None or finding["category"] != "extraction_error" or finding["status"] != "open"
@@ -217,10 +314,25 @@ def validate_candidate(run, reply, view, *, job, attempt, candidate_path,
                     raise ValueError("Finding source region mismatch")
             elif not (_within(pointer, related) or _within(related, pointer)):
                 raise ValueError("Finding target mismatch")
+            authorized.append(target)
         if (not _same(_get(baseline, pointer), change["before"])
                 or not _same(_get(candidate, pointer), change["after"])
                 or _same(change["before"], change["after"])):
             raise ValueError("Change before/after mismatch or no-op")
+        for changed in _changed_targets(change["before"], change["after"], pointer):
+            if not any(target["kind"] == "region"
+                       or _within(changed, target["pointer"].removeprefix("#"))
+                       for target in authorized):
+                raise ValueError("Actual changed target is not authorized by confirmed extraction finding")
+            for finding in findings:
+                target = finding["target"]
+                if finding["category"] not in ("source_error", "unreadable"):
+                    continue
+                blocked = target["pointer"].removeprefix("#")
+                if ((target["kind"] == "region" and blocked == change["source_region"])
+                        or (target["kind"] != "region"
+                            and (_within(changed, blocked) or _within(blocked, changed)))):
+                    raise ValueError("Actual changed target overlaps source_error/unreadable finding")
         parts = _pointer(pointer)
         parent = journaled
         for part in parts[:-1]:
@@ -238,13 +350,16 @@ def validate_candidate(run, reply, view, *, job, attempt, candidate_path,
         raise ValueError("Candidate has invalid/nonportable images")
     old_images = {item["pointer"]: item for item in view["images"]["occurrences"]}
     new_images = {item["pointer"]: item for item in images["occurrences"]}
-    for pointer in old_images.keys() | new_images.keys():
-        old, new = old_images.get(pointer), new_images.get(pointer)
+    for old_pointer, new_pointer, structural in _image_pairs(baseline, candidate):
+        old, new = old_images.get(old_pointer), new_images.get(new_pointer)
         if old is not None and new is not None and old["sha256"] == new["sha256"]:
             continue
-        # An image replacement/addition/removal must itself be explicitly journaled,
-        # not merely swept into a larger table or document restructuring.
-        if not any(change["target"]["pointer"] in (pointer, pointer + "/uri") for change in canonical_changes):
+        pointers = [pointer for pointer in (old_pointer, new_pointer) if pointer is not None]
+        # A retained image needs its own journal target. A genuine array insertion
+        # or deletion is already explicit in the enclosing source-verified diff.
+        if not any(change["target"]["pointer"] in (pointer, pointer + "/uri")
+                   or (structural and _within(pointer, change["target"]["pointer"]))
+                   for change in canonical_changes for pointer in pointers):
             raise ValueError("Image bytes changed without specific source-verified image change")
     digest = hashlib.sha256(candidate_bytes).hexdigest()
     old_corrections = b"" if header["corrections_path"] is None else _path(run, header["corrections_path"]).read_bytes()

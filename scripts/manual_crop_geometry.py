@@ -97,7 +97,7 @@ def crops(run, requests, output_dir):
     source_hash = sha256(source)
     if source_hash != manifest['source_sha256']:
         raise ValueError('Source PDF digest mismatch')
-    versions = {'geometry': 1, 'pypdfium2': str(PYPDFIUM_INFO), 'pdfium': str(PDFIUM_INFO),
+    versions = {'geometry': 2, 'pypdfium2': str(PYPDFIUM_INFO), 'pdfium': str(PDFIUM_INFO),
                 'pillow': pillow_version, 'webp': features.version('webp'), 'encoder': 'lossless-exact-method4-quality80'}
     prepared, ids, pages = [], set(), {}
     with ExitStack() as stack:
@@ -165,23 +165,38 @@ def crops(run, requests, output_dir):
                 box = [box[k] for k in ('l', 't', 'r', 'b')]
             else:
                 box = request['bbox']
+            source_box = None
             if units == 'source_pixels':
                 dimensions = request.get('source_dimensions')
                 if not isinstance(dimensions, list) or any(type(v) is not int for v in dimensions) or dimensions != list(image.size) or request.get('source_sha256') != raster_hash:
                     raise ValueError('source_pixels requires exact source hash and dimensions')
-                box = canonical_top_box(box, request['origin'], image.height)
-                box = [box[0] * width / image.width, box[1] * height / image.height,
-                       box[2] * width / image.width, box[3] * height / image.height]
+                source_box = canonical_top_box(box, request['origin'], image.height)
+                l, t, r, b = source_box
+                if l < 0 or t < 0 or r > image.width or b > image.height:
+                    raise ValueError('Crop bounds outside source raster')
+                box = [l * width / image.width, t * height / image.height,
+                       r * width / image.width, b * height / image.height]
             else:
                 if 'source_dimensions' in request or 'source_sha256' in request:
                     raise ValueError('Raster binding only allowed for source_pixels')
                 box = canonical_top_box(box, request['origin'], height)
             l, t, r, b = box
-            if l < 0 or t < 0 or r > width or b > height:
+            if source_box is None and (l < 0 or t < 0 or r > width or b > height):
                 raise ValueError('Crop bounds outside displayed page')
             padded = [max(0, l-padding), max(0, t-padding), min(width, r+padding), min(height, b+padding)]
             if backend == 'source_raster':
-                pixels = raster_box(padded, (width, height), image.size)
+                if source_box is None:
+                    pixels = raster_box(padded, (width, height), image.size)
+                else:
+                    # Preserve the declared raster frame: a points round trip can
+                    # move exact integer edges across a floor/ceil boundary.
+                    px = padding * image.width / width
+                    py = padding * image.height / height
+                    l, t, r, b = source_box
+                    padded_source = [max(0, l-px), max(0, t-py),
+                                     min(image.width, r+px), min(image.height, b+py)]
+                    pixels = [math.floor(padded_source[0]), math.floor(padded_source[1]),
+                              math.ceil(padded_source[2]), math.ceil(padded_source[3])]
                 expected = [max(1, round((pixels[2]-pixels[0])*scale)), max(1, round((pixels[3]-pixels[1])*scale))]
                 render_crop = None
             else:
@@ -204,6 +219,9 @@ def crops(run, requests, output_dir):
                          scale_key: scale, 'pixel_box': pixels, 'output_dimensions': expected,
                          'rounding': 'floor-start-ceil-end' if backend == 'source_raster' else 'ceil-full-minus-ceil-margins',
                          'versions': versions}
+            if source_box is not None and backend == 'source_raster':
+                canonical['box_source_pixels'] = source_box
+                canonical['padded_box_source_pixels'] = padded_source
             key = _digest(canonical)
             prepared.append((request, canonical, key, page, image, render_crop))
         # Validate all existing cache entries before producing any outputs.

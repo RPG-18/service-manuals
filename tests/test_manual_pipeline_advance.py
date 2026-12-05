@@ -307,3 +307,93 @@ class AdvanceTests(EnPipelineFixture, unittest.TestCase):
         atomic_json(path, record)
         with self.assertRaisesRegex(ValueError, 'immutable collection'):
             self.advance([event])
+
+    def test_missing_hashed_collection_is_rejected_without_replacement(self):
+        assignment, = self.start(1)
+        self.write_review(assignment)
+        event = self.event(assignment)
+        self.advance([event])
+        path = self.attempt_directory(assignment) / 'collection.json'
+        expected_hash = self.job(assignment)['attempts'][-1]['collection_sha256']
+        state_before = (self.run / 'pipeline/state.json').read_bytes()
+        en_before = (self.directory(1) / 'en.json').read_bytes()
+        path.unlink()
+        with self.assertRaisesRegex(ValueError, 'immutable collection'):
+            self.advance([event], agents=2, api=2)
+        self.assertFalse(path.exists())
+        self.assertEqual(self.job(assignment)['attempts'][-1]['collection_sha256'], expected_hash)
+        self.assertEqual((self.run / 'pipeline/state.json').read_bytes(), state_before)
+        self.assertEqual((self.directory(1) / 'en.json').read_bytes(), en_before)
+
+    def test_collection_published_before_state_checkpoint_is_adopted_unchanged(self):
+        assignment, = self.start(1)
+        self.write_review(assignment)
+        event = self.event(assignment)
+        path = self.attempt_directory(assignment) / 'collection.json'
+        original_save = pipeline.save
+
+        def crash(run, state):
+            job = next(item for item in state['jobs'] if item['id'] == assignment['job'])
+            if path.exists() and job['attempts'][-1].get('collection_sha256'):
+                raise OSError('synthetic collection checkpoint interruption')
+            return original_save(run, state)
+
+        with patch.object(pipeline, 'save', side_effect=crash):
+            with self.assertRaisesRegex(OSError, 'collection checkpoint interruption'):
+                self.advance([event])
+        before = path.read_bytes()
+        self.assertIsNone(self.job(assignment)['attempts'][-1].get('collection_sha256'))
+        result = self.advance([event])
+        self.assertEqual(result['collections'][0]['outcome'], 'accepted')
+        self.assertEqual(path.read_bytes(), before)
+        self.assertEqual(self.job(assignment)['attempts'][-1]['collection_sha256'], sha256(path))
+
+    def test_stale_completion_preserves_rereview_context_and_original_ru_archive(self):
+        self.add(1)
+        self.add(2)
+        self.direct(1)
+        manifest = load_json(self.run / 'manifest.json')
+        original = manifest['pages']['1']
+        original.update(translation_status='verified', translation_review='verified',
+                        reviewed_ru_sha256=sha256(self.directory(1) / 'ru.json'),
+                        translator_id='historical-translator')
+        original = deepcopy(original)
+        atomic_json(self.run / 'manifest.json', manifest)
+        ru_before = {name: (self.directory(1) / name).read_bytes()
+                     for name in ('ru.json', 'translation.json', 'coverage.json')}
+        pipeline.init(self.args())
+        self.queue()
+        pipeline.rereview(self.options('1', stage='en', reason='Explicit context',
+                                       context_pages='2', en_regions=None))
+        reviewer, = self.dispatch()
+        preparer, finding = self.prepare(reviewer)
+        self.write_candidate(preparer, finding)
+        context_path = self.directory(2) / 'en.json'
+        context = load_json(context_path)
+        context['texts'][0]['text'] += ' updated context'
+        atomic_json(context_path, context)
+        manifest = load_json(self.run / 'manifest.json')
+        manifest['pages']['2']['reviewed_en_sha256'] = sha256(context_path)
+        atomic_json(self.run / 'manifest.json', manifest)
+
+        result = self.advance([dict(self.event(preparer), worker_id='preparer')], agents=1)
+        self.assertEqual(result['collections'][0]['outcome'], 'stale')
+        replacement, = result['assignments']
+        self.assertEqual(replacement['kind'], 'en_review')
+        self.assertEqual(set(self.view(replacement)['snapshot']['entries']), {'1', '2'})
+        context_binding = self.view(replacement)['snapshot']['files'][
+            context_path.relative_to(self.run).as_posix()]
+        self.assertEqual(context_binding, sha256(context_path))
+
+        fresh_preparer, fresh_finding = self.prepare(replacement)
+        self.write_candidate(fresh_preparer, fresh_finding)
+        self.accept(fresh_preparer)
+        checker, = self.dispatch()
+        self.write_review(checker)
+        self.accept(checker)
+        history = self.directory(1) / 'translation-history' / (
+            f"en-{checker['job']}-{checker['attempt']:04d}")
+        self.assertEqual(load_json(history / 'bindings.json'), original)
+        self.assertEqual({name: (history / name).read_bytes() for name in ru_before}, ru_before)
+        self.assertEqual(self.entry()['extraction_review'], 'verified')
+        self.assertFalse((self.directory(1) / 'ru.json').exists())

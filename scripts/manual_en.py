@@ -120,18 +120,27 @@ def source_regions(regions, width, height):
     return result
 
 
-def _revision(header, snapshot, scope, regions, materials=()):
-    contexts = {p: e for p, e in snapshot['entries'].items() if p != str(header['page_no'])}
+def _raw_entry_identity(entry):
+    return {key: entry.get(key) for key in
+            ('page_no', 'profile', 'raw_attempt', 'files', 'conversion_status', 'source_parse_status')}
+
+
+def _revision(header, snapshot, scope, regions, materials=(), *, legacy_context=False):
+    contexts = {p: (e if legacy_context else _raw_entry_identity(e))
+                for p, e in snapshot['entries'].items() if p != str(header['page_no'])}
+    context_paths = {path for entry in contexts.values() for path in entry.get('files', {})}
+    context_paths.update(f'pages/page-{int(page):04d}/{name}' for page in contexts
+                         for name in ('en.json', 'corrections.md', 'review.md'))
     extra = {path for item in materials for path in (item['path'], str(Path(item['path']).with_suffix('.json')))}
     raw_entry = snapshot['entries'][str(header['page_no'])]
     return {'page': header['page_no'], 'source': header['source_sha256'], 'rules': header['rules_sha256'],
             'raw': header['raw_sha256'], 'native': header['native_sha256'], 'corrections': header['corrections_sha256'],
-            'raw_entry': {key: raw_entry.get(key) for key in
-                          ('page_no', 'profile', 'raw_attempt', 'files', 'conversion_status', 'source_parse_status')},
+            'raw_entry': _raw_entry_identity(raw_entry),
             'resource_bindings': snapshot['resource_bindings'],
             'context': contexts,
             'context_files': {p: h for p, h in snapshot['files'].items()
-                              if p not in extra and any(p.startswith(f'pages/page-{int(n):04d}/') for n in contexts)},
+                              if p not in extra and (any(p.startswith(f'pages/page-{int(n):04d}/') for n in contexts)
+                                                     if legacy_context else p in context_paths)},
             'regions': regions, 'scope': scope}
 
 
@@ -205,7 +214,7 @@ def _check_raw_identity(run, manifest, entry):
     _require(profile == expected, 'Raw profile assignment mismatch')
 
 
-def check_snapshot(run, snapshot, *, allowed_files=None, allowed_entries=None):
+def check_snapshot(run, snapshot, *, allowed_files=None, allowed_entries=None, context_pages=()):
     run = Path(run).resolve()
     _schema(snapshot, ('files', 'entries', 'source_sha256', 'rules_sha256', 'resource_bindings'))
     manifest = _load(run / 'manifest.json')
@@ -220,13 +229,18 @@ def check_snapshot(run, snapshot, *, allowed_files=None, allowed_entries=None):
         _require(isinstance(alternatives, list) and _file_hash(run, relative) in alternatives, 'Stale input: ' + relative)
     for page, expected in snapshot['entries'].items():
         alternatives = allowed_entries.get(page, [expected])
-        _require(isinstance(alternatives, list) and manifest['pages'][page] in alternatives, 'Stale page entry: ' + page)
+        _require(isinstance(alternatives, list), 'Expected exact page entry alternatives')
+        current = manifest['pages'][page]
+        matches = (any(_raw_entry_identity(current) == _raw_entry_identity(old) for old in alternatives)
+                   if int(page) in context_pages else current in alternatives)
+        _require(matches, 'Stale page entry: ' + page)
         if expected.get('raw_attempt'):
             _check_raw_identity(run, manifest, manifest['pages'][page])
 
 
 def build_packet(run, page_no, stage, *, directory, context_pages=(), regions=None,
-                 baseline_path=None, corrections_path=None, base_report_path=None, candidate_record_path=None, materials=()):
+                 baseline_path=None, corrections_path=None, base_report_path=None, candidate_record_path=None,
+                 finding_report_path=None, materials=()):
     from scripts.manual_translation import fields
     run = Path(run).resolve()
     manifest = _load(run / 'manifest.json')
@@ -241,6 +255,11 @@ def build_packet(run, page_no, stage, *, directory, context_pages=(), regions=No
     raw = _relative(run, entry['raw_attempt']) / 'document.json'
     _check_raw_identity(run, manifest, entry)
     _require(not errors, '; '.join(errors))
+    for number in context_pages:
+        context = manifest['pages'][str(number)]
+        context_errors = verify_raw_entry(run, context)
+        _require(not context_errors, f'Invalid context raw page {number}: ' + '; '.join(context_errors))
+        _check_raw_identity(run, manifest, context)
     directory = _relative_path(run, directory)
     _require(not directory.exists(), 'Packet directory already exists')
     logical = run / 'pages' / f'page-{page_no:04d}' / 'en.json'
@@ -316,8 +335,17 @@ def build_packet(run, page_no, stage, *, directory, context_pages=(), regions=No
     for number in context_pages:
         context = manifest['pages'][str(number)]
         entries[str(number)] = copy.deepcopy(context)
-        for relative in context.get('files', {}):
-            files[relative] = _file_hash(run, relative)
+        files.update(context['files'])
+        context_raw = _relative(run, context['raw_attempt'])
+        for name in ('document.json', 'page.json', 'source-page.json'):
+            context_path = context_raw / name
+            indexed = image_index(run, _load(context_path), context_path, output_dir=directory / 'images',
+                                  role='raw', operation=image_operation)
+            _require(all(i['integrity_verified'] and i['portable'] for i in indexed['occurrences']),
+                     'Invalid context raw image evidence')
+            files.update(indexed['files'])
+            resources.update({f'context-raw:{number}:{name}:' + item['pointer']: item['sha256']
+                              for item in indexed['occurrences']})
         for name in ('en.json', 'corrections.md', 'review.md'):
             relative = f'pages/page-{number:04d}/{name}'
             files[relative] = _file_hash(run, relative)
@@ -354,15 +382,35 @@ def build_packet(run, page_no, stage, *, directory, context_pages=(), regions=No
               'production_corrections_sha256': _file_hash(run, _rel(run, production_corrections))}
     header['revision_id'] = _hash(_revision(header, snapshot, scope, regions, materials))
     continuation, required = None, copy.deepcopy(scope)
-    if base_report_path is not None:
-        path = _relative_path(run, base_report_path)
+    _require(finding_report_path is None or stage == 'en_prepare' and base_report_path is None,
+             'Finding evidence is only valid for full preparation')
+    predecessor_path = base_report_path if base_report_path is not None else finding_report_path
+    if predecessor_path is not None:
+        path = _relative_path(run, predecessor_path)
         base = _load(path)
-        _require(base['header']['revision_id'] == header['revision_id'] and base['header']['stage'] == stage,
-                 'Continuation changed native revision/stage')
         _check_canonical(base)
         _check_evidence(run, base)
-        required = remaining(base, scope)
-        continuation = {'path': _rel(run, path), 'sha256': sha256(path), 'remaining': required}
+        _require(_revision(base['header'], base['snapshot'], base['scope'], base['regions'], base['materials']) ==
+                 _revision(header, snapshot, scope, regions, materials), 'Continuation changed native revision')
+        if base_report_path is not None:
+            _require(base['header']['stage'] == stage, 'Continuation changed stage')
+            required = remaining(base, scope)
+            continuation = {'path': _rel(run, path), 'sha256': sha256(path), 'remaining': required}
+            # Keep historical revision IDs and their original context metadata readable.
+            header['revision_id'] = base['header']['revision_id']
+            snapshot['entries'] = copy.deepcopy(base['snapshot']['entries'])
+        _inherit_evidence(snapshot, evidence, base)
+        inherited_materials = {item['id']: item for item in base['materials']}
+        for item in materials:
+            _require(item['id'] not in inherited_materials or inherited_materials[item['id']] == item,
+                     'Conflicting inherited material')
+            inherited_materials[item['id']] = item
+        materials = list(inherited_materials.values())
+        if finding_report_path is not None:
+            relative = _rel(run, path)
+            _require(relative not in files or files[relative] == sha256(path), 'Conflicting finding report binding')
+            files[relative] = sha256(path)
+            evidence['file-' + _hash(relative)] = {'path': relative, 'sha256': files[relative]}
     header['packet_id'] = _hash({'revision': header['revision_id'], 'stage': stage, 'required': required,
                                   'evidence': evidence, 'continuation': continuation, 'materials': materials})
     view = {'kind': 'native-en-packet', 'schema_version': 1, 'header': header, 'inventory': inventory,
@@ -450,6 +498,18 @@ def _recheck_findings(candidate, findings):
                      'Recheck cannot remove a source blocker; request explicit EN rereview')
 
 
+def _inherit_evidence(snapshot, evidence, base):
+    """Keep immutable predecessor bindings, including packet-local image previews."""
+    for path, digest in base['snapshot']['files'].items():
+        _require(path not in snapshot['files'] or snapshot['files'][path] == digest,
+                 'Conflicting inherited evidence: ' + path)
+        snapshot['files'][path] = digest
+    for identity, item in base['evidence'].items():
+        _require(identity not in evidence or evidence[identity] == item,
+                 'Conflicting inherited evidence ID: ' + identity)
+        evidence[identity] = copy.deepcopy(item)
+
+
 def validate_report(report, view, *, job, attempt, worker_id, base=None):
     _encoded(report)  # Reject nonfinite in-memory values as strictly as the JSON loader.
     _schema(report, ('kind', 'schema_version', 'job', 'attempt', 'stage', 'packet_id', 'revision_id', 'page_no',
@@ -473,6 +533,8 @@ def validate_report(report, view, *, job, attempt, worker_id, base=None):
     findings = copy.deepcopy(report['findings'])
     coverage = copy.deepcopy(report['coverage'])
     chain = []
+    evidence = copy.deepcopy(view['evidence'])
+    snapshot = copy.deepcopy(view['snapshot'])
     if view['continuation'] is None:
         _require(report['mode'] == 'full' and report['base_report_sha256'] is None and base is None, 'Unexpected supplement/base')
     else:
@@ -486,6 +548,7 @@ def validate_report(report, view, *, job, attempt, worker_id, base=None):
         coverage = {k: base['coverage'][k] + coverage[k] for k in COVERAGE}
         findings = copy.deepcopy(base['findings']) + findings
         chain = copy.deepcopy(base['chain']) + [{'path': continuation['path'], 'sha256': continuation['sha256']}]
+        _inherit_evidence(snapshot, evidence, base)
         _require(len({item['path'] for item in chain}) == len(chain), 'Cyclic report chain')
     complete, outcome = _outcome(view, coverage, findings, report['material_requests'])
     if complete and h['stage'] == 'en_recheck':
@@ -494,8 +557,8 @@ def validate_report(report, view, *, job, attempt, worker_id, base=None):
             'worker_id': worker_id, 'header': copy.deepcopy(h), 'scope': copy.deepcopy(view['scope']),
             'regions': copy.deepcopy(view['regions']), 'materials': copy.deepcopy(view['materials']),
             'coverage': coverage, 'findings': findings, 'material_requests': copy.deepcopy(report['material_requests']),
-            'diagnostics': copy.deepcopy(view['diagnostics']), 'evidence': copy.deepcopy(view['evidence']),
-            'snapshot': copy.deepcopy(view['snapshot']), 'candidate': copy.deepcopy(candidate), 'chain': chain,
+            'diagnostics': copy.deepcopy(view['diagnostics']), 'evidence': evidence,
+            'snapshot': snapshot, 'candidate': copy.deepcopy(candidate), 'chain': chain,
             'complete': complete, 'outcome': outcome}
 
 
@@ -521,8 +584,10 @@ def _check_canonical(report):
         _require(header[key] is None or isinstance(header[key], str) and re.fullmatch(r'[0-9a-f]{64}', header[key]),
                  'Invalid nullable hash: ' + key)
     _require(isinstance(report['materials'], list), 'Invalid canonical materials')
-    _require(header['revision_id'] == _hash(_revision(header, report['snapshot'], report['scope'], report['regions'], report['materials'])),
-             'Canonical revision identity mismatch')
+    _require(header['revision_id'] in {
+        _hash(_revision(header, report['snapshot'], report['scope'], report['regions'], report['materials'])),
+        _hash(_revision(header, report['snapshot'], report['scope'], report['regions'], report['materials'],
+                        legacy_context=True))}, 'Canonical revision identity mismatch')
     for relative, digest in report['snapshot']['files'].items():
         _require(isinstance(relative, str) and (digest is None or isinstance(digest, str) and
                  re.fullmatch(r'[0-9a-f]{64}', digest)), 'Invalid snapshot file hash')
@@ -638,7 +703,9 @@ def review_errors(run, manifest, entry, *, allow_pointer_blocked=False):
         _check_raw_identity(run, manifest, entry)
         for page, old in report['snapshot']['entries'].items():
             if page != str(entry['page_no']):
-                _require(manifest['pages'][page] == old, 'Stale canonical context entry')
+                _require(_raw_entry_identity(manifest['pages'][page]) == _raw_entry_identity(old),
+                         'Stale canonical context entry')
+                _check_raw_identity(run, manifest, manifest['pages'][page])
         corrections = logical.with_name('corrections.md')
         _require((sha256(corrections) if corrections.exists() else None) == h['corrections_sha256'], 'Stale corrections')
         _require(entry.get('review_report_sha256') == sha256(logical.with_name('review.md')), 'Stale readable report')

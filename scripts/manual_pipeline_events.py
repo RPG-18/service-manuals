@@ -112,6 +112,9 @@ def advance_locked(args, run, state, manifest, p):
         completion = directory / 'completion.json'
         p.require(attempt.get('completion_sha256') is None or
                   p.digest(completion) == attempt['completion_sha256'], 'Changed immutable completion record')
+        collection = directory / 'collection.json'
+        p.require(attempt.get('collection_sha256') is None or
+                  p.digest(collection) == attempt['collection_sha256'], 'Changed immutable collection record')
         previous = p.read(completion) if completion.exists() else None
         if previous is not None:
             p.require(isinstance(previous, dict)
@@ -157,8 +160,6 @@ def advance_locked(args, run, state, manifest, p):
     for job, attempt, event, directory, previous in pending:
         path = directory / 'collection.json'
         if path.exists():
-            p.require(attempt.get('collection_sha256') is None or p.digest(path) == attempt['collection_sha256'],
-                      'Changed immutable collection record')
             record = p.read(path)
             p.require(isinstance(record, dict) and
                       set(record) in ({'kind', 'schema_version', 'job', 'attempt', 'collected_at', 'outcome', 'diagnostic'},
@@ -210,9 +211,11 @@ def advance_locked(args, run, state, manifest, p):
                 outcome, diagnostic = 'stale', str(exc)
                 job.update(state='stale', error=diagnostic)
                 if job['kind'] in p.en_queue.KINDS:
-                    p.phases(state, job, 'waiting_en')
-                    for page in job['pages']:
-                        state['pages'][str(page)]['job_id'] = None
+                    try:
+                        p.en_queue.replan_stale(run, state, job)
+                    except (ValueError, OSError, KeyError) as changed:
+                        p.phases(state, job, 'needs_attention')
+                        _diagnostics(p, state, job, str(changed))
                 else:
                     p.phases(state, job, 'draft_ready' if job['kind'] in {'draft', 'postedit'} else 'review_ready')
                     for page in job['pages']:

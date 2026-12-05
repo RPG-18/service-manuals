@@ -694,11 +694,12 @@ def _dispatch_locked(args, run, state, manifest):
             except (ValueError, OSError, KeyError) as exc:
                 job.update(state='stale', error=str(exc))
                 if job['kind'] in en_queue.KINDS:
-                    phases(state, job, 'waiting_en')
-                    state['pages'][str(job['pages'][0])]['job_id'] = None
-                    known = {candidate['id'] for candidate in state['jobs']}
-                    plan_ready(run, state, readiness)
-                    pending.extend(candidate for candidate in state['jobs'] if candidate['id'] not in known)
+                    try:
+                        replacement = en_queue.replan_stale(run, state, job)
+                        pending.append(replacement)
+                    except (ValueError, OSError, KeyError) as changed:
+                        phases(state, job, 'needs_attention')
+                        state['pages'][str(job['pages'][0])]['diagnostics'] = [str(changed)]
                     continue
                 try:
                     old_snapshot = read(job_path(run, job) / 'snapshot.json')
@@ -743,7 +744,7 @@ def _dispatch_locked(args, run, state, manifest):
                 if old_job['kind'] in en_queue.KINDS:
                     extras = {key: old_job[key] for key in
                         ('regions', 'baseline_path', 'corrections_path', 'base_report_path',
-                         'candidate_record_path', 'materials', 'findings',
+                         'candidate_record_path', 'finding_report_path', 'materials', 'findings',
                          'ru_bindings_path', 'ru_bindings_sha256') if key in old_job}
                     extras['predecessor'] = old_job['id']
                 job = new_job(run, state, replacement_kind, old_job['pages'],

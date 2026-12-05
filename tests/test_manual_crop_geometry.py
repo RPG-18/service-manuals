@@ -86,6 +86,57 @@ class CropGeometryTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             crop_region(self.run, 1, self.root/'bad.png', bbox='0,0,1,1', coord_origin='unknown')
 
+    def test_source_pixel_edges_preserve_integer_bounds_and_exact_pixels(self):
+        raster = self.run / 'pages/page-0001/source.png'
+        pixels = Image.new('RGB', (100, 75))
+        self.addCleanup(pixels.close)
+        pixels.putdata([(x * 2, y * 3, (x + y) % 256)
+                        for y in range(75) for x in range(100)])
+        pixels.save(raster)
+        for width, height, padded_box in ((1, 1.25, [55, 10, 73, 55]),
+                                          (1.25, 2.5, [56, 11, 72, 54])):
+            with pdfium.PdfDocument.new() as pdf:
+                page = pdf.new_page(width, height)
+                page.close()
+                pdf.save(self.source)
+            manifest = read_json(self.run / 'manifest.json')
+            manifest['source_sha256'] = sha256(self.source)
+            manifest['pages']['1']['files'] = {str(raster.relative_to(self.run)): sha256(raster)}
+            atomic_json(self.run / 'manifest.json', manifest)
+            for padding, box, expected_box in (
+                    (0, [58, 12, 70, 53], [58, 12, 70, 53]),
+                    (.025, [58, 12, 70, 53], padded_box),
+                    (.025, [0, 0, 100, 75], [0, 0, 100, 75])):
+                for origin in ('TOPLEFT', 'BOTTOMLEFT'):
+                    bbox = box if origin == 'TOPLEFT' else [box[0], 75-box[1], box[2], 75-box[3]]
+                    for rotation in (0, 90, 180, 270):
+                        with self.subTest(frame=(width, height), padding=padding,
+                                          origin=origin, rotation=rotation):
+                            request = self.request(
+                                bbox=bbox, units='source_pixels', origin=origin,
+                                source_sha256=sha256(raster), source_dimensions=[100, 75],
+                                padding_points=padding, output_rotation=rotation)
+                            result = self.generate(request)[0]
+                            canonical = result['canonical']
+                            self.assertEqual(canonical['box_source_pixels'], box)
+                            self.assertEqual(canonical['pixel_box'], expected_box)
+                            expected = pixels.crop(expected_box)
+                            if rotation:
+                                rotated = expected.transpose({
+                                    90: Image.Transpose.ROTATE_270,
+                                    180: Image.Transpose.ROTATE_180,
+                                    270: Image.Transpose.ROTATE_90}[rotation])
+                                expected.close()
+                                expected = rotated
+                            with expected, self.image(result) as actual:
+                                self.assertEqual(result['output_dimensions'], list(expected.size))
+                                self.assertIsNone(ImageChops.difference(actual, expected).getbbox())
+            for bbox in ([-1, 0, 70, 53], [58, 12, 101, 53], [58, 12, 70, 76]):
+                with self.subTest(outside=bbox), self.assertRaises(ValueError):
+                    self.generate(self.request(
+                        bbox=bbox, units='source_pixels', source_sha256=sha256(raster),
+                        source_dimensions=[100, 75], padding_points=1))
+
     def test_all_intrinsic_and_output_rotations_pdf_and_source(self):
         for page in range(1, 5):
             baseline = None
