@@ -32,6 +32,25 @@ Inventory перечисляет прямые `texts[*].text` и `tables[*].data
 
 Повторите без изменений диапазон страниц и заданные `--model`, `--edition`, `--market`, `--section`, `--context-pages` в yandex-draft, show, postedit-context и expand. Контекст предназначен для чтения, не для перевода. Не угадывайте раздел по соседству или истории.
 
+## Материалы и EN-проверка
+
+Штатная opt-in EN-цепочка работает через [существующий диспетчер](pipeline.md#en-в-той-же-очереди), не через RU `bind-reports`. Сверщик пишет `native-en-review`, preparer — `native-en-candidate`; эти ответы нельзя взаимозаменять или нормализовать эвристиками. Канонический EN report публикует только координатор. Для явной повторной EN-сверки используют `rereview --stage en`; по умолчанию stage остаётся `ru`.
+
+Материалы готовятся без OCR и без перекодирования исходных изображений. Рекурсивный индекс включает page/table/picture и вложенные ImageRef; каждое вхождение получает свой coverage ID. Embedded preview материализуется с исходными bytes, относительный файл используется на месте. Локальный `file:` разрешён лишь для безопасного preview внутри RUN; перед публикацией native URI должен стать переносимым с доказанным равенством bytes. PNG исторического RUN остаётся PNG.
+
+Batch-кропы:
+
+```sh
+.venv/bin/python -B -m scripts.manual_en_materials crops \
+  --run RUN --requests REQUESTS.json --output-dir MATERIALS_DIR
+```
+
+`REQUESTS.json` — `native-en-crop-requests` v1 с непустым массивом `requests`. Каждый запрос задаёт `id`, физическую `page`, `backend: pdf|source_raster`, ровно один `bbox` или `ref`, `units: pdf_points|source_pixels`, `origin: TOPLEFT|BOTTOMLEFT`, `padding_points`, `output_rotation: 0|90|180|270`. Для PDF нужен `render_scale` (pixels/PDF-point), для source raster — `resize_scale` (множитель pixels кропа). Общее двусмысленное `scale` не поддерживается.
+
+Координаты относятся к отображаемому CropBox после intrinsic PDF rotation, до output rotation. `source_pixels` дополнительно требует SHA-256 и dimensions конкретного source-растра. Native ref принимается только при доказанной единственной provenance и совместимой координатной рамке; при неоднозначности нужен explicit bbox. Padding ограничивается страницей, исходный bbox — нет: выход за границы является ошибкой.
+
+Весь batch валидируется до рендера. Cache связан с геометрией, версиями renderer/encoder, source/native hashes и ожидаемыми dimensions; повреждённая или неизвестная запись не перезаписывается. Увеличение сохранённого source raster не выдаётся за новую детализацию PDF. Старый `scripts.docling_manual crop` сохраняет pixel padding и прежний смысл `--scale`.
+
 ## Черновик Yandex Translate и журнал
 
 Yandex Translate — единственный источник **нового** черновика в `new` и `resume`. `plan`, извлечение и проверка не вызывают API. При сбое пакет остаётся незавершённым; агент не переводит его заново вместо сервиса.

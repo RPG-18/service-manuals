@@ -1,0 +1,285 @@
+"""Coordinator-only validation of source-verified EN derivatives.
+
+Worker envelopes are never native documents or admission reports. Publication of
+these immutable records still requires an independent full-page recheck.
+"""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import math
+import os
+import re
+from pathlib import Path
+
+from scripts.docling_manual import _relative_file, _unique_object, read_json, sha256, validate_document
+from scripts.manual_en_materials import image_index
+from scripts.manual_images import _write_new
+from scripts.manual_pipeline_io import sync_directory
+
+
+def _json(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def _same(left, right):
+    return _json(left) == _json(right)
+
+
+def _strict(value):
+    if value is None or type(value) in (str, bool, int):
+        return
+    if type(value) is float and math.isfinite(value):
+        return
+    if type(value) is list:
+        for child in value:
+            _strict(child)
+        return
+    if type(value) is dict and all(type(key) is str for key in value):
+        for child in value.values():
+            _strict(child)
+        return
+    raise ValueError("Invalid JSON value")
+
+
+def _keys(value, keys, label):
+    if type(value) is not dict or set(value) != set(keys.split()):
+        raise ValueError(f"Invalid {label} keys")
+
+
+def _text(value, label):
+    if type(value) is not str or not value.strip():
+        raise ValueError(f"Expected nonempty {label}")
+
+
+def _path(run, value):
+    if isinstance(value, Path):
+        value = value.relative_to(run).as_posix() if value.is_absolute() else value.as_posix()
+    if type(value) is not str or any(part in ("", ".", "..") for part in value.split("/")):
+        raise ValueError("Expected canonical RUN-relative path")
+    return _relative_file(run, value)
+
+
+def _pointer(value):
+    if type(value) is not str or not value.startswith("/") or re.search(r"~(?![01])", value):
+        raise ValueError("Expected non-root RFC6901 pointer")
+    return [part.replace("~1", "/").replace("~0", "~") for part in value[1:].split("/")]
+
+
+def _get(root, pointer):
+    for key in _pointer(pointer):
+        if isinstance(root, list):
+            if not re.fullmatch(r"0|[1-9][0-9]*", key):
+                raise ValueError("Invalid array pointer")
+            root = root[int(key)]
+        else:
+            root = root[key]
+    return root
+
+
+def _within(child, parent):
+    return child == parent or child.startswith(parent + "/")
+
+
+def _walk(value, pointer=""):
+    yield pointer, value
+    if isinstance(value, dict):
+        for key, child in value.items():
+            yield from _walk(child, pointer + "/" + key.replace("~", "~0").replace("/", "~1"))
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            yield from _walk(child, pointer + "/" + str(index))
+
+
+def _fresh(run, view):
+    # The canonical packet owner checks manifest, source and rule identities too.
+    from scripts.manual_en import check_snapshot
+    check_snapshot(run, view["snapshot"])
+    header = view["header"]
+    for name in ("native", "raw", "corrections"):
+        relative, expected = header[name + "_path"], header[name + "_sha256"]
+        if relative is None:
+            if expected is not None:
+                raise ValueError(f"Invalid {name} binding")
+        elif sha256(_path(run, relative)) != expected:
+            raise ValueError(f"Stale {name} bytes")
+    for entry in view["evidence"].values():
+        if sha256(_path(run, entry["path"])) != entry["sha256"]:
+            raise ValueError("Stale evidence bytes")
+    for relative, expected in view["images"]["files"].items():
+        if sha256(_path(run, relative)) != expected:
+            raise ValueError("Stale image resource")
+
+
+def _publish(path, data):
+    if path.exists():
+        if path.read_bytes() != data:
+            raise ValueError(f"Conflicting immutable candidate output: {path.name}")
+        return
+    _write_new(path, data)
+    with path.open("rb") as handle:
+        os.fsync(handle.fileno())
+    sync_directory(path.parent)
+
+
+def validate_candidate(run, reply, view, *, job, attempt, candidate_path,
+                       record_dir, preparer_worker_id, findings):
+    """Validate the entire derivative and publish exact bytes in record_dir.
+
+    ``candidate_path`` is the fixed worker output; returned ``candidate_path``
+    names the coordinator's immutable copy. No production files are written.
+    """
+    run = Path(run).resolve()
+    if isinstance(reply, (str, Path)):
+        reply = read_json(_path(run, Path(reply)))
+    _strict(reply)
+    _keys(reply, "kind schema_version job attempt packet_id revision_id page_no candidate_path changes", "candidate envelope")
+    header = view["header"]
+    expected = {"kind": "native-en-candidate", "schema_version": 1, "job": job,
+                "attempt": attempt, "packet_id": header["packet_id"],
+                "revision_id": header["revision_id"], "page_no": header["page_no"]}
+    for key, value in expected.items():
+        if type(reply[key]) is not type(value) or reply[key] != value:
+            raise ValueError(f"Candidate {key} mismatch")
+    if header["stage"] != "en_prepare":
+        raise ValueError("Candidate requires en_prepare packet")
+    _text(preparer_worker_id, "preparer_worker_id")
+    worker_path = _path(run, candidate_path)
+    if reply["candidate_path"] != worker_path.relative_to(run).as_posix():
+        raise ValueError("Candidate path mismatch")
+    directory = _path(run, record_dir)
+    baseline_path = _path(run, header["native_path"])
+    logical = _path(run, header["logical_document_path"])
+    if worker_path == baseline_path or worker_path == logical or directory == logical.parent:
+        raise ValueError("Candidate outputs must be isolated from production and baseline")
+    _fresh(run, view)
+    baseline = read_json(baseline_path)
+    candidate_bytes = worker_path.read_bytes()
+    candidate = json.loads(candidate_bytes, object_pairs_hook=_unique_object)
+    _strict(candidate)
+    if _same(candidate, baseline):
+        raise ValueError("No-op candidate")
+    before_nodes = dict(_walk(baseline))
+    for pointer, node in _walk(candidate):
+        if isinstance(node, dict) and "origin" in node and isinstance(node["origin"], dict) and "uri" in node["origin"]:
+            old = before_nodes.get(pointer)
+            if not isinstance(old, dict) or not isinstance(old.get("origin"), dict) or "uri" not in old["origin"]:
+                raise ValueError("Serializer origin.uri addition is forbidden")
+    changes = reply["changes"]
+    if type(changes) is not list or not changes:
+        raise ValueError("Missing candidate changes")
+    by_id = {}
+    for finding in findings:
+        if finding["id"] in by_id:
+            raise ValueError("Duplicate finding ID")
+        by_id[finding["id"]] = finding
+    journaled = copy.deepcopy(baseline)
+    pointers = []
+    canonical_changes = []
+    for change in changes:
+        _keys(change, "target before after basis source_region evidence_ids explanation finding_ids", "change")
+        _keys(change["target"], "kind pointer", "change target")
+        kind, pointer = change["target"]["kind"], change["target"]["pointer"]
+        if kind not in ("field", "object"):
+            raise ValueError("Invalid change target kind")
+        if kind == "object" and pointer.startswith("#/"):
+            if pointer not in view["objects"]:
+                raise ValueError("Unknown object self_ref")
+            pointer = pointer[1:]
+        _pointer(pointer)
+        if kind == "field" and pointer not in view["inventory"]:
+            raise ValueError("Unknown field target")
+        if kind == "object" and not isinstance(_get(baseline, pointer), (dict, list)):
+            raise ValueError("Object target is not structural")
+        if any(_within(pointer, old) or _within(old, pointer) for old in pointers):
+            raise ValueError("Overlapping or repeated change targets")
+        pointers.append(pointer)
+        if change["basis"] != "source_verified" or change["source_region"] not in view["scope"]["source_to_native"]:
+            raise ValueError("Change requires source-verified region")
+        _text(change["explanation"], "change explanation")
+        for key in ("finding_ids", "evidence_ids"):
+            ids = change[key]
+            if type(ids) is not list or not ids or any(type(i) is not str for i in ids) or len(set(ids)) != len(ids):
+                raise ValueError(f"Invalid {key}")
+        if any(i not in view["evidence"] for i in change["evidence_ids"]):
+            raise ValueError("Unknown change evidence")
+        for identity in change["finding_ids"]:
+            finding = by_id.get(identity)
+            if (finding is None or finding["category"] != "extraction_error" or finding["status"] != "open"
+                    or not finding["recheck"] or not finding["evidence_ids"]
+                    or not set(finding["evidence_ids"]) <= set(change["evidence_ids"])):
+                raise ValueError("Change is not authorized by confirmed extraction finding")
+            target = finding["target"]
+            related = target["pointer"].removeprefix("#")
+            if target["kind"] == "region":
+                if related != change["source_region"]:
+                    raise ValueError("Finding source region mismatch")
+            elif not (_within(pointer, related) or _within(related, pointer)):
+                raise ValueError("Finding target mismatch")
+        if (not _same(_get(baseline, pointer), change["before"])
+                or not _same(_get(candidate, pointer), change["after"])
+                or _same(change["before"], change["after"])):
+            raise ValueError("Change before/after mismatch or no-op")
+        parts = _pointer(pointer)
+        parent = journaled
+        for part in parts[:-1]:
+            parent = parent[int(part)] if isinstance(parent, list) else parent[part]
+        parent[int(parts[-1]) if isinstance(parent, list) else parts[-1]] = copy.deepcopy(change["after"])
+        canonical_changes.append({**change, "target": {"kind": kind, "pointer": pointer}})
+    if not _same(journaled, candidate):
+        raise ValueError("Unjournaled baseline-to-candidate diff")
+    validation = validate_document(worker_path, header["page_no"], run, image_base=logical)
+    if (set(validation) != {"errors", "findings"} or any(type(validation[k]) is not list for k in validation)
+            or validation["errors"] or validation["findings"]):
+        raise ValueError(f"Candidate native validation failed: {validation}")
+    images = image_index(run, candidate, logical, output_dir=directory / "images")
+    if any(not item["integrity_verified"] or not item["portable"] for item in images["occurrences"]):
+        raise ValueError("Candidate has invalid/nonportable images")
+    old_images = {item["pointer"]: item for item in view["images"]["occurrences"]}
+    new_images = {item["pointer"]: item for item in images["occurrences"]}
+    for pointer in old_images.keys() | new_images.keys():
+        old, new = old_images.get(pointer), new_images.get(pointer)
+        if old is not None and new is not None and old["sha256"] == new["sha256"]:
+            continue
+        # An image replacement/addition/removal must itself be explicitly journaled,
+        # not merely swept into a larger table or document restructuring.
+        if not any(change["target"]["pointer"] in (pointer, pointer + "/uri") for change in canonical_changes):
+            raise ValueError("Image bytes changed without specific source-verified image change")
+    digest = hashlib.sha256(candidate_bytes).hexdigest()
+    old_corrections = b"" if header["corrections_path"] is None else _path(run, header["corrections_path"]).read_bytes()
+    audit = {"source_sha256": header["source_sha256"], "raw_sha256": header["raw_sha256"],
+             "baseline_sha256": header["native_sha256"], "candidate_sha256": digest,
+             "previous_corrections_sha256": header["corrections_sha256"],
+             "recheck_report_path": (directory / "recheck-report.json").relative_to(run).as_posix(),
+             "changes": canonical_changes}
+    corrections = old_corrections + b"\n\n## Source-verified EN candidate (pending independent recheck)\n\n```json\n" + _json(audit).encode() + b"\n```\n"
+    canonical_path = directory / "candidate.json"
+    if canonical_path == worker_path:
+        raise ValueError("Coordinator candidate copy must be separate from worker output")
+    corrections_path = directory / "corrections.md"
+    record = {"kind": "native-en-candidate-record", "schema_version": 1,
+              "page_no": header["page_no"], "job": job, "attempt": attempt,
+              "packet_id": header["packet_id"], "revision_id": header["revision_id"],
+              "candidate_path": canonical_path.relative_to(run).as_posix(), "candidate_sha256": digest,
+              "baseline_path": header["native_path"], "baseline_sha256": header["native_sha256"],
+              "corrections_path": corrections_path.relative_to(run).as_posix(),
+              "corrections_sha256": hashlib.sha256(corrections).hexdigest(),
+              "preparer_worker_id": preparer_worker_id, "changes": canonical_changes,
+              "findings": findings, "evidence": view["evidence"], "validation": validation,
+              "images": images, "snapshot": view["snapshot"], "audit": audit}
+    # Recheck dependencies once more before publishing any coordinator authority.
+    _fresh(run, view)
+    if worker_path.read_bytes() != candidate_bytes:
+        raise ValueError("Candidate bytes changed during validation")
+    for relative, expected_hash in images["files"].items():
+        if sha256(_path(run, relative)) != expected_hash:
+            raise ValueError("Stale candidate image resource")
+    outputs = ((canonical_path, candidate_bytes), (corrections_path, corrections),
+               (directory / "candidate-record.json", (_json(record) + "\n").encode()))
+    for path, data in outputs:
+        if path.exists() and path.read_bytes() != data:
+            raise ValueError(f"Conflicting immutable candidate output: {path.name}")
+    for path, data in outputs:
+        _publish(path, data)
+    return record

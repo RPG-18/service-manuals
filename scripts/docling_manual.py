@@ -198,10 +198,16 @@ def _image_bytes(uri: str, document_path: Path, run: Path) -> bytes | Path:
     parsed = urlsplit(uri)
     if parsed.scheme or parsed.netloc or parsed.query or parsed.fragment:
         raise ValueError(f"Nonportable image URI: {uri!r}")
-    relative = Path(unquote(parsed.path))
+    if re.search(r"%(?![0-9a-fA-F]{2})", parsed.path):
+        raise ValueError("Malformed image URI escape")
+    decoded = unquote(parsed.path, encoding="utf-8", errors="strict")
+    if "\x00" in decoded or "\\" in decoded:
+        raise ValueError("Invalid image URI path")
+    relative = Path(decoded)
     if relative.is_absolute():
         raise ValueError(f"Absolute image URI: {uri!r}")
-    image_path = _inside(run, document_path.parent / relative)
+    candidate = document_path.parent / relative
+    image_path = _relative_file(run, candidate.relative_to(run).as_posix())
     if not image_path.is_file():
         raise FileNotFoundError(f"Missing image: {image_path}")
     return image_path
@@ -257,8 +263,9 @@ def _check_images(payload: Any, path: Path, run: Path, *, image_encoding: dict |
     return errors
 
 
-def validate_document(path: Path, page_no: int, run: Path, *, manifest: dict | None = None) -> dict:
-    """Separate native integrity errors from extraction-quality findings."""
+def validate_document(path: Path, page_no: int, run: Path, *, manifest: dict | None = None,
+                      image_base: Path | None = None) -> dict:
+    """Validate native bytes, optionally resolving images at their future path."""
     errors: list[str] = []
     findings: list[str] = []
     try:
@@ -268,6 +275,8 @@ def validate_document(path: Path, page_no: int, run: Path, *, manifest: dict | N
             source_raster_name(manifest)
             encoding = manifest.get("image_encoding")
         path = _inside(run, Path(path))
+        logical_path = path if image_base is None else _relative_file(
+            run, Path(image_base).relative_to(run).as_posix())
         payload = read_json(path)
         document = DoclingDocument.model_validate(payload)
     except Exception as exc:
@@ -309,7 +318,7 @@ def validate_document(path: Path, page_no: int, run: Path, *, manifest: dict | N
                 errors.append(f"{pointer}: nonfinite bounding box")
             elif value["r"] < value["l"]:
                 errors.append(f"{pointer}: reversed horizontal bounding box")
-    errors.extend(_check_images(payload, path, run, image_encoding=encoding))
+    errors.extend(_check_images(payload, logical_path, run, image_encoding=encoding))
     for key, page in document.pages.items():
         if page.image is None:
             errors.append(f"/pages/{key}: missing page image")
@@ -1097,6 +1106,8 @@ def verify(run: Path, stage: str = "all", pages_spec: str | None = None) -> int:
             # A reviewed derivative must close native structure findings, not just
             # relabel the original conversion as successful.
             page_errors.extend(f"EN unresolved structure: {value}" for value in checks["findings"])
+            from scripts.manual_en import review_errors as en_review_errors
+            page_errors.extend(en_review_errors(run, manifest, entry))
             page_errors.extend(_review_errors(run, entry, stage))
             if stage in ("ru", "all"):
                 checks = validate_document(page_dir / "ru.json", n, run)
@@ -1306,6 +1317,9 @@ def crop_region(
     padding: int = 24,
     scale: float = 2.0,
 ) -> int:
+    from scripts.manual_crop_geometry import canonical_top_box, raster_box
+    if coord_origin not in {"TOPLEFT", "BOTTOMLEFT"}:
+        raise ValueError("Unknown coordinate origin")
     if (ref is None) == (bbox is None):
         raise ValueError("Specify exactly one of --ref or --bbox")
     if padding < 0 or scale <= 0 or not math.isfinite(scale):
@@ -1350,25 +1364,12 @@ def crop_region(
         parts = [float(x.strip()) for x in bbox.split(",")]
         if len(parts) != 4 or any(not math.isfinite(x) for x in parts):
             raise ValueError(f"Invalid bbox: {bbox!r}")
-        l, t, r, b = parts
-        if coord_origin == "TOPLEFT":
-            box = [l, t, r, b]
-        else:
-            h = size["height"]
-            box = [l, h - t, r, h - b]
-    x0, x1 = min(box[0], box[2]), max(box[0], box[2])
-    y0, y1 = min(box[1], box[3]), max(box[1], box[3])
+        box = canonical_top_box(parts, coord_origin, size["height"], normalize=True)
+    box = canonical_top_box(box, "TOPLEFT", size["height"], normalize=True)
     raster_path = _relative_file(run, f"pages/page-{page_no:04d}/{source_raster_name(manifest)}")
     with Image.open(raster_path) as image:
         image.load()
-        px_x = image.width / size["width"]
-        px_y = image.height / size["height"]
-        left = max(0, int(math.floor(x0 * px_x)) - padding)
-        top = max(0, int(math.floor(y0 * px_y)) - padding)
-        right = min(image.width, int(math.ceil(x1 * px_x)) + padding)
-        bottom = min(image.height, int(math.ceil(y1 * px_y)) + padding)
-        if right <= left or bottom <= top:
-            raise ValueError("Empty crop box")
+        left, top, right, bottom = raster_box(box, size, image.size, padding)
         cropped = image.crop((left, top, right, bottom))
         if scale != 1.0:
             cropped = cropped.resize(
