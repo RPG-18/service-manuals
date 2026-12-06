@@ -129,6 +129,47 @@ class PipelineTests(PacketFixture, unittest.TestCase):
         self.save()
         return asset
 
+    def test_prepared_review_rejects_changed_inputs_before_publication(self):
+        self.setup_queue()
+        self.queue('1')
+        self.postedit(self.dispatch(agents=0)[0])
+        prepare = packet.prepare_review_batches
+        directory = self.directory(1)
+        paths = (directory / 'en.json', directory / 'ru.json', directory / 'translation.json',
+                 directory / 'coverage.json', directory / 'review.md', self.run / 'manifest.json')
+        for path in paths:
+            with self.subTest(path=path.name):
+                original = path.read_bytes()
+                stat = path.stat()
+                if path.name == 'manifest.json':
+                    # Preserve length and leave every content hash unchanged.
+                    changed = original.replace(b'"critical_open": 0', b'"critical_open": 1', 1)
+                else:
+                    changed = bytes([original[0] ^ 1]) + original[1:]
+                self.assertNotEqual(changed, original)
+                self.assertEqual(len(changed), len(original))
+
+                def prepare_then_change(args):
+                    plan, prepared = prepare(args)
+                    path.write_bytes(changed)
+                    os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+                    return plan, prepared
+
+                try:
+                    with patch.object(packet, 'prepare_review_batches', side_effect=prepare_then_change):
+                        self.assertEqual(self.dispatch(api=0), [])
+                    self.assertFalse(any(j['kind'] == 'review' for j in self.state()['jobs']))
+                    self.assertTrue(self.state()['pages']['1']['diagnostics'])
+                finally:
+                    path.write_bytes(original)
+                    os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+        review, = self.dispatch(api=0)
+        self.write_reply(review)
+        report = directory / 'review.md'
+        report.write_bytes(report.read_bytes() + b'\n')
+        with self.assertRaisesRegex(ValueError, 'review report is absent or stale'):
+            pipeline.accept(self.selected(review))
+
     def test_refresh_rechecks_changed_inputs_between_calls(self):
         self.setup_queue()
         en = self.directory(1) / 'en.json'
