@@ -163,9 +163,13 @@ def fixture(source, pages):
         if entry.get('extraction_review_path'):
             en_report = entry['extraction_review_path']
             evidence[inside(source, en_report)] = entry['extraction_review_sha256']
-            en_snapshot = read(regular(inside(source, en_report)))['snapshot']
+            en_review = read(regular(inside(source, en_report)))
+            en_snapshot = en_review['snapshot']
             selected.add(en_report)
             selected.update(rel for rel in en_snapshot['files'] if inside(source, rel).exists())
+            for item in en_review['chain']:
+                evidence[inside(source, item['path'])] = item['sha256']
+                selected.add(item['path'])
             for context in en_snapshot['entries']:
                 selected.add(manifest['pages'][context]['raw_attempt'] + '/result.json')
         for name in ('en', 'ru'):

@@ -883,11 +883,15 @@ def attempt_inputs(run, job, attempt):
 def attach(args):
     require(all(isinstance(getattr(args, k), str) and getattr(args, k).strip() for k in ('worker_id', 'actor_id')),
             'Worker and actor identities must not be empty')
+    terminal_sha256 = getattr(args, 'omp_terminal_sha256', None)
+    if terminal_sha256 is not None:
+        require(isinstance(terminal_sha256, str) and re.fullmatch(r'[0-9a-f]{64}', terminal_sha256),
+                'Expected a SHA-256 digest for the omp terminal receipt')
     with coordinator(args) as (run, state, manifest):
         job, attempt = selected(state, args)
         require(job['state'] == 'claimed', 'Only a claimed attempt can attach')
         require(all(state['pages'][str(p)]['job_id'] == job['id'] for p in job['pages']), 'Job no longer owns targets')
-        attempt_inputs(run, job, attempt)
+        directory, _ = attempt_inputs(run, job, attempt)
         expected = REVIEWER if job['kind'] == 'review' else TRANSLATOR if job['kind'] == 'draft' else None
         if job['kind'] in {'en_review', 'en_recheck'}:
             expected = en_queue.VERIFIER
@@ -900,8 +904,16 @@ def attach(args):
             require(args.worker_id not in editors, 'Reviewer must be a separate worker from every editor')
         require(attempt['worker_id'] in (None, args.worker_id) and attempt['actor_id'] in (None, args.actor_id),
                 'Attempt is attached to another identity')
+        if terminal_sha256 is not None:
+            require(job['kind'] != 'draft', 'Draft workers cannot bind an inline task receipt')
+            require(attempt['worker_id'] is None or attempt.get('omp_terminal_sha256') == terminal_sha256,
+                    'Attempt is attached without this omp terminal receipt')
+            receipt = path_for(run, relative(run, directory / 'omp-terminal.json'))
+            require(digest(receipt) == terminal_sha256, 'Omp terminal receipt hash mismatch')
         if attempt['worker_id'] is None:
             attempt.update(worker_id=args.worker_id, actor_id=args.actor_id, attached_at=now())
+            if terminal_sha256 is not None:
+                attempt['omp_terminal_sha256'] = terminal_sha256
             save(run, state)
         return attempt
 
@@ -1683,6 +1695,7 @@ def main(argv=None):
         if name == 'attach':
             command.add_argument('--worker-id', required=True)
             command.add_argument('--actor-id', required=True)
+            command.add_argument('--omp-terminal-sha256')
         if name in {'fail', 'retry'}:
             command.add_argument('--worker-stopped', action='store_true', required=True)
             command.add_argument('--reason', required=True)

@@ -78,7 +78,7 @@ def _bridge_terminal(item, *, inline=False):
 
 
 class ManualPipelineBridge:
-    def __init__(self, tool, *, run, owner):
+    def __init__(self, tool, *, run, owner, shell=None):
         _bridge_require(isinstance(owner, str) and bool(owner.strip()), 'Expected nonempty pipeline owner')
         self.tool = tool
         self.run = Path(run).absolute()
@@ -86,20 +86,19 @@ class ManualPipelineBridge:
         self.python = Path('.venv/bin/python').absolute()
         self.workers = {}  # Actual runtime ID -> (job, attempt, kind), observed model, inline terminal result.
         self._busy = False
+        self.shell = shell if shell is not None else globals().get('sh')
 
     async def _cli(self, action, *argv):
         with TemporaryDirectory(prefix='manual-pipeline-cli-') as temporary:
             out, err, status = (Path(temporary) / name for name in ('out', 'err', 'status'))
             command = shlex.join([str(self.python), '-B', '-m', 'scripts.manual_pipeline', action,
                                   '--run', str(self.run), *map(str, argv)])
-            # Bash text may contain timing notes or spill. Only the CLI is the
-            # producer of JSON; the final marker proves the shell observed exit.
-            result = await self.tool.bash(dict(i=f'Running pipeline {action}', pty=False, **{'async': False},
-                command=f'{command} > {shlex.quote(str(out))} 2> {shlex.quote(str(err))}; '
-                        f'printf "%s\\n" "$?" > {shlex.quote(str(status))}'))
-            details = result.get('details', {})
-            if (not status.is_file() or details.get('async') or result.get('isError')
-                    or any(details.get(key) for key in ('aborted', 'interrupted', 'timedOut'))):
+            # eval's sh never auto-backgrounds. Files keep JSON IPC independent
+            # of shell text; the marker confirms the command's terminal exit.
+            _bridge_require(self.shell is not None, 'Expected eval sh helper or injected shell')
+            self.shell(f'{command} > {shlex.quote(str(out))} 2> {shlex.quote(str(err))}; '
+                       f'printf "%s\\n" "$?" > {shlex.quote(str(status))}')
+            if not status.is_file():
                 raise RuntimeError(f'{action}: no confirmed CLI exit; inspect canonical state before recovery')
             if status.read_text().strip() != '0':
                 raise RuntimeError(f'{action}: {err.read_text().strip() or "CLI rejected operation"}')
@@ -107,8 +106,9 @@ class ManualPipelineBridge:
             _bridge_require(isinstance(document, dict), f'{action}: unsupported CLI response')
             return document
 
-    def _claims(self, ids):
-        state = _bridge_read(self.run / 'pipeline/state.json')
+    def _claims(self, ids, *, state=None):
+        if state is None:
+            state = _bridge_read(self.run / 'pipeline/state.json')
         found = {worker: [] for worker in ids}
         known = {(key[0], key[1]): worker for worker, (key, _, _) in self.workers.items() if worker in found}
         for job in state['jobs']:
@@ -130,12 +130,15 @@ class ManualPipelineBridge:
                                 f'{worker}: conflicting runtime mapping')
         return {worker: matches[0] for worker, matches in found.items()}
 
-    async def _attach(self, worker, key, actor):
+    async def _attach(self, worker, key, actor, terminal_sha256=None):
         job, attempt, _ = key
+        receipt_args = ('--omp-terminal-sha256', terminal_sha256) if terminal_sha256 is not None else ()
         result = await self._cli('attach', '--job', job, '--attempt', attempt,
-                                 '--worker-id', worker, '--actor-id', actor)
+                                 '--worker-id', worker, '--actor-id', actor, *receipt_args)
         _bridge_require(result.get('worker_id') == worker and result.get('actor_id') == actor
-                        and result.get('number') == attempt, 'Unexpected attach receipt; do not respawn')
+                        and result.get('number') == attempt
+                        and (terminal_sha256 is None or result.get('omp_terminal_sha256') == terminal_sha256),
+                        'Unexpected attach receipt; do not respawn')
 
     def _terminal_path(self, attempt):
         return self.run / attempt['directory'] / 'omp-terminal.json'
@@ -149,18 +152,24 @@ class ManualPipelineBridge:
         receipt = dict(self._terminal_identity(worker, job, attempt), actor_id=actor,
                        terminal=dict(inline, resolvedModelIdentity=actor))
         path = self._terminal_path(attempt)
+        data = (json.dumps(receipt, sort_keys=True) + '\n').encode('utf-8')
         try:
-            with path.open('x', encoding='utf-8') as stream:
-                json.dump(receipt, stream, sort_keys=True)
-                stream.write('\n')
+            with path.open('xb') as stream:
+                stream.write(data)
         except FileExistsError:
-            _bridge_require(_bridge_read(path) == receipt, f'{worker}: conflicting terminal receipt')
+            _bridge_require(path.read_bytes() == data, f'{worker}: conflicting terminal receipt')
+        # Authenticate our own serialization, not a later read of mutable output.
+        return hashlib.sha256(data).hexdigest()
 
     def _load_terminal(self, worker, job, attempt):
-        path = self._terminal_path(attempt)
-        if not path.exists():
+        anchor = attempt.get('omp_terminal_sha256')
+        if anchor is None:
             return None
-        receipt = _bridge_read(path)
+        path = self._terminal_path(attempt)
+        data = path.read_bytes()
+        _bridge_require(hashlib.sha256(data).hexdigest() == anchor,
+                        f'{worker}: terminal receipt digest mismatch')
+        receipt = json.loads(data)
         identity = self._terminal_identity(worker, job, attempt)
         _bridge_require(isinstance(receipt, dict) and
                         all(receipt.get(key) == value for key, value in identity.items()),
@@ -174,42 +183,51 @@ class ManualPipelineBridge:
         return inline
 
     async def _events(self, ids):
-        events, deferred, attach = [], {}, []
-        for worker, (job, attempt) in self._claims(ids).items() if ids else ():
-            key = (job['id'], attempt['number'], job['kind'])
-            _, observed_model, inline = self.workers.get(worker, (None, None, None))
-            draft = job['kind'] == 'draft'
-            if inline is None and not draft:
-                inline = self._load_terminal(worker, job, attempt)
-            if inline is None:
-                result = await self.tool.read(dict(i='Reading notified runtime worker', path=f'proc://{worker}'))
-                item = result.get('details', {}).get('proc', {}).get('job')
-                _bridge_require(isinstance(item, dict) and item.get('id') == worker
-                                and item.get('type') == ('bash' if draft else 'task'),
-                                f'{worker}: no matching structured runtime snapshot')
-                terminal = _bridge_terminal(item)
-            else:
-                item = inline
-                terminal = _bridge_terminal(item, inline=True)
-            if terminal is None:
-                deferred[worker] = 'Runtime worker has not settled'
-                continue
-            if draft:
-                actor = _bridge_read(self.run / attempt['directory'] / 'assignment.json')['actor']
-            else:
-                model = _bridge_model(item)
-                _bridge_require(model is None or observed_model in (None, model), f'{worker}: runtime model changed')
-                actor = model or observed_model
-                if actor is None:
-                    deferred[worker] = 'Runtime did not report a resolved model identity'
+        events, deferred = [], {}
+        try:
+            state = _bridge_read(self.run / 'pipeline/state.json')
+        except Exception as error:
+            return events, {worker: str(error) for worker in ids}
+        for worker in ids:
+            try:
+                job, attempt = self._claims([worker], state=state)[worker]
+                key = (job['id'], attempt['number'], job['kind'])
+                _, observed_model, inline = self.workers.get(worker, (None, None, None))
+                draft = job['kind'] == 'draft'
+                if inline is None and not draft:
+                    inline = self._load_terminal(worker, job, attempt)
+                if inline is None:
+                    result = await self.tool.read(dict(i='Reading notified runtime worker', path=f'proc://{worker}'))
+                    item = result.get('details', {}).get('proc', {}).get('job')
+                    _bridge_require(isinstance(item, dict) and item.get('id') == worker
+                                    and item.get('type') == ('bash' if draft else 'task'),
+                                    f'{worker}: no matching structured runtime snapshot')
+                    terminal = _bridge_terminal(item)
+                else:
+                    item = inline
+                    terminal = _bridge_terminal(item, inline=True)
+                if terminal is None:
+                    deferred[worker] = 'Runtime worker has not settled'
                     continue
-            if attempt.get('worker_id') is None:
-                attach.append((worker, key, actor))
-            else:
-                _bridge_require(attempt.get('actor_id') == actor, f'{worker}: runtime actor does not match attach')
-            events.append(dict(job=key[0], attempt=key[1], worker_id=worker, **terminal))
-        for worker, key, actor in attach:
-            await self._attach(worker, key, actor)
+                if draft:
+                    actor = _bridge_read(self.run / attempt['directory'] / 'assignment.json')['actor']
+                else:
+                    model = _bridge_model(item)
+                    _bridge_require(model is None or observed_model in (None, model), f'{worker}: runtime model changed')
+                    actor = model or observed_model
+                    if actor is None:
+                        deferred[worker] = 'Runtime did not report a resolved model identity'
+                        continue
+                if attempt.get('worker_id') is not None:
+                    _bridge_require(attempt.get('actor_id') == actor, f'{worker}: runtime actor does not match attach')
+                if attempt.get('worker_id') is None or (inline is not None and
+                                                        attempt.get('omp_terminal_sha256') is None):
+                    digest = self._save_terminal(worker, actor, inline) if inline is not None else None
+                    await self._attach(worker, key, actor, digest)
+                events.append(dict(job=key[0], attempt=key[1], worker_id=worker, **terminal))
+            except Exception as error:
+                # Cancellation is a BaseException and must propagate.
+                deferred[worker] = str(error)
         return events, deferred
 
     def _name(self, assignment):
@@ -243,58 +261,89 @@ class ManualPipelineBridge:
         self.workers[worker] = (key, model, inline)
         return dict(worker_id=worker, job=key[0], attempt=key[1], kind=key[2])
 
-    async def _spawn_tasks(self, assignments):
+    async def _spawn_tasks(self, assignments, launch_errors):
         result = await self.tool.task(dict(i='Starting assigned agent batch', context=_PIPELINE_CONTEXT,
                                            tasks=[self._task_item(a) for a in assignments]))
+        errors = launch_errors
+
+        def reject(error, index=None):
+            diagnostic = dict(phase='task-launch', error=str(error))
+            if index is None:
+                diagnostic['jobs'] = [a['job'] for a in assignments]
+            else:
+                diagnostic.update(job=assignments[index]['job'], attempt=assignments[index]['attempt'])
+            errors.append(diagnostic)
+
         details = result.get('details', {})
-        per_index = {}
+        per_index, ambiguous = {}, set()
+        worker_claims = {}
         for field in ('progress', 'results'):
             items = details.get(field, [])
-            _bridge_require(isinstance(items, list), 'Unsupported task response; claims remain reserved')
-            seen = set()
+            if not isinstance(items, list):
+                reject('Unsupported task response; claims remain reserved')
+                continue
             for item in items:
                 index = item.get('index') if isinstance(item, dict) else None
-                _bridge_require(type(index) is int and 0 <= index < len(assignments) and index not in seen
-                                and _bridge_id(item.get('id')), 'Ambiguous task batch identity; claims remain reserved')
-                seen.add(index)
-                per_index.setdefault(index, {})[field] = item
-        background_ids = {slots['progress']['id'] for slots in per_index.values() if 'results' not in slots}
-        if background_ids:
-            handle = details.get('async')
-            _bridge_require(isinstance(handle, dict) and handle.get('type') == 'task'
-                            and handle.get('jobId') in background_ids,
-                            'No confirmed task batch handle; claims remain reserved')
+                worker = item.get('id') if isinstance(item, dict) else None
+                if _bridge_id(worker):
+                    worker_claims.setdefault(worker, set()).add(index if type(index) is int else None)
+                if type(index) is not int or not 0 <= index < len(assignments):
+                    reject('Ambiguous task batch identity; claims remain reserved')
+                    continue
+                slots = per_index.setdefault(index, {})
+                if field in slots or not _bridge_id(item.get('id')):
+                    ambiguous.add(index)
+                    reject('Ambiguous task batch identity; claim remains reserved', index)
+                slots[field] = item
+        background_ids = {slots['progress']['id'] for index, slots in per_index.items()
+                          if index not in ambiguous and 'results' not in slots}
+        handle = details.get('async')
+        background_confirmed = (isinstance(handle, dict) and handle.get('type') == 'task'
+                                and handle.get('jobId') in background_ids)
         bindings = []
-        for index, slots in per_index.items():
-            progress, inline = slots.get('progress'), slots.get('results')
-            item = inline if inline is not None else progress
-            assignment = assignments[index]
-            _bridge_require(item.get('agent') == assignment['actor'] and
-                            (progress is None or progress['id'] == item['id']),
-                            'Conflicting task batch identity; claims remain reserved')
-            model = _bridge_model(item)
-            if inline is not None:
-                _bridge_terminal(inline, inline=True)
-                if progress is not None:
-                    previous = _bridge_model(progress)
-                    _bridge_require(model is None or previous in (None, model), 'Conflicting task model identity')
-                    model = model or previous
-                # Keep only lifecycle fields, not another copy of model output.
-                inline = {k: inline[k] for k in ('exitCode', 'aborted', 'resolvedModelIdentity', 'settledAtMs')
-                          if k in inline} | {'error': bool(inline.get('error'))}
-            bindings.append((item['id'], assignment, model, inline))
-        ids = {w for w, _, _, _ in bindings}
-        _bridge_require(len(ids) == len(bindings) and not ids.intersection(self.workers),
-                        'Duplicate task batch IDs; claims remain reserved')
-        spawned = [self._remember(*binding) for binding in bindings]
-        # Preserve every unambiguous link even if a later attach fails.
-        for worker, _, actor, terminal in bindings:
+        for index, assignment in enumerate(assignments):
+            if index in ambiguous:
+                continue
+            slots = per_index.get(index)
+            if not slots:
+                reject('Missing per-worker task identity; claim remains reserved', index)
+                continue
+            try:
+                progress, inline = slots.get('progress'), slots.get('results')
+                item = inline if inline is not None else progress
+                _bridge_require(inline is not None or background_confirmed,
+                                'No confirmed task batch handle; claim remains reserved')
+                _bridge_require(item.get('agent') == assignment['actor'] and
+                                (progress is None or progress['id'] == item['id']),
+                                'Conflicting task batch identity; claim remains reserved')
+                model = _bridge_model(item)
+                if inline is not None:
+                    _bridge_terminal(inline, inline=True)
+                    if progress is not None:
+                        previous = _bridge_model(progress)
+                        _bridge_require(model is None or previous in (None, model), 'Conflicting task model identity')
+                        model = model or previous
+                    # Keep lifecycle evidence, never another copy of model output.
+                    inline = {k: inline[k] for k in ('exitCode', 'aborted', 'resolvedModelIdentity', 'settledAtMs')
+                              if k in inline} | {'error': bool(inline.get('error'))}
+                bindings.append((index, item['id'], assignment, model, inline))
+            except Exception as error:
+                reject(error, index)
+        confirmed = []
+        for index, worker, assignment, model, inline in bindings:
+            if len(worker_claims[worker]) != 1 or worker in self.workers:
+                reject('Duplicate task batch IDs; claim remains reserved', index)
+                continue
+            self._remember(worker, assignment, model, inline)
+            confirmed.append((index, worker, model, inline))
+        # An attach failure must not discard other confirmed inline receipts.
+        for index, worker, actor, terminal in confirmed:
             if actor is not None:
-                if terminal is not None:
-                    self._save_terminal(worker, actor, terminal)
-                await self._attach(worker, self.workers[worker][0], actor)
-        _bridge_require(len(per_index) == len(assignments), 'Missing per-worker task identity; claims remain reserved')
-        return spawned, [worker for worker, _, _, inline in bindings if inline is not None]
+                try:
+                    digest = self._save_terminal(worker, actor, terminal) if terminal is not None else None
+                    await self._attach(worker, self.workers[worker][0], actor, digest)
+                except Exception as error:
+                    reject(error, index)
 
     async def _spawn_draft(self, assignment):
         argv = assignment['argv']
@@ -338,11 +387,24 @@ class ManualPipelineBridge:
                             a['kind'] in _PIPELINE_TASKS and a['actor'] == _PIPELINE_ROLES.get(a['kind'], 'task'))
                             for a in assignments), 'Unsupported assignment or owner; claims remain reserved')
             agents = [a for a in assignments if a['kind'] != 'draft']
-            spawned, inline = await self._spawn_tasks(agents) if agents else ([], [])
+            previous = set(self.workers)
+            launch_errors = []
+            if agents:
+                try:
+                    await self._spawn_tasks(agents, launch_errors)
+                except Exception as error:
+                    launch_errors.append(dict(phase='task-launch', jobs=[a['job'] for a in agents], error=str(error)))
             for assignment in assignments:
                 if assignment['kind'] == 'draft':
-                    spawned.append(await self._spawn_draft(assignment))
+                    try:
+                        await self._spawn_draft(assignment)
+                    except Exception as error:
+                        launch_errors.append(dict(phase='draft-launch', job=assignment['job'],
+                                                  attempt=assignment['attempt'], error=str(error)))
+            spawned = [dict(worker_id=worker, job=key[0], attempt=key[1], kind=key[2])
+                       for worker, (key, _, _) in self.workers.items() if worker not in previous]
+            inline = [item['worker_id'] for item in spawned if self.workers[item['worker_id']][2] is not None]
             return dict(collections=result.get('collections', []), errors=result.get('errors', []),
-                        deferred=deferred, spawned=spawned, completed_inline=inline)
+                        launch_errors=launch_errors, deferred=deferred, spawned=spawned, completed_inline=inline)
         finally:
             self._busy = False
