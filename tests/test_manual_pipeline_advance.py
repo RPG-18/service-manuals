@@ -4,6 +4,10 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
+from PIL import Image
+from docling_core.types.doc import BoundingBox, DoclingDocument, ImageRef, ProvenanceItem
+
+from scripts import manual_en as en
 from scripts import manual_pipeline as pipeline
 from scripts import manual_pipeline_events as events
 from scripts.docling_manual import atomic_json, sha256
@@ -397,3 +401,86 @@ class AdvanceTests(EnPipelineFixture, unittest.TestCase):
         self.assertEqual({name: (history / name).read_bytes() for name in ru_before}, ru_before)
         self.assertEqual(self.entry()['extraction_review'], 'verified')
         self.assertFalse((self.directory(1) / 'ru.json').exists())
+
+    def test_inspected_unreadable_source_completes_coverage_without_verification(self):
+        for kind in ('field', 'region'):
+            with self.subTest(kind=kind):
+                fixture = AdvanceTests()
+                fixture.setUp()
+                self.addCleanup(fixture.doCleanups)
+                assignment, = fixture.start(1)
+                finding = fixture.finding(assignment, kind=kind, category='unreadable')
+                fixture.write_review(assignment, findings=[finding])
+                result = fixture.advance([fixture.event(assignment)], api=1)
+                self.assertEqual(result['collections'][0]['result']['outcome'], 'source_blocked')
+                entry = fixture.entry()
+                report = load_json(fixture.run / entry['extraction_review_path'])
+                self.assertTrue(report['complete'])
+                self.assertEqual(report['coverage'], fixture.view(assignment)['scope'])
+                self.assertEqual(report['findings'], [finding])
+                self.assertEqual(entry['extraction_review'], 'blocked')
+                manifest = load_json(fixture.run / 'manifest.json')
+                self.assertTrue(en.review_errors(fixture.run, manifest, entry))
+                ru_errors = en.review_errors(fixture.run, manifest, entry, allow_pointer_blocked=True)
+                if kind == 'field':
+                    self.assertEqual(ru_errors, [])
+                    self.assertEqual(entry['source_blocked_pointers'],
+                                     {finding['target']['pointer']: finding['explanation']})
+                    self.assertEqual([item['kind'] for item in result['assignments']], ['draft'])
+                else:
+                    self.assertTrue(ru_errors)
+                    self.assertEqual(result['assignments'], [])
+                    self.assertEqual(fixture.state()['pages']['1']['phase'], 'en_source_blocked')
+
+    def test_shifted_optional_image_candidate_does_not_hold_other_completion(self):
+        self.pending(1, keep_en=True)
+        self.pending(2)
+        en_path = self.directory(1) / 'en.json'
+        document = DoclingDocument.model_validate(load_json(en_path))
+        owner_index = len(document.pictures)
+        document.add_picture(prov=ProvenanceItem(
+            page_no=1, bbox=BoundingBox(l=10, t=90, r=90, b=10), charspan=(0, 0)))
+        atomic_json(en_path, document.export_to_dict())
+        pipeline.init(self.args())
+        self.queue('1-2')
+        assignments = {item['pages'][0]: item for item in self.dispatch()}
+        owner = self.finding(assignments[1], kind='object', pointer=f'#/pictures/{owner_index}')
+        insertion = dict(self.finding(assignments[1], kind='region'), id='insert')
+        self.write_review(assignments[1], findings=[owner, insertion])
+        self.accept(assignments[1])
+        preparer, = self.dispatch(agents=1)
+        self.attach(preparer, 'preparer')
+        view = self.view(preparer)
+        baseline = load_json(self.run / view['header']['native_path'])
+        document = DoclingDocument.model_validate(baseline)
+        document.pictures[owner_index].image = ImageRef.from_pil(Image.new('RGB', (8, 8), 'blue'), dpi=72)
+        document.add_picture(image=ImageRef.from_pil(Image.new('RGB', (8, 8), 'red'), dpi=72),
+                             prov=ProvenanceItem(page_no=1, bbox=BoundingBox(l=0, t=100, r=100, b=0),
+                                                 charspan=(0, 0)))
+        candidate = document.export_to_dict()
+        inserted = candidate['pictures'].pop()
+        candidate['pictures'].insert(owner_index, inserted)
+        for index, picture in enumerate(candidate['pictures']):
+            picture['self_ref'] = '#/pictures/' + str(index)
+        output = Path(preparer['candidate_path'])
+        atomic_json(output, candidate)
+        changes = [
+            dict(target=dict(kind='object', pointer='/' + key), before=baseline[key], after=candidate[key],
+                 basis='source_verified', source_region=view['scope']['source_to_native'][0],
+                 evidence_ids=owner['evidence_ids'], explanation='Synthetic insertion and image restoration',
+                 finding_ids=[owner['id'], insertion['id']] if key == 'pictures' else [insertion['id']])
+            for key in ('pictures', 'body')]
+        atomic_json(Path(preparer['reply_path']), dict(
+            kind='native-en-candidate', schema_version=1, job=preparer['job'], attempt=preparer['attempt'],
+            packet_id=view['header']['packet_id'], revision_id=view['header']['revision_id'], page_no=1,
+            candidate_path=output.relative_to(self.run).as_posix(), changes=changes))
+        self.write_review(assignments[2])
+        result = self.advance([dict(self.event(preparer), worker_id='preparer'), self.event(assignments[2])])
+        self.assertEqual([item['outcome'] for item in result['collections']], ['accepted', 'accepted'], result['errors'])
+        self.assertEqual(self.entry(2)['extraction_review'], 'verified')
+        checker, = self.dispatch(agents=1)
+        self.assertEqual(checker['kind'], 'en_recheck')
+        self.write_review(checker)
+        self.accept(checker)
+        self.assertEqual(self.entry(1)['extraction_review'], 'verified')
+        self.assertEqual(en_path.read_bytes(), output.read_bytes())

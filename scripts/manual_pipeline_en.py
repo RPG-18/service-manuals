@@ -128,6 +128,8 @@ def new_job(run, state, kind, pages, group, translator, **extra):
     kwargs['corrections_path'] = corrections
     view = en.build_packet(run, pages[0], kind, directory=root / 'native',
         context_pages=job['context_pages'], regions=job.get('regions'), **kwargs)
+    if job.get('ru_bindings_path'):
+        check_ru_before(run, job['ru_bindings_path'], job['ru_bindings_sha256'], view)
     durable_mkdir(root)
     p.immutable(root / 'packet.json', view)
     p.immutable(root / 'snapshot.json', view['snapshot'])
@@ -137,7 +139,6 @@ def new_job(run, state, kind, pages, group, translator, **extra):
         if job.get(key):
             job['input_hashes'][job[key]] = sha256(p.path_for(run, job[key]))
     if job.get('ru_bindings_path'):
-        check_ru_before(run, job['ru_bindings_path'], job['ru_bindings_sha256'], view)
         job['input_hashes'][job['ru_bindings_path']] = job['ru_bindings_sha256']
     if view['candidate']:
         record = view['candidate']
@@ -188,6 +189,16 @@ def rereview(run, state, manifest, args, pages, context):
         group = next(g for g in state['groups'] if page in g['pages'])
         previous = next((j for j in state['jobs'] if j['id'] == record.get('job_id')), None)
         p.require(previous is None or previous['state'] not in p.ACTIVE, 'Stop previous EN attempt first')
+        original = {}
+        if previous is not None and previous['kind'] in KINDS and previous.get('ru_bindings_path'):
+            admitted = False
+            if previous['state'] == 'succeeded':
+                attempt = previous['attempts'][-1]
+                intent_path = p.path_for(run, attempt['directory']) / 'commit.json'
+                p.require(sha256(intent_path) == attempt['commit_sha256'], 'Changed previous EN intent')
+                admitted = p.read(intent_path)['outcome'] in {'verified', 'source_blocked'}
+            if not admitted:
+                original = {key: previous[key] for key in ('ru_bindings_path', 'ru_bindings_sha256')}
         if previous is not None and previous['state'] == 'ready':
             previous.update(state='cancelled', error='Explicit EN rereview')
         group['with_en'] = True
@@ -195,7 +206,7 @@ def rereview(run, state, manifest, args, pages, context):
             group.setdefault('en_regions', {})[str(page)] = regions[str(page)]
         job = new_job(run, state, 'en_review', [page], dict(group, context_pages=context), p.TRANSLATOR,
                       regions=regions.get(str(page), group.get('en_regions', {}).get(str(page))),
-                      rereview_reason=args.reason, predecessor=record.get('job_id'))
+                      rereview_reason=args.reason, predecessor=record.get('job_id'), **original)
         p.phases(state, job, 'en_review_ready')
         jobs.append(job['id'])
     p.save(run, state)

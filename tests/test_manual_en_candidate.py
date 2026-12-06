@@ -29,10 +29,11 @@ class CandidateTests(unittest.TestCase):
         self.worker = self.run / "jobs/one/candidate.json"
         self.record_dir = self.run / "records/one"
         self.source = self.root / "source.pdf"
-        synthetic_pdf(self.source, 1)
+        synthetic_pdf(self.source, 2)
         self.manifest = {"kind": "native-manual", "schema_version": 2,
                          **source_identity(self.source), **rules_identity(DEFAULT_RULES),
-                         "target_pages": [1], "pages": {"1": {"page_no": 1}}}
+                         "target_pages": [1, 2],
+                         "pages": {"1": {"page_no": 1}, "2": {"page_no": 2}}}
         save_rules_snapshot(self.run, DEFAULT_RULES, self.manifest)
         atomic_json(self.run / "manifest.json", self.manifest)
         image = Image.new("RGB", (8, 8), "white")
@@ -63,7 +64,7 @@ class CandidateTests(unittest.TestCase):
                      "scope": {"source_to_native": ["page"]}, "inventory": {"/texts/0/text": {}},
                      "objects": {"#/texts/0": self.baseline["texts"][0]}, "images": self.images,
                      "evidence": {"source": {"path": self.rel(self.raw), "sha256": sha256(self.raw)}},
-                     "snapshot": {"files": files, "entries": {"1": self.manifest["pages"]["1"]}, "resource_bindings": {},
+                     "snapshot": {"files": files, "entries": {"1": copy.deepcopy(self.manifest["pages"]["1"])}, "resource_bindings": {},
                                   "source_sha256": self.manifest["source_sha256"],
                                   "rules_sha256": self.manifest["translation_rules_sha256"]}}
         self.finding = {"id": "f1", "target": {"kind": "field", "pointer": "/texts/0/text"},
@@ -88,6 +89,304 @@ class CandidateTests(unittest.TestCase):
                                   job="j1", attempt=1, candidate_path=self.worker, record_dir=self.record_dir,
                                   preparer_worker_id="preparer",
                                   findings=[self.finding] if findings is None else findings)
+
+    def _save_baseline(self):
+        atomic_json(self.baseline_path, self.baseline)
+        digest = sha256(self.baseline_path)
+        self.view["header"]["native_sha256"] = digest
+        self.view["snapshot"]["files"][self.rel(self.baseline_path)] = digest
+        self.view["images"] = image_index(self.run, self.baseline, self.logical)
+
+    def _blocker_fixture(self):
+        document = DoclingDocument.model_validate(self.baseline)
+        document.add_text(label=DocItemLabel.TEXT, text="Bad", orig="Bad",
+                          prov=ProvenanceItem(page_no=1, bbox=BoundingBox(l=1, t=7, r=7, b=1),
+                                              charspan=(0, 3)))
+        self.baseline = document.export_to_dict()
+        self._save_baseline()
+        self.candidate = copy.deepcopy(self.baseline)
+        self.finding["target"] = {"kind": "region", "pointer": "page"}
+
+    def _array_journal(self, key):
+        self.reply["changes"] = [
+            {**self.change, "target": {"kind": "object", "pointer": "/" + key},
+             "before": self.baseline[key], "after": self.candidate[key]}]
+
+    def test_blocker_identity_rejects_same_text_provenance_swap(self):
+        self._blocker_fixture()
+        self.candidate["texts"].reverse()
+        for index, item in enumerate(self.candidate["texts"]):
+            item["self_ref"] = "#/texts/" + str(index)
+        self.candidate["texts"][1]["text"] = "New"
+        self._array_journal("texts")
+        for category in ("source_error", "unreadable"):
+            for kind, pointer in (("field", "/texts/0/text"), ("object", "#/texts/0")):
+                with self.subTest(category=category, kind=kind):
+                    blocked = {**self.finding, "id": "blocked", "category": category,
+                               "target": {"kind": kind, "pointer": pointer}}
+                    with self.assertRaisesRegex(ValueError, "source_error/unreadable"):
+                        self.accept(findings=[self.finding, blocked])
+
+    def test_blocker_identity_rejects_removal_and_ambiguous_duplicates(self):
+        self._blocker_fixture()
+        self.baseline["texts"][1] = copy.deepcopy(self.baseline["texts"][0])
+        self.baseline["texts"][1]["self_ref"] = "#/texts/1"
+        self._save_baseline()
+        for operation in ("remove", "ambiguous_edit"):
+            self.candidate = copy.deepcopy(self.baseline)
+            if operation == "remove":
+                self.candidate["texts"].pop()
+            else:
+                self.candidate["texts"][1]["text"] = "New"
+            self._array_journal("texts")
+            for category in ("source_error", "unreadable"):
+                with self.subTest(operation=operation, category=category):
+                    blocked = {**self.finding, "id": "blocked", "category": category,
+                               "target": {"kind": "field", "pointer": "/texts/0/text"}}
+                    with self.assertRaisesRegex(ValueError, "Ambiguous source_error/unreadable"):
+                        self.accept(findings=[self.finding, blocked])
+
+    def test_blocker_identity_allows_unrelated_field_and_array_append(self):
+        self._blocker_fixture()
+        self.candidate["texts"][1]["text"] = "New"
+        self.candidate["texts"][0]["orig"] = "Independent correction"
+        self._array_journal("texts")
+        blocked = {**self.finding, "id": "blocked", "category": "unreadable",
+                   "target": {"kind": "field", "pointer": "/texts/0/text"}}
+        record = self.accept(findings=[self.finding, blocked])
+        self.assertEqual(record["changes"][0]["after"][0]["text"], "Bad")
+
+    def _context_fixture(self):
+        context = self.run / "pages/page-0002/en.json"
+        payload = copy.deepcopy(self.baseline)
+        payload["pages"]["2"] = payload["pages"].pop("1")
+        payload["pages"]["2"]["page_no"] = 2
+        payload["pages"]["2"]["image"]["uri"] = "../page-0001/image.png"
+        for item in payload["texts"]:
+            for provenance in item["prov"]:
+                provenance["page_no"] = 2
+        atomic_json(context, payload)
+        self.manifest["pages"]["2"] = {"page_no": 2, "translation_review": "pending"}
+        self.view["snapshot"]["entries"]["2"] = copy.deepcopy(self.manifest["pages"]["2"])
+        self.view["snapshot"]["files"][self.rel(context)] = sha256(context)
+        atomic_json(self.run / "manifest.json", self.manifest)
+        return context
+
+    def test_context_ru_metadata_progress_does_not_stale_candidate(self):
+        self._context_fixture()
+        self.manifest["pages"]["2"].update(translation_review="verified", translation_status="complete")
+        atomic_json(self.run / "manifest.json", self.manifest)
+        self.assertEqual(self.accept()["validation"], {"errors": [], "findings": []})
+
+    def test_context_bytes_and_target_metadata_remain_strict(self):
+        context = self._context_fixture()
+        original = context.read_bytes()
+        context.write_bytes(original + b"\n")
+        with self.assertRaisesRegex(ValueError, "Stale input"):
+            self.accept()
+        context.write_bytes(original)
+        self.manifest["pages"]["1"]["translation_review"] = "verified"
+        atomic_json(self.run / "manifest.json", self.manifest)
+        with self.assertRaisesRegex(ValueError, "Stale page entry"):
+            self.accept()
+
+    def test_optional_picture_image_restoration_uses_explicit_owner_finding(self):
+        self._picture_edit("add")
+        complete = copy.deepcopy(self.baseline)
+        for absent in (False, True):
+            with self.subTest(absent=absent):
+                self.baseline = copy.deepcopy(complete)
+                if absent:
+                    self.baseline["pictures"][0].pop("image")
+                else:
+                    self.baseline["pictures"][0]["image"] = None
+                self._save_baseline()
+                self.candidate = copy.deepcopy(complete)
+                self.finding["target"] = {"kind": "object", "pointer": "#/pictures/0"}
+                self.reply["changes"] = [
+                    {**self.change, "target": {"kind": "object", "pointer": "/pictures/0"},
+                     "before": self.baseline["pictures"][0], "after": self.candidate["pictures"][0]}]
+                self.record_dir = self.run / ("records/absent" if absent else "records/null")
+                record = self.accept()
+                self.assertEqual(len(record["images"]["occurrences"]), 3)
+
+    def test_compound_array_image_repair_requires_selected_retained_owner_finding(self):
+        self._picture_edit("add_front")
+        # Distinct provenance makes the retained owner association unambiguous,
+        # independently of its image bytes and renumbered self_ref.
+        self.baseline["pictures"][0]["prov"][0]["bbox"]["l"] = 1
+        self.candidate["pictures"][1]["prov"][0]["bbox"]["l"] = 1
+        self._save_baseline()
+        self.candidate["pictures"][1]["image"] = ImageRef.from_pil(
+            Image.new("RGB", (8, 8), "blue"), dpi=72).model_dump(mode="json")
+        self.reply["changes"][0].update(before=self.baseline["pictures"], after=self.candidate["pictures"])
+        owner = {**self.finding, "id": "owner",
+                 "target": {"kind": "object", "pointer": "#/pictures/0"}}
+        with self.assertRaisesRegex(ValueError, "specific source-verified image"):
+            self.accept(findings=[self.finding, owner])
+        self.reply["changes"][0]["finding_ids"] = ["f1", "owner"]
+        record = self.accept(findings=[self.finding, owner])
+        retained = next(item for item in record["images"]["occurrences"]
+                        if item["pointer"] == "/pictures/1/image")
+        self.assertNotEqual(retained["sha256"], next(
+            item["sha256"] for item in self.view["images"]["occurrences"]
+            if item["pointer"] == "/pictures/0/image"))
+
+    def test_blocker_identity_allows_independent_structural_append(self):
+        self._blocker_fixture()
+        document = DoclingDocument.model_validate(self.baseline)
+        document.add_text(label=DocItemLabel.TEXT, text="Added", orig="Added",
+                          prov=ProvenanceItem(page_no=1, bbox=BoundingBox(l=2, t=6, r=6, b=2),
+                                              charspan=(0, 5)))
+        self.candidate = document.export_to_dict()
+        self.reply["changes"] = [
+            {**self.change, "target": {"kind": "object", "pointer": "/" + key},
+             "before": self.baseline[key], "after": self.candidate[key]}
+            for key in ("texts", "body")]
+        blocked = {**self.finding, "id": "blocked", "category": "source_error",
+                   "target": {"kind": "object", "pointer": "#/texts/0"}}
+        record = self.accept(findings=[self.finding, blocked])
+        self.assertEqual(len(record["changes"][0]["after"]), 3)
+
+    def _table_baseline(self):
+        document = DoclingDocument.model_validate(self.baseline)
+        document.add_table(
+            data=TableData(num_rows=1, num_cols=2, table_cells=[
+                TableCell(text="Bad", row_span=1, col_span=1, start_row_offset_idx=0,
+                          end_row_offset_idx=1, start_col_offset_idx=col, end_col_offset_idx=col + 1)
+                for col in range(2)]),
+            prov=ProvenanceItem(page_no=1, bbox=BoundingBox(l=0, t=8, r=8, b=0), charspan=(0, 0)))
+        self.baseline = document.export_to_dict()
+        self._save_baseline()
+        self.candidate = copy.deepcopy(self.baseline)
+
+    def test_nested_cell_blocker_identity_rejects_swap(self):
+        self._table_baseline()
+        cells = self.candidate["tables"][0]["data"]["table_cells"]
+        cells.reverse()
+        cells[1]["text"] = "New"
+        self.finding["target"] = {"kind": "region", "pointer": "page"}
+        self._array_journal("tables")
+        for category in ("source_error", "unreadable"):
+            for kind, suffix in (("field", "/text"), ("object", "")):
+                with self.subTest(category=category, kind=kind):
+                    blocked = {**self.finding, "id": "blocked", "category": category,
+                               "target": {"kind": kind, "pointer": "/tables/0/data/table_cells/0" + suffix}}
+                    with self.assertRaisesRegex(ValueError, "source_error/unreadable"):
+                        self.accept(findings=[self.finding, blocked])
+
+    def test_blocked_cell_allows_independent_header_and_grid_repair(self):
+        self._table_baseline()
+        document = DoclingDocument.model_validate(self.baseline)
+        document.tables[0].data.table_cells[0].column_header = True
+        self.candidate = document.export_to_dict()
+        self.finding["target"] = {"kind": "region", "pointer": "page"}
+        self._array_journal("tables")
+        for category in ("source_error", "unreadable"):
+            with self.subTest(category=category):
+                blocked = {**self.finding, "id": "blocked", "category": category,
+                           "target": {"kind": "field", "pointer": "/tables/0/data/table_cells/1/text"}}
+                self.record_dir = self.run / ("records/header-" + category)
+                record = self.accept(findings=[self.finding, blocked])
+                data = json.loads((self.run / record["candidate_path"]).read_bytes())["tables"][0]["data"]
+                self.assertTrue(data["table_cells"][0]["column_header"])
+                self.assertTrue(data["grid"][0][0]["column_header"])
+                self.assertEqual(data["table_cells"][1], self.baseline["tables"][0]["data"]["table_cells"][1])
+                self.assertEqual(record["validation"], {"errors": [], "findings": []})
+
+    def test_blocked_cell_rejects_whole_table_provenance_swap(self):
+        self._table_baseline()
+        document = DoclingDocument.model_validate(self.baseline)
+        document.add_table(data=copy.deepcopy(document.tables[0].data),
+                           prov=ProvenanceItem(page_no=1, bbox=BoundingBox(l=1, t=7, r=7, b=1),
+                                               charspan=(0, 0)))
+        self.baseline = document.export_to_dict()
+        self._save_baseline()
+        self.candidate = copy.deepcopy(self.baseline)
+        self.candidate["tables"].reverse()
+        for index, table in enumerate(self.candidate["tables"]):
+            table["self_ref"] = "#/tables/" + str(index)
+        self.finding["target"] = {"kind": "region", "pointer": "page"}
+        self._array_journal("tables")
+        for category in ("source_error", "unreadable"):
+            with self.subTest(category=category):
+                blocked = {**self.finding, "id": "blocked", "category": category,
+                           "target": {"kind": "field", "pointer": "/tables/0/data/table_cells/1/text"}}
+                with self.assertRaisesRegex(ValueError, "source_error/unreadable"):
+                    self.accept(findings=[self.finding, blocked])
+
+    def test_shifted_optional_image_restoration_and_removal_keep_owner_paths(self):
+        document = DoclingDocument.model_validate(self.baseline)
+        document.add_picture(prov=ProvenanceItem(page_no=1, bbox=BoundingBox(l=1, t=7, r=7, b=1),
+                                               charspan=(0, 0)))
+        missing = document.export_to_dict()
+        document.pictures[0].image = ImageRef.from_pil(Image.new("RGB", (8, 8), "blue"), dpi=72)
+        document.add_picture(image=ImageRef.from_pil(Image.new("RGB", (8, 8), "red"), dpi=72),
+                             prov=ProvenanceItem(page_no=1, bbox=BoundingBox(l=0, t=8, r=8, b=0),
+                                                 charspan=(0, 0)))
+        restored = document.export_to_dict()
+        restored["pictures"].reverse()
+        for index, picture in enumerate(restored["pictures"]):
+            picture["self_ref"] = "#/pictures/" + str(index)
+        self.finding["target"] = {"kind": "region", "pointer": "page"}
+        for remove in (False, True):
+            for absent in (False, True):
+                with self.subTest(remove=remove, absent=absent):
+                    empty = copy.deepcopy(missing)
+                    if absent:
+                        empty["pictures"][0].pop("image", None)
+                    else:
+                        empty["pictures"][0]["image"] = None
+                    self.baseline, self.candidate = ((copy.deepcopy(restored), empty) if remove
+                                                    else (empty, copy.deepcopy(restored)))
+                    self._save_baseline()
+                    owner = {**self.finding, "id": "owner",
+                             "target": {"kind": "object", "pointer": "#/pictures/" + ("1" if remove else "0")}}
+                    self.reply["changes"] = [
+                        {**self.change, "target": {"kind": "object", "pointer": "/" + key},
+                         "before": self.baseline[key], "after": self.candidate[key]}
+                        for key in ("pictures", "body")]
+                    with self.assertRaisesRegex(ValueError, "specific source-verified image"):
+                        self.accept(findings=[self.finding, owner])
+                    self.reply["changes"][0]["finding_ids"] = ["f1", "owner"]
+                    self.record_dir = self.run / f"records/shifted-{remove}-{absent}"
+                    record = self.accept(findings=[self.finding, owner])
+                    self.assertEqual(record["validation"], {"errors": [], "findings": []})
+                    self.assertEqual((self.run / record["candidate_path"]).read_bytes(), self.worker.read_bytes())
+                    paths = {item["pointer"] for item in record["images"]["occurrences"]}
+                    self.assertEqual(paths, {"/pages/1/image"} if remove else
+                                     {"/pages/1/image", "/pictures/0/image", "/pictures/1/image"})
+
+    def test_optional_table_image_restoration_uses_explicit_owner_finding(self):
+        self._table_baseline()
+        for absent in (False, True):
+            with self.subTest(absent=absent):
+                if absent:
+                    self.baseline["tables"][0].pop("image", None)
+                else:
+                    self.baseline["tables"][0]["image"] = None
+                self._save_baseline()
+                self.candidate = copy.deepcopy(self.baseline)
+                self.candidate["tables"][0]["image"] = ImageRef.from_pil(
+                    Image.new("RGB", (8, 8), "white"), dpi=72).model_dump(mode="json")
+                self.finding["target"] = {"kind": "object", "pointer": "#/tables/0"}
+                self.reply["changes"] = [
+                    {**self.change, "target": {"kind": "object", "pointer": "/tables/0"},
+                     "before": self.baseline["tables"][0], "after": self.candidate["tables"][0]}]
+                self.record_dir = self.run / ("records/table-absent" if absent else "records/table-null")
+                record = self.accept()
+                self.assertEqual(record["validation"], {"errors": [], "findings": []})
+
+    def test_compound_image_repair_rejects_ambiguous_shifted_owner(self):
+        self._picture_edit("add_front")
+        self.candidate["pictures"][1]["image"] = ImageRef.from_pil(
+            Image.new("RGB", (8, 8), "blue"), dpi=72).model_dump(mode="json")
+        self.reply["changes"][0]["after"] = self.candidate["pictures"]
+        self.reply["changes"][0]["finding_ids"] = ["f1", "owner"]
+        owner = {**self.finding, "id": "owner",
+                 "target": {"kind": "object", "pointer": "#/pictures/0"}}
+        with self.assertRaisesRegex(ValueError, "specific source-verified image"):
+            self.accept(findings=[self.finding, owner])
 
     def test_exact_bytes_corrections_and_logical_images(self):
         record = self.accept()

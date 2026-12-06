@@ -20,6 +20,12 @@ from scripts.manual_en_materials import image_index
 from scripts.manual_images import _write_new
 from scripts.manual_pipeline_io import sync_directory
 
+_BLOCKER_IDENTITY_KEYS = (
+    "label", "parent", "prov", "ref", "bbox", "page_no", "charspan",
+    "start_row_offset_idx", "end_row_offset_idx",
+    "start_col_offset_idx", "end_col_offset_idx", "row_span", "col_span",
+)
+
 
 def _json(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
@@ -116,13 +122,51 @@ def _changed_targets(before, after, pointer):
         yield pointer
 
 
+def _blocker_identity(value):
+    """Compare source placement/references, not mutable sibling content."""
+    if isinstance(value, dict):
+        return {key: value[key] for key in _BLOCKER_IDENTITY_KEYS if key in value}
+    if isinstance(value, list):
+        return [_blocker_identity(child) for child in value]
+    return value
+
+
+def _preserve_blockers(before, after, findings):
+    for finding in findings:
+        target = finding["target"]
+        if finding["category"] not in ("source_error", "unreadable") or target["kind"] == "region":
+            continue
+        pointer = target["pointer"].removeprefix("#")
+        try:
+            if not _same(_get(before, pointer), _get(after, pointer)):
+                raise ValueError("Actual changed target overlaps source_error/unreadable finding")
+            old, new = before, after
+            for part in _pointer(pointer):
+                if isinstance(old, list):
+                    index = int(part)
+                    identity = _blocker_identity(old[index])
+                    if not isinstance(new, list) or index >= len(new) or not _same(
+                            identity, _blocker_identity(new[index])):
+                        raise ValueError("Moved source_error/unreadable identity")
+                    # Indistinguishable owners cannot be safely associated after
+                    # an array edit. Never relocate the report's original pointer.
+                    if sum(_same(identity, _blocker_identity(item)) for item in old) > 1 and not _same(old, new):
+                        raise ValueError("Ambiguous source_error/unreadable identity")
+                    old, new = old[index], new[index]
+                else:
+                    old, new = old[part], new[part]
+        except (KeyError, IndexError, TypeError):
+            raise ValueError("Removed source_error/unreadable target") from None
+
+
 def _image_shape(value, *, include_images=True):
     """Match retained array objects independently of self-ref renumbering."""
     if isinstance(value, dict):
         if not include_images and {"uri", "mimetype", "size"} <= value.keys():
             return "<ImageRef>"
         return {key: _image_shape(child, include_images=include_images)
-                for key, child in value.items() if key != "self_ref"}
+                for key, child in value.items()
+                if key != "self_ref" and (include_images or key != "image")}
     if isinstance(value, list):
         return [_image_shape(child, include_images=include_images) for child in value]
     return value
@@ -156,6 +200,7 @@ def _image_pairs(before, after, old_pointer="", new_pointer=""):
 
     Replacement objects are paired, not treated as an image removal plus addition:
     otherwise a broad array journal could conceal an unrelated image mutation.
+    Matched containers retain both paths even when an optional image is absent.
     """
     if isinstance(before, dict) and isinstance(after, dict):
         if {"uri", "mimetype", "size"} <= before.keys() and {"uri", "mimetype", "size"} <= after.keys():
@@ -180,10 +225,40 @@ def _image_pairs(before, after, old_pointer="", new_pointer=""):
                     if isinstance(node, dict) and {"uri", "mimetype", "size"} <= node.keys():
                         yield None, new_pointer + "/" + str(right) + suffix, True
     else:
-        for value, pointer, old in ((before, old_pointer, True), (after, new_pointer, False)):
+        for value in (before, after):
             for suffix, node in _walk(value):
                 if isinstance(node, dict) and {"uri", "mimetype", "size"} <= node.keys():
-                    yield (pointer + suffix, None, False) if old else (None, pointer + suffix, False)
+                    yield old_pointer + suffix, new_pointer + suffix, False
+
+
+def _image_owner(before, after, old_pointer, new_pointer):
+    """Return a baseline native owner only when its shifted identity is unique."""
+    old, new = before, after
+    owner = None
+    traversed = ""
+    for left, right in zip(_pointer(old_pointer), _pointer(new_pointer)):
+        if isinstance(old, list):
+            if not isinstance(new, list):
+                return None
+            a, b = int(left), int(right)
+            shape = _image_shape(old[a], include_images=False)
+            if not _same(shape, _image_shape(new[b], include_images=False)):
+                return None
+            if a != b or len(old) != len(new):
+                if (sum(_same(shape, _image_shape(item, include_images=False)) for item in old) != 1
+                        or sum(_same(shape, _image_shape(item, include_images=False)) for item in new) != 1):
+                    return None
+            old, new = old[a], new[b]
+        elif isinstance(old, dict) and isinstance(new, dict):
+            if left != right:
+                return None
+            old, new = old.get(left), new.get(right)
+        else:
+            break
+        traversed += "/" + left.replace("~", "~0").replace("/", "~1")
+        if isinstance(old, dict) and isinstance(new, dict) and "self_ref" in old and "self_ref" in new:
+            owner = traversed
+    return owner
 
 
 def _fresh(run, view):
@@ -191,7 +266,7 @@ def _fresh(run, view):
     from scripts.manual_en import check_snapshot
     header = view["header"]
     check_snapshot(run, view["snapshot"],
-                   context_pages=[page for page in view["snapshot"]["entries"]
+                   context_pages=[int(page) for page in view["snapshot"]["entries"]
                                   if str(page) != str(header["page_no"])])
     for name in ("native", "raw", "corrections"):
         relative, expected = header[name + "_path"], header[name + "_sha256"]
@@ -341,6 +416,7 @@ def validate_candidate(run, reply, view, *, job, attempt, candidate_path,
         canonical_changes.append({**change, "target": {"kind": kind, "pointer": pointer}})
     if not _same(journaled, candidate):
         raise ValueError("Unjournaled baseline-to-candidate diff")
+    _preserve_blockers(baseline, candidate, findings)
     validation = validate_document(worker_path, header["page_no"], run, image_base=logical)
     if (set(validation) != {"errors", "findings"} or any(type(validation[k]) is not list for k in validation)
             or validation["errors"] or validation["findings"]):
@@ -355,11 +431,19 @@ def validate_candidate(run, reply, view, *, job, attempt, candidate_path,
         if old is not None and new is not None and old["sha256"] == new["sha256"]:
             continue
         pointers = [pointer for pointer in (old_pointer, new_pointer) if pointer is not None]
-        # A retained image needs its own journal target. A genuine array insertion
-        # or deletion is already explicit in the enclosing source-verified diff.
-        if not any(change["target"]["pointer"] in (pointer, pointer + "/uri")
-                   or (structural and _within(pointer, change["target"]["pointer"]))
-                   for change in canonical_changes for pointer in pointers):
+        # Exact-image journals remain valid. Enclosing journals must explicitly
+        # select the retained native owner's extraction finding, not just a
+        # region/array finding authorizing a separate insertion or removal.
+        owner = None if structural else _image_owner(baseline, candidate, old_pointer, new_pointer)
+        if not any(
+                change["target"]["pointer"] in (pointer, pointer + "/uri")
+                or (structural and _within(pointer, change["target"]["pointer"]))
+                or (owner is not None
+                    and _within(owner, change["target"]["pointer"])
+                    and any(by_id[identity]["target"]["kind"] == "object"
+                            and by_id[identity]["target"]["pointer"].removeprefix("#") == owner
+                            for identity in change["finding_ids"]))
+                for change in canonical_changes for pointer in pointers):
             raise ValueError("Image bytes changed without specific source-verified image change")
     digest = hashlib.sha256(candidate_bytes).hexdigest()
     old_corrections = b"" if header["corrections_path"] is None else _path(run, header["corrections_path"]).read_bytes()

@@ -137,6 +137,80 @@ class CropGeometryTest(unittest.TestCase):
                         bbox=bbox, units='source_pixels', source_sha256=sha256(raster),
                         source_dimensions=[100, 75], padding_points=1))
 
+    def pixel_frame(self, width, height, raster_size):
+        with pdfium.PdfDocument.new() as pdf:
+            pdf.new_page(width, height).close()
+            pdf.save(self.source)
+        raster = self.run / 'pages/page-0001/source.png'
+        pixels = Image.new('RGB', raster_size)
+        self.addCleanup(pixels.close)
+        pixels.putdata([(x * 2, y * 2, (x + y) % 256)
+                        for y in range(pixels.height) for x in range(pixels.width)])
+        pixels.save(raster)
+        manifest = read_json(self.run / 'manifest.json')
+        manifest['source_sha256'] = sha256(self.source)
+        manifest['pages']['1']['files'] = {str(raster.relative_to(self.run)): sha256(raster)}
+        atomic_json(self.run / 'manifest.json', manifest)
+        return pixels, {'units': 'source_pixels', 'source_sha256': sha256(raster),
+                        'source_dimensions': list(raster_size)}
+
+    def test_source_pixel_decimal_padding_preserves_integral_boundary(self):
+        pixels, binding = self.pixel_frame(1, 1, (100, 100))
+        request = self.request(**binding, bbox=[8, 8, 20, 20], padding_points=.07)
+        first, cached = self.generate(request)[0], self.generate(request)[0]
+        self.assertEqual(first, cached)
+        self.assertEqual(first['canonical']['pixel_box'], [1, 1, 27, 27])
+        self.assertEqual(first['canonical']['padded_box_source_pixels'], [1, 1, 27, 27])
+        self.assertEqual(first['output_dimensions'], [26, 26])
+        with pixels.crop((1, 1, 27, 27)) as expected, self.image(first) as actual:
+            self.assertIsNone(ImageChops.difference(actual, expected).getbbox())
+
+    def test_source_pixel_fractional_edges_are_not_snapped_to_integers(self):
+        pixels, binding = self.pixel_frame(1, 1, (100, 100))
+        cases = (
+            (.06999999999999999, [8, 8, 20, 20], [1, 1, 27, 27]),
+            (.07, [8, 8, 20, 20], [1, 1, 27, 27]),
+            (.07000000000000002, [8, 8, 20, 20], [0, 0, 28, 28]),
+            (.07, [7.999999999999999, 8, 20, 20], [0, 1, 27, 27]),
+            (.07, [8.000000000000002, 8, 19.999999999999996, 20], [1, 1, 27, 27]),
+            (.07, [8, 8, 20.000000000000004, 20], [1, 1, 28, 27]),
+        )
+        paths = []
+        for padding, box, expected_box in cases:
+            with self.subTest(padding=padding, bbox=box):
+                result = self.generate(self.request(**binding, bbox=box, padding_points=padding))[0]
+                paths.append(result['path'])
+                self.assertEqual(result['canonical']['pixel_box'], expected_box)
+                with pixels.crop(expected_box) as expected, self.image(result) as actual:
+                    self.assertEqual(result['output_dimensions'], list(expected.size))
+                    self.assertIsNone(ImageChops.difference(actual, expected).getbbox())
+        self.assertEqual(len(set(paths)), len(cases))
+
+    def test_source_pixel_exact_fractional_origin_xy_padding_clipping_and_rotation(self):
+        pixels, binding = self.pixel_frame(1, 2, (100, 80))
+        for top, bottom, expected_box in (
+                ([8.75, 8.1, 20.25, 20.9], [8.75, 71.9, 20.25, 59.1], [1, 5, 28, 24]),
+                ([.25, .1, 99.5, 79.8], [.25, 79.9, 99.5, .2], [0, 0, 100, 80])):
+            for origin, box in (('TOPLEFT', top), ('BOTTOMLEFT', bottom)):
+                for rotation in (0, 90, 180, 270):
+                    with self.subTest(bbox=box, origin=origin, rotation=rotation):
+                        result = self.generate(self.request(
+                            **binding, bbox=box, origin=origin, padding_points=.0775,
+                            output_rotation=rotation))[0]
+                        self.assertEqual(result['canonical']['box_source_pixels'], top)
+                        self.assertEqual(result['canonical']['pixel_box'], expected_box)
+                        expected = pixels.crop(expected_box)
+                        if rotation:
+                            rotated = expected.transpose({
+                                90: Image.Transpose.ROTATE_270,
+                                180: Image.Transpose.ROTATE_180,
+                                270: Image.Transpose.ROTATE_90}[rotation])
+                            expected.close()
+                            expected = rotated
+                        with expected, self.image(result) as actual:
+                            self.assertEqual(result['output_dimensions'], list(expected.size))
+                            self.assertIsNone(ImageChops.difference(actual, expected).getbbox())
+
     def test_all_intrinsic_and_output_rotations_pdf_and_source(self):
         for page in range(1, 5):
             baseline = None

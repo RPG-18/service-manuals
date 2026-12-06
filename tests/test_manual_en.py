@@ -254,6 +254,37 @@ class EnContractsTests(PacketFixture, unittest.TestCase):
         entry = self.bind(final)
         self.assertEqual(en.review_errors(self.run, self.manifest, entry), [])
 
+    def test_supplement_keeps_current_target_and_historical_legacy_context(self):
+        self.add(1)
+        self.add(2)
+        view = self.packet(context_pages=[2])
+        reply = self.reply(view)
+        reply['coverage']['source_to_native'] = []
+        finding = self.finding(view, category='extraction_error')
+        reply['findings'] = [finding]
+        original = self.validate(view, reply)
+        self.manifest['pages']['1'].update(extraction_review='pending', translation_review='pending')
+        self.manifest['pages']['1'].pop('reviewed_en_sha256', None)
+        self.manifest['pages']['2']['translation_status'] = 'translated'
+        self.save()
+        for legacy in (False, True):
+            with self.subTest(legacy=legacy):
+                report = copy.deepcopy(original)
+                if legacy:
+                    report['header']['revision_id'] = en._hash(en._revision(
+                        report['header'], report['snapshot'], report['scope'], report['regions'],
+                        report['materials'], legacy_context=True))
+                path = self.run / ('legacy-partial.json' if legacy else 'partial.json')
+                atomic_json(path, report)
+                supplement = self.packet(context_pages=[2], base_report_path=path)
+                self.assertEqual(supplement['snapshot']['entries']['1'], self.manifest['pages']['1'])
+                self.assertEqual(supplement['snapshot']['entries']['2'], report['snapshot']['entries']['2'])
+                self.assertEqual(supplement['header']['revision_id'], report['header']['revision_id'])
+                en.check_snapshot(self.run, supplement['snapshot'], context_pages=[2])
+                complete = self.validate(supplement, base=report)
+                self.assertEqual(complete['outcome'], 'extraction_errors')
+                self.assertEqual(complete['findings'], [finding])
+
     def test_context_native_raw_and_resource_mutations_invalidate_review(self):
         from PIL import Image
         self.add(1)

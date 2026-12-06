@@ -147,6 +147,24 @@ class EnPipelineFixture(PacketFixture):
         self.assertEqual(checker['kind'], 'en_recheck')
         return checker, expected
 
+    def approved_rereview(self):
+        self.add(1)
+        self.direct(1)
+        self.manifest = load_json(self.run / 'manifest.json')
+        self.manifest['pages']['1'].update(translation_review='verified', translation_status='verified',
+            translator_id='original-translator', reviewer_id='original-reviewer',
+            reviewed_ru_sha256=sha256(self.directory(1) / 'ru.json'))
+        self.save()
+        binding = self.entry()
+        files = {name: (self.directory(1) / name).read_bytes()
+                 for name in ('ru.json', 'translation.json', 'coverage.json')}
+        pipeline.init(self.args())
+        self.queue()
+        pipeline.rereview(self.args(pages='1', context_pages=None, stage='en',
+                                   reason='New source evidence', en_regions=None))
+        assignment, = self.dispatch()
+        return assignment, binding, files
+
 
 class EnPipelineTests(EnPipelineFixture, unittest.TestCase):
     def test_clean_raw_stages_then_admits_and_becomes_ru_ready(self):
@@ -978,3 +996,121 @@ class EnPipelineTests(EnPipelineFixture, unittest.TestCase):
                 self.assertEqual(load_json(history / 'bindings.json'), original_binding)
                 self.assertEqual({name: (history / name).read_bytes() for name in original_ru}, original_ru)
                 self.assertEqual((fixture.directory(1) / 'en.json').read_bytes(), expected)
+
+    def test_partial_open_finding_revocation_keeps_supplement_and_exact_remainder(self):
+        assignment, binding, original_ru = self.approved_rereview()
+        view = self.view(assignment)
+        finding = self.finding(assignment)
+        coverage = deepcopy(view['required_coverage'])
+        coverage['source_to_native'] = []
+        self.write_review(assignment, coverage=coverage, findings=[finding])
+        receipt = self.accept(assignment)
+        self.assertEqual(receipt['outcome'], 'incomplete')
+        revoked = self.entry()
+        self.assertNotEqual(revoked, binding)
+        successor, = self.dispatch()
+        supplement = self.view(successor)
+        self.assertEqual(successor['kind'], 'en_review')
+        self.assertEqual(supplement['snapshot']['entries']['1'], revoked)
+        self.assertEqual(supplement['header']['revision_id'], view['header']['revision_id'])
+        self.assertEqual(supplement['required_coverage'], dict.fromkeys(coverage, []) |
+                         {'source_to_native': view['scope']['source_to_native']})
+        self.assertIsNotNone(supplement['continuation'])
+        self.write_review(successor)
+        accepted = self.accept(successor)
+        self.assertEqual(accepted['outcome'], 'extraction_errors')
+        canonical = load_json(Path(successor['reply_path']).with_name('en-report.json'))
+        self.assertEqual(canonical['findings'], [finding])
+        preparer, = self.dispatch()
+        self.assertEqual(preparer['kind'], 'en_prepare')
+        self.assertEqual(preparer['findings'], [finding])
+        self.assertEqual({name: (self.directory(1) / name).read_bytes() for name in original_ru}, original_ru)
+
+    def test_explicit_rereview_preserves_unadmitted_ru_before_image_until_archive(self):
+        for stage in ('en_prepare', 'en_recheck'):
+            for stopped in (False, True):
+                with self.subTest(stage=stage, stopped=stopped):
+                    fixture = EnPipelineTests()
+                    fixture.setUp()
+                    self.addCleanup(fixture.doCleanups)
+                    initial, binding, original_ru = fixture.approved_rereview()
+                    finding = fixture.finding(initial)
+                    fixture.write_review(initial, findings=[finding])
+                    fixture.accept(initial)
+                    if stage == 'en_recheck':
+                        preparer, = fixture.dispatch()
+                        fixture.write_candidate(preparer, finding)
+                        fixture.accept(preparer)
+                    previous = next(j for j in fixture.state()['jobs'] if j['state'] == 'ready')
+                    self.assertEqual(previous['kind'], stage)
+                    if stopped:
+                        active, = fixture.dispatch()
+                        fixture.attach(active, 'stopped-worker')
+                        pipeline.fail(fixture.selected(active, worker_stopped=True, reason='Stopped for new scope'))
+                    regions = fixture.root / 'replacement-regions.json'
+                    atomic_json(regions, {'kind': 'native-en-region-scope', 'schema_version': 1, 'pages': {'1': [
+                        {'id': 'new-page', 'bbox': [0, 0, 100, 100], 'units': 'pdf_points', 'origin': 'TOPLEFT'}]}})
+                    pipeline.rereview(fixture.args(pages='1', context_pages=None, stage='en',
+                        reason='Explicit new scope', en_regions=regions))
+                    fresh, = fixture.dispatch()
+                    replacement = next(j for j in fixture.state()['jobs'] if j['id'] == fresh['job'])
+                    self.assertEqual(replacement['ru_bindings_path'], previous['ru_bindings_path'])
+                    self.assertEqual(replacement['ru_bindings_sha256'], previous['ru_bindings_sha256'])
+                    self.assertEqual(fixture.view(fresh)['scope']['source_to_native'], ['new-page'])
+                    checker, expected = fixture.recheck(fresh)
+                    fixture.write_review(checker, worker='replacement-independent')
+                    fixture.accept(checker)
+                    history, = (fixture.directory(1) / 'translation-history').glob('en-*')
+                    self.assertEqual(load_json(history / 'bindings.json'), binding)
+                    self.assertEqual({name: (history / name).read_bytes() for name in original_ru}, original_ru)
+                    self.assertEqual((fixture.directory(1) / 'en.json').read_bytes(), expected)
+
+    def test_explicit_rereview_rejects_changed_ru_before_image_and_live_lineage(self):
+        assignment, _, _ = self.approved_rereview()
+        preparer, _ = self.prepare(assignment)
+        self.attach(preparer, 'live-preparer')
+        args = self.args(pages='1', context_pages=None, stage='en', reason='Replacement', en_regions=None)
+        before_state = (self.run / 'pipeline/state.json').read_bytes()
+        with self.assertRaises(ValueError):
+            pipeline.rereview(args)
+        self.assertEqual((self.run / 'pipeline/state.json').read_bytes(), before_state)
+        pipeline.fail(self.selected(preparer, worker_stopped=True, reason='Stopped'))
+        previous = next(j for j in self.state()['jobs'] if j['id'] == preparer['job'])
+        for path in (self.run / previous['ru_bindings_path'], self.directory(1) / 'ru.json'):
+            with self.subTest(path=path.name):
+                original = path.read_bytes()
+                before_state = (self.run / 'pipeline/state.json').read_bytes()
+                path.write_bytes(original + b' ')
+                try:
+                    with self.assertRaises(ValueError):
+                        pipeline.rereview(args)
+                    self.assertEqual((self.run / 'pipeline/state.json').read_bytes(), before_state)
+                    self.assertEqual(self.state()['pages']['1']['job_id'], previous['id'])
+                finally:
+                    path.write_bytes(original)
+
+    def test_rereview_after_admission_archives_new_ru_bindings_not_old_lineage(self):
+        assignment, old_binding, _ = self.approved_rereview()
+        self.write_review(assignment)
+        self.accept(assignment)
+        ru = self.directory(1) / 'ru.json'
+        ru.write_bytes(ru.read_bytes() + b'\n')
+        self.manifest = load_json(self.run / 'manifest.json')
+        self.manifest['pages']['1'].update(translation_review='verified', translation_status='verified',
+            reviewer_id='subsequent-reviewer', reviewed_ru_sha256=sha256(ru))
+        self.save()
+        binding = self.entry()
+        original_ru = {name: (self.directory(1) / name).read_bytes()
+                       for name in ('ru.json', 'translation.json', 'coverage.json')}
+        self.assertNotEqual(binding, old_binding)
+        pipeline.rereview(self.args(pages='1', context_pages=None, stage='en',
+                                   reason='Later independent review', en_regions=None))
+        fresh, = self.dispatch()
+        replacement = next(j for j in self.state()['jobs'] if j['id'] == fresh['job'])
+        self.assertNotIn('ru_bindings_path', replacement)
+        checker, _ = self.recheck(fresh)
+        self.write_review(checker, worker='later-independent')
+        self.accept(checker)
+        history, = (self.directory(1) / 'translation-history').glob('en-*')
+        self.assertEqual(load_json(history / 'bindings.json'), binding)
+        self.assertEqual({name: (history / name).read_bytes() for name in original_ru}, original_ru)

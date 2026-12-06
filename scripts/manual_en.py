@@ -398,7 +398,9 @@ def build_packet(run, page_no, stage, *, directory, context_pages=(), regions=No
             continuation = {'path': _rel(run, path), 'sha256': sha256(path), 'remaining': required}
             # Keep historical revision IDs and their original context metadata readable.
             header['revision_id'] = base['header']['revision_id']
-            snapshot['entries'] = copy.deepcopy(base['snapshot']['entries'])
+            snapshot['entries'].update({page: copy.deepcopy(entry)
+                                        for page, entry in base['snapshot']['entries'].items()
+                                        if page != str(page_no)})
         _inherit_evidence(snapshot, evidence, base)
         inherited_materials = {item['id']: item for item in base['materials']}
         for item in materials:

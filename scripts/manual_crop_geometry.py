@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from contextlib import ExitStack
+from fractions import Fraction
 import hashlib
 import json
 import math
@@ -34,6 +35,20 @@ def canonical_top_box(box, origin, height, *, normalize=False):
     if normalize:
         l, r = min(l, r), max(l, r)
         t, b = min(t, b), max(t, b)
+    if r <= l or b <= t:
+        raise ValueError('Empty or reversed crop bounds')
+    return [l, t, r, b]
+
+
+def _exact_source_box(box, origin, height):
+    """Interpret declared decimal pixel edges before origin/padding arithmetic."""
+    if origin not in ('TOPLEFT', 'BOTTOMLEFT'):
+        raise ValueError('Unknown coordinate origin')
+    if not isinstance(box, (list, tuple)) or len(box) != 4:
+        raise ValueError('Expected four bbox coordinates')
+    l, t, r, b = (Fraction(str(_number(value))) for value in box)
+    if origin == 'BOTTOMLEFT':
+        t, b = height - t, height - b
     if r <= l or b <= t:
         raise ValueError('Empty or reversed crop bounds')
     return [l, t, r, b]
@@ -97,7 +112,7 @@ def crops(run, requests, output_dir):
     source_hash = sha256(source)
     if source_hash != manifest['source_sha256']:
         raise ValueError('Source PDF digest mismatch')
-    versions = {'geometry': 2, 'pypdfium2': str(PYPDFIUM_INFO), 'pdfium': str(PDFIUM_INFO),
+    versions = {'geometry': 3, 'pypdfium2': str(PYPDFIUM_INFO), 'pdfium': str(PDFIUM_INFO),
                 'pillow': pillow_version, 'webp': features.version('webp'), 'encoder': 'lossless-exact-method4-quality80'}
     prepared, ids, pages = [], set(), {}
     with ExitStack() as stack:
@@ -170,12 +185,14 @@ def crops(run, requests, output_dir):
                 dimensions = request.get('source_dimensions')
                 if not isinstance(dimensions, list) or any(type(v) is not int for v in dimensions) or dimensions != list(image.size) or request.get('source_sha256') != raster_hash:
                     raise ValueError('source_pixels requires exact source hash and dimensions')
-                source_box = canonical_top_box(box, request['origin'], image.height)
+                source_box = (_exact_source_box(box, request['origin'], image.height)
+                              if backend == 'source_raster'
+                              else canonical_top_box(box, request['origin'], image.height))
                 l, t, r, b = source_box
                 if l < 0 or t < 0 or r > image.width or b > image.height:
                     raise ValueError('Crop bounds outside source raster')
-                box = [l * width / image.width, t * height / image.height,
-                       r * width / image.width, b * height / image.height]
+                box = [float(l * width / image.width), float(t * height / image.height),
+                       float(r * width / image.width), float(b * height / image.height)]
             else:
                 if 'source_dimensions' in request or 'source_sha256' in request:
                     raise ValueError('Raster binding only allowed for source_pixels')
@@ -188,10 +205,12 @@ def crops(run, requests, output_dir):
                 if source_box is None:
                     pixels = raster_box(padded, (width, height), image.size)
                 else:
-                    # Preserve the declared raster frame: a points round trip can
-                    # move exact integer edges across a floor/ceil boundary.
-                    px = padding * image.width / width
-                    py = padding * image.height / height
+                    # Decimal declarations define exact rational boundaries. Do
+                    # not round near-integer edges: real fractional slivers must
+                    # still expand the floor/ceil crop.
+                    exact_padding = Fraction(str(padding))
+                    px = exact_padding * image.width / Fraction(str(width))
+                    py = exact_padding * image.height / Fraction(str(height))
                     l, t, r, b = source_box
                     padded_source = [max(0, l-px), max(0, t-py),
                                      min(image.width, r+px), min(image.height, b+py)]
@@ -220,8 +239,8 @@ def crops(run, requests, output_dir):
                          'rounding': 'floor-start-ceil-end' if backend == 'source_raster' else 'ceil-full-minus-ceil-margins',
                          'versions': versions}
             if source_box is not None and backend == 'source_raster':
-                canonical['box_source_pixels'] = source_box
-                canonical['padded_box_source_pixels'] = padded_source
+                canonical['box_source_pixels'] = [float(v) for v in source_box]
+                canonical['padded_box_source_pixels'] = [float(v) for v in padded_source]
             key = _digest(canonical)
             prepared.append((request, canonical, key, page, image, render_crop))
         # Validate all existing cache entries before producing any outputs.
