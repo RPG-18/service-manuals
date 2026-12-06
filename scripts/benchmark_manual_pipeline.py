@@ -21,7 +21,6 @@ import sys
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 from types import SimpleNamespace
-from urllib.parse import unquote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -102,22 +101,22 @@ def code_hashes(root):
             sorted([root / 'translate.md', root / 'glossary.md', *root.glob('scripts/**/*.py')])}
 
 
-def image_paths(value):
+def _external_image_uris(value):
     if isinstance(value, dict):
         uri = value.get('uri')
         if {'mimetype', 'uri', 'size'} <= value.keys() and isinstance(uri, str) and not uri.startswith('data:'):
-            parsed = urlsplit(uri)
-            require(not (parsed.scheme or parsed.netloc or parsed.query or parsed.fragment),
-                    f'Nonportable native ImageRef: {uri}')
-            yield unquote(parsed.path, errors='strict')
+            yield uri
         for item in value.values():
-            yield from image_paths(item)
+            yield from _external_image_uris(item)
     elif isinstance(value, list):
         for item in value:
-            yield from image_paths(item)
+            yield from _external_image_uris(item)
 
 
 def fixture(source, pages):
+    # Import only in the harness, not before a replay worker selects its code root.
+    from scripts.docling_manual import _image_bytes
+
     manifest_path = regular(source / 'manifest.json')
     state_path = regular(source / 'pipeline/state.json')
     manifest, state = read(manifest_path), read(state_path)
@@ -177,9 +176,9 @@ def fixture(source, pages):
                 selected.add(manifest['pages'][context]['raw_attempt'] + '/result.json')
         for name in ('en', 'ru'):
             native = inside(source, f'pages/page-{page:04d}/{name}.json')
-            for img in image_paths(read(regular(native))):
-                path = inside(native.parent, img)
-                selected.add(str(path.relative_to(source)))
+            for uri in _external_image_uris(read(regular(native))):
+                path = Path(os.path.normpath(_image_bytes(uri, native, source)))
+                selected.add(path.relative_to(source).as_posix())
         jobs[key] = dict(base=base, report=report, attempt=attempt['number'], actor=attempt['actor_id'],
                          packet_id=job['packet_id'], context=assignment['job_context'],
                          context_format=context_format,
@@ -505,6 +504,8 @@ def main():
         code, config, action, run = sys.argv[2:]
         print(json.dumps(child(clean_path(code), Path(config), action, clean_path(run)), ensure_ascii=False, allow_nan=False))
         return
+    if not __package__:
+        sys.path.insert(0, str(ROOT))
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ('run', 'pages', 'baseline-root', 'output'):
         parser.add_argument('--' + key, required=True)

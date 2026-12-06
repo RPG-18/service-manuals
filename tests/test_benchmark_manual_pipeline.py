@@ -29,9 +29,18 @@ class BenchmarkTests(PacketFixture, unittest.TestCase):
                 shutil.copyfile(benchmark.ROOT / name, root / name)
         return roots
 
-    def history(self, *, supplemental=False):
+    def history(self, *, supplemental=False, shared_image=False):
         for page in (1, 2):
             self.add(page, reason='Unreadable tolerance')
+        if shared_image:
+            shared = self.directory(2) / 'shared image.png'
+            shutil.copyfile(shared.with_name('source.png'), shared)
+            self.documents[1]['pages']['1']['image']['uri'] = '../page-0002/shared%20image.png'
+            native = self.directory(1) / 'en.json'
+            atomic_json(native, self.documents[1])
+            self.manifest['pages']['1']['reviewed_en_sha256'] = benchmark.sha(native)
+            self.save()
+        for page in (1, 2):
             if supplemental:
                 self.supplemental_en_history(page)
             self.direct(page)
@@ -133,7 +142,7 @@ class BenchmarkTests(PacketFixture, unittest.TestCase):
                 path.write_bytes(original)
 
     def test_adjacent_singletons_replay_with_same_section_and_relative_original(self):
-        context = self.history()
+        context = self.history(shared_image=True)
         baseline, changed = self.code_roots()
         original = changed / 'source.pdf'
         self.source.rename(original)
@@ -157,11 +166,26 @@ class BenchmarkTests(PacketFixture, unittest.TestCase):
             self.assertEqual(proof['only_reply_edit'], 'packet_id')
             self.assertTrue(proof['same_field_mapping_rules_and_material_bytes'])
             self.assertIn(manifest['translation_rules_snapshot'], proof['rebased_packet_paths'])
+        shared = self.directory(2) / 'shared image.png'
+        self.assertEqual(report['input_sha256_before_after'][str(shared)], benchmark.sha(shared))
         self.assertTrue(report['equivalence']['negative'])
         self.assertEqual(before, {path: benchmark.sha(path) for path in self.run.rglob('*') if path.is_file()})
         self.assertEqual(benchmark.sha(original), pdf_hash)
         self.assertFalse((baseline / 'source.pdf').exists())
         self.assertEqual(list(output.iterdir()), [output / 'measurements.json'])
+
+    def test_external_image_references_cannot_escape_or_follow_symlinks(self):
+        self.history()
+        link = self.directory(2) / 'alias.png'
+        link.symlink_to(link.with_name('source.png'))
+        native = self.directory(1) / 'en.json'
+        for uri, diagnostic in (('../../../source.pdf', 'Path escapes RUN'),
+                                ('../page-0002/alias.png', 'Symlink is not immutable evidence')):
+            with self.subTest(uri=uri):
+                self.documents[1]['pages']['1']['image']['uri'] = uri
+                atomic_json(native, self.documents[1])
+                with self.assertRaisesRegex(ValueError, diagnostic):
+                    benchmark.fixture(self.run, ['1'])
 
     def test_legacy_review_context_is_rejected_before_replay(self):
         legacy = 'compact-review-v2'
