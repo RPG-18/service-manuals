@@ -375,12 +375,17 @@ def _finalize_review(packet, manifest, states, context, image_info):
             }
             result[group].append({**view, 'materials': material})
     result['header']['review_context'] = context.select(pairs)
-    result['header']['packet_id'] = hashlib.sha256(encoded([
-        result, manifest['source_sha256'], {},
-        {page: {key: state[key] for key in ('ids', 'revision', 'blocked', 'evidence')}
-         for page, state in selected_states.items()},
-    ])).hexdigest()
+    result['header']['packet_id'] = review_packet_id(result, manifest['source_sha256'], selected_states)
     return result
+
+
+def review_packet_id(view, source_sha256, states):
+    header = {key: value for key, value in view['header'].items() if key != 'packet_id'}
+    return hashlib.sha256(encoded([
+        {**view, 'header': header}, source_sha256, {},
+        {page: {key: state[key] for key in ('ids', 'revision', 'blocked', 'evidence')}
+         for page, state in states.items()},
+    ])).hexdigest()
 
 
 def _build_packet(args, role):
@@ -932,8 +937,8 @@ def plan_batches(run: Path, pages_spec: str | None, max_chars: int, output: Path
         atomic_json(output_path(output, run), result)
     return result
 
-def plan_review_batches(args) -> dict:
-    """Greedily group only explicitly ready targets within an authored section."""
+def prepare_review_batches(args):
+    """Return the public plan and operation-local projections of selected batches."""
     limits = {key: getattr(args, key) for key in ('max_pages', 'max_bytes', 'max_image_pixels')}
     for key, value in limits.items():
         require(type(value) is int and value > 0, f'--{key.replace("_", "-")} must be a positive integer')
@@ -948,9 +953,9 @@ def plan_review_batches(args) -> dict:
     neighbors = parse_pages(args.context_pages, count) if args.context_pages is not None else []
     require(not set(targets).intersection(neighbors), 'Context pages cannot be targets')
     require(_hash(manifest.get('source_sha256')), 'Missing source SHA-256')
-    header = {'version': 2, 'role': 'review', 'review': identity,
+    header = {'version': 2, 'role': 'review',
               'job_context': {key: getattr(args, key) for key in ('model', 'edition', 'market', 'section')},
-              'rules': str(_relative(run, manifest['translation_rules_snapshot']))}
+              'rules': str(_relative(run, manifest['translation_rules_snapshot'])), 'review': identity}
     views, states = {}, {}
     for page in targets + neighbors:
         try:
@@ -975,30 +980,38 @@ def plan_review_batches(args) -> dict:
                 'job_context': packet['header']['job_context'], 'review': identity,
                 'context_format': context.format,
                 'packet_id': packet['header']['packet_id'], 'encoded_bytes': size,
-                'image_pixels': pixels, 'oversized': bool(exceeded), 'exceeded': exceeded}
+                'image_pixels': pixels, 'oversized': bool(exceeded), 'exceeded': exceeded}, packet
 
-    batches, current, pending = [], [], None
+    batches, prepared, current, pending = [], {}, [], None
 
     def flush():
         if pending is not None:
-            batches.append({'id': f'review-{len(batches) + 1:04d}', **pending})
+            batch, view = pending
+            batches.append({'id': f'review-{len(batches) + 1:04d}', **batch})
+            prepared[batch['packet_id']] = (view, {p: states[p] for p in current + neighbors})
 
     for page in targets:
         if current and (args.section is None or page != current[-1] + 1):
             flush()
             current, pending = [], None
         proposed = candidate(current + [page])
-        if current and proposed['exceeded']:
+        if current and proposed[0]['exceeded']:
             flush()
             current, pending = [], None
             proposed = candidate([page])
         current.append(page)
         pending = proposed
-        if proposed['oversized']:
+        if proposed[0]['oversized']:
             flush()
             current, pending = [], None
     flush()
-    result = {'kind': 'native-review-queue', 'schema_version': 1, 'limits': limits, 'batches': batches}
+    return {'kind': 'native-review-queue', 'schema_version': 1, 'limits': limits, 'batches': batches}, prepared
+
+
+def plan_review_batches(args) -> dict:
+    """Greedily group only explicitly ready targets within an authored section."""
+    result = prepare_review_batches(args)[0]
+    run = Path(args.run).resolve()
     if args.output is not None:
         with output_path(Path(args.output), run).open('xb') as stream:
             stream.write(encoded(result) + b'\n')

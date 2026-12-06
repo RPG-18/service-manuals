@@ -206,7 +206,7 @@ def advance_locked(args, run, state, manifest, p):
             p.phases(state, job, 'needs_attention')
         else:
             try:
-                p.fresh_job(run, job)
+                prepared = p.fresh_job(run, job)
             except (ValueError, KeyError) as exc:
                 outcome, diagnostic = 'stale', str(exc)
                 job.update(state='stale', error=diagnostic)
@@ -223,7 +223,7 @@ def advance_locked(args, run, state, manifest, p):
             else:
                 try:
                     result = p._accept_locked(SimpleNamespace(job=job['id'], attempt=attempt['number']),
-                                              run, state, p.read(run / 'manifest.json'))
+                                              run, state, p.read(run / 'manifest.json'), prepared=prepared)
                     outcome = 'accepted'
                 except (ValueError, KeyError, TypeError) as exc:
                     # No production mutation may be downgraded into worker failure.

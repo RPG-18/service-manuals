@@ -129,6 +129,47 @@ class PipelineTests(PacketFixture, unittest.TestCase):
         self.save()
         return asset
 
+    def test_prepared_review_rejects_changed_inputs_before_publication(self):
+        self.setup_queue()
+        self.queue('1')
+        self.postedit(self.dispatch(agents=0)[0])
+        prepare = packet.prepare_review_batches
+        directory = self.directory(1)
+        paths = (directory / 'en.json', directory / 'ru.json', directory / 'translation.json',
+                 directory / 'coverage.json', directory / 'review.md', self.run / 'manifest.json')
+        for path in paths:
+            with self.subTest(path=path.name):
+                original = path.read_bytes()
+                stat = path.stat()
+                if path.name == 'manifest.json':
+                    # Preserve length and leave every content hash unchanged.
+                    changed = original.replace(b'"critical_open": 0', b'"critical_open": 1', 1)
+                else:
+                    changed = bytes([original[0] ^ 1]) + original[1:]
+                self.assertNotEqual(changed, original)
+                self.assertEqual(len(changed), len(original))
+
+                def prepare_then_change(args):
+                    plan, prepared = prepare(args)
+                    path.write_bytes(changed)
+                    os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+                    return plan, prepared
+
+                try:
+                    with patch.object(packet, 'prepare_review_batches', side_effect=prepare_then_change):
+                        self.assertEqual(self.dispatch(api=0), [])
+                    self.assertFalse(any(j['kind'] == 'review' for j in self.state()['jobs']))
+                    self.assertTrue(self.state()['pages']['1']['diagnostics'])
+                finally:
+                    path.write_bytes(original)
+                    os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+        review, = self.dispatch(api=0)
+        self.write_reply(review)
+        report = directory / 'review.md'
+        report.write_bytes(report.read_bytes() + b'\n')
+        with self.assertRaisesRegex(ValueError, 'review report is absent or stale'):
+            pipeline.accept(self.selected(review))
+
     def test_refresh_rechecks_changed_inputs_between_calls(self):
         self.setup_queue()
         en = self.directory(1) / 'en.json'
@@ -885,6 +926,43 @@ class PipelineTests(PacketFixture, unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'latest exact attempt'):
             pipeline.accept(self.args(job=editor['job'], attempt=2))
         self.assertFalse((self.directory(1) / 'ru.json').exists())
+
+    def test_attach_binds_inline_terminal_digest_without_upgrading_async_attempt(self):
+        self.setup_queue(pages=(1, 2))
+        self.queue('1,2')
+        for draft in self.dispatch(agents=0):
+            self.complete_draft(draft)
+        inline, background = self.dispatch(api=0)
+
+        def terminal_receipt(assignment, exit_code):
+            path = Path(assignment['packet_path']).with_name('omp-terminal.json')
+            atomic_json(path, {'terminal': {'exitCode': exit_code}})
+            return sha256(path)
+
+        expected = terminal_receipt(inline, 0)
+        options = self.selected(inline, worker_id='inline-worker', actor_id='synthetic-editor',
+                                omp_terminal_sha256='0' * 64)
+        with self.assertRaisesRegex(ValueError, 'terminal receipt hash mismatch'):
+            pipeline.attach(options)
+        _, attempt = pipeline.selected(self.state(), options)
+        self.assertIsNone(attempt['worker_id'])
+
+        options.omp_terminal_sha256 = expected
+        attached = pipeline.attach(options)
+        self.assertEqual(attached['omp_terminal_sha256'], expected)
+        self.assertEqual(pipeline.attach(options), attached)
+
+        options.omp_terminal_sha256 = terminal_receipt(inline, 1)
+        with self.assertRaisesRegex(ValueError, 'attached without this omp terminal receipt'):
+            pipeline.attach(options)
+        self.assertEqual(pipeline.selected(self.state(), options)[1], attached)
+
+        self.attach_worker(background, 'background-worker')
+        options = self.selected(background, worker_id='background-worker', actor_id='synthetic-editor',
+                                omp_terminal_sha256=terminal_receipt(background, 0))
+        with self.assertRaisesRegex(ValueError, 'attached without this omp terminal receipt'):
+            pipeline.attach(options)
+        self.assertNotIn('omp_terminal_sha256', pipeline.selected(self.state(), options)[1])
 
     def test_optional_evidence_and_assignment_tampering_are_detected(self):
         self.setup_queue()

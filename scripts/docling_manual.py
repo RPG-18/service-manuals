@@ -230,10 +230,13 @@ def _run_image_encoding(run: Path) -> dict | None:
     return manifest.get("image_encoding")
 
 
-def _check_images(payload: Any, path: Path, run: Path, *, image_encoding: dict | None = None) -> list[str]:
+def _check_images(payload: Any, path: Path, run: Path, *, image_encoding: dict | None = None,
+                  external_only: bool = False) -> list[str]:
     errors = []
     for pointer, value in _walk(payload):
         if not isinstance(value, dict) or not {"mimetype", "uri", "size"} <= value.keys():
+            continue
+        if external_only and str(value["uri"]).startswith("data:"):
             continue
         try:
             ImageRef.model_validate(value)

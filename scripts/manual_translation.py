@@ -396,6 +396,14 @@ def _field_state(patch: dict, pointer: str) -> tuple[str, str | None]:
     return "unchanged", patch["unchanged"][pointer]
 
 
+def _translated_payload(document: DoclingDocument, patch: dict, items: dict) -> dict:
+    ru_payload = _translated(document, patch).export_to_dict()
+    pointers = set(items)
+    if _structure(document.export_to_dict(), pointers) != _structure(ru_payload, pointers):
+        raise TranslationError("Native clone changed protected structure")
+    return ru_payload
+
+
 def _prepare_apply(run: Path, page_no: int, patch_path: Path) -> tuple[Path, Path, dict, str, str | None, dict, dict]:
     directory, entry, digest, document, items, rules_digest = _gate(run, page_no)
     patch = load_json(patch_path)
@@ -408,10 +416,7 @@ def _prepare_apply(run: Path, page_no: int, patch_path: Path) -> tuple[Path, Pat
         raise TranslationError("Run inventory for the current reviewed EN before apply")
     if inventory.get("translation_rules_sha256") != rules_digest:
         raise TranslationError("Inventory has stale or missing translation rules hash")
-    result = _translated(document, patch)
-    en_payload, ru_payload = document.export_to_dict(), result.export_to_dict()
-    if _structure(en_payload, set(items)) != _structure(ru_payload, set(items)):
-        raise TranslationError("Native clone changed protected structure")
+    ru_payload = _translated_payload(document, patch, items)
     return directory, coverage_path, patch, digest, rules_digest, items, ru_payload
 
 

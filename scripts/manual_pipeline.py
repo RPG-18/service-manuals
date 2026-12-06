@@ -22,7 +22,7 @@ from scripts import manual_translation as translation
 from scripts import manual_pipeline_en as en_queue
 from scripts import manual_pipeline_events as completion_events
 from scripts import manual_pipeline_metrics as pipeline_metrics
-from scripts.docling_manual import atomic_bytes, atomic_json, bind_reports, parse_pages, sha256
+from scripts.docling_manual import _check_images, atomic_bytes, atomic_json, bind_reports, parse_pages, sha256
 from scripts.manual_context import check_source, manifest_page_count
 from scripts.manual_pipeline_io import durable_json, durable_mkdir, sync_directory, sync_tree_directories
 from scripts.manual_review import _relative, check_rules, review_errors
@@ -273,14 +273,18 @@ def build(run, job):
     return view, states
 
 
-def snapshot(run, job, states):
-    manifest = read(path_for(run, 'manifest.json'))
+def snapshot(run, job, states, *, manifest=None, check_prepared=False):
+    if manifest is None:
+        manifest = read(path_for(run, 'manifest.json'))
     files, entries = {}, {}
     for page, page_state in states.items():
         entry = manifest['pages'][str(page)]
         entries[str(page)] = entry
         directory = path_for(run, f'pages/page-{page:04d}')
-        shown, _ = packet.materials(run, directory, entry, manifest, job['kind'] == 'review')
+        shown, evidence = packet.materials(run, directory, entry, manifest, job['kind'] == 'review')
+        if check_prepared:
+            require(entry == page_state['entry'], f'Stale manifest dependency: page {page}')
+            require(evidence == page_state['evidence'], f'Stale evidence map: page {page}')
         paths = [directory / f'{key}.json' for key in ('en', 'ru', 'translation', 'coverage')]
         for key, value in shown.items():
             if key == 'crops':
@@ -290,6 +294,22 @@ def snapshot(run, job, states):
         for path in paths:
             rel = relative(run, path)
             files[rel] = digest(path_for(run, rel))
+        if check_prepared:
+            revision = page_state['revision']
+            for key in ('en', 'ru', 'translation', 'coverage'):
+                rel = relative(run, directory / f'{key}.json')
+                require(files[rel] == revision[f'{key}_sha256'], f'Stale dependency: {rel}')
+            # Only external ImageRefs can have changed independently of the
+            # already validated EN/RU bytes. Canonical admission also binds
+            # dependencies beyond the visible packet materials.
+            for name in ('en.json', 'ru.json'):
+                path = directory / name
+                errors = _check_images(read(path), path, run, image_encoding=manifest.get('image_encoding'),
+                                       external_only=True)
+                require(not errors, '; '.join(errors))
+            from scripts.manual_en import review_errors as en_review_errors
+            errors = en_review_errors(run, manifest, entry, allow_pointer_blocked=True)
+            require(not errors, '; '.join(errors))
     return dict(files=files, entries=entries, inputs=job.get('input_hashes', {}),
                 states={str(p): {k: v[k] for k in ('revision', 'evidence')} for p, v in states.items()})
 
@@ -413,7 +433,8 @@ def job_path(run, job):
     return path_for(run, f"pipeline/jobs/{job['id']}")
 
 
-def new_job(run, state, kind, pages, group, translator, **extra):
+def new_job(run, state, kind, pages, group, translator, *, prepared=None, expected_packet_id=None, **extra):
+    require(prepared is None or kind == 'review', 'Only planned review jobs can reuse packets')
     if kind in en_queue.KINDS:
         return en_queue.new_job(run, state, kind, pages, group, translator, **extra)
     while True:
@@ -436,8 +457,26 @@ def new_job(run, state, kind, pages, group, translator, **extra):
                     'Changed accepted predecessor result')
             inputs[job[key]] = value
     job['input_hashes'] = inputs
-    view, states = build(run, job)
-    snap = snapshot(run, job, states)
+    if prepared is None:
+        view, states = build(run, job)
+        snap = snapshot(run, job, states)
+    else:
+        view, states = prepared
+        header = view['header']
+        manifest = identity(run, state)
+        require([v['page'] for v in view['pages']] == pages
+                and [v['page'] for v in view['context_pages']] == group['context_pages']
+                and set(states) == set(pages + group['context_pages'])
+                and header['role'] == 'review' and header['version'] == 2
+                and header['review_context']['format'] == CURRENT_FORMAT
+                and header['job_context'] == group['job_context']
+                and header['review'] == packet.review_identity(options(run, job))
+                and header['rules'] == str(path_for(run, manifest['translation_rules_snapshot']))
+                and header['rules_sha256'] == state['translation_rules_sha256']
+                and header['packet_id'] == expected_packet_id
+                and header['packet_id'] == packet.review_packet_id(view, manifest['source_sha256'], states),
+                'Review planner packet mismatch')
+        snap = snapshot(run, job, states, manifest=manifest, check_prepared=True)
     if kind == 'review':
         job['context_format'] = view['header']['review_context']['format']
         job['baseline_vector'] = dict(pages=pages,
@@ -463,12 +502,17 @@ def new_job(run, state, kind, pages, group, translator, **extra):
     return job
 
 
-def fresh_job(run, job):
-    if job['kind'] in en_queue.KINDS:
-        return en_queue.fresh_job(run, job)
+def check_job_files(run, job):
     directory = job_path(run, job)
     require(sha256(path_for(run, relative(run, directory / 'packet.json'))) == job['packet_sha256'], 'Damaged job packet')
     require(sha256(path_for(run, relative(run, directory / 'snapshot.json'))) == job['snapshot_sha256'], 'Damaged job snapshot')
+    return directory
+
+
+def fresh_job(run, job):
+    if job['kind'] in en_queue.KINDS:
+        return en_queue.fresh_job(run, job)
+    directory = check_job_files(run, job)
     view, states = build(run, job)
     require(view['header']['packet_id'] == job['packet_id'], 'Stale packet inputs')
     recorded = read(directory / 'snapshot.json')
@@ -569,13 +613,15 @@ def plan_ready(run, state, readiness):
                         args.max_bytes = state['limits']['review_max_bytes']
                         args.max_image_pixels = state['limits']['review_max_image_pixels']
                         args.output = None
-                        batches = packet.plan_review_batches(args)['batches']
-                        for batch in batches:
+                        plan, prepared = packet.prepare_review_batches(args)
+                        for batch in plan['batches']:
                             targets = parse_pages(batch['pages'], manifest_page_count(read(run / 'manifest.json')))
-                            job = new_job(run, state, kind, targets, group, translator,
-                                          oversized=batch['oversized'], exceeded=batch['exceeded'],
-                                          estimated_bytes=batch['encoded_bytes'])
-                            require(job['packet_id'] == batch['packet_id'], 'Review planner packet mismatch')
+                            packet_id = batch['packet_id']
+                            new_job(run, state, kind, targets, group, translator,
+                                    prepared=prepared.pop(packet_id), expected_packet_id=packet_id,
+                                    oversized=batch['oversized'], exceeded=batch['exceeded'],
+                                    estimated_bytes=batch['encoded_bytes'])
+                            occupied.update(targets)
                     else:
                         for chunk in chunks(pages, state['limits']['draft_max_pages'], group['job_context']['section']):
                             for batch in packet.plan_batches(run, packet.format_page_ranges(chunk),
@@ -837,11 +883,15 @@ def attempt_inputs(run, job, attempt):
 def attach(args):
     require(all(isinstance(getattr(args, k), str) and getattr(args, k).strip() for k in ('worker_id', 'actor_id')),
             'Worker and actor identities must not be empty')
+    terminal_sha256 = getattr(args, 'omp_terminal_sha256', None)
+    if terminal_sha256 is not None:
+        require(isinstance(terminal_sha256, str) and re.fullmatch(r'[0-9a-f]{64}', terminal_sha256),
+                'Expected a SHA-256 digest for the omp terminal receipt')
     with coordinator(args) as (run, state, manifest):
         job, attempt = selected(state, args)
         require(job['state'] == 'claimed', 'Only a claimed attempt can attach')
         require(all(state['pages'][str(p)]['job_id'] == job['id'] for p in job['pages']), 'Job no longer owns targets')
-        attempt_inputs(run, job, attempt)
+        directory, _ = attempt_inputs(run, job, attempt)
         expected = REVIEWER if job['kind'] == 'review' else TRANSLATOR if job['kind'] == 'draft' else None
         if job['kind'] in {'en_review', 'en_recheck'}:
             expected = en_queue.VERIFIER
@@ -854,8 +904,16 @@ def attach(args):
             require(args.worker_id not in editors, 'Reviewer must be a separate worker from every editor')
         require(attempt['worker_id'] in (None, args.worker_id) and attempt['actor_id'] in (None, args.actor_id),
                 'Attempt is attached to another identity')
+        if terminal_sha256 is not None:
+            require(job['kind'] != 'draft', 'Draft workers cannot bind an inline task receipt')
+            require(attempt['worker_id'] is None or attempt.get('omp_terminal_sha256') == terminal_sha256,
+                    'Attempt is attached without this omp terminal receipt')
+            receipt = path_for(run, relative(run, directory / 'omp-terminal.json'))
+            require(digest(receipt) == terminal_sha256, 'Omp terminal receipt hash mismatch')
         if attempt['worker_id'] is None:
             attempt.update(worker_id=args.worker_id, actor_id=args.actor_id, attached_at=now())
+            if terminal_sha256 is not None:
+                attempt['omp_terminal_sha256'] = terminal_sha256
             save(run, state)
         return attempt
 
@@ -932,16 +990,26 @@ def run_draft(args):
 
 
 def result_input(run, job, attempt):
-    directory, document = attempt_inputs(run, job, attempt)
+    directory, _ = attempt_inputs(run, job, attempt)
     require(attempt['worker_id'] and attempt['actor_id'], 'Attach the actual worker and actor before acceptance')
-    result = directory / ('draft.json' if job['kind'] == 'draft' else 'reply.json')
-    path_for(run, relative(run, result))
+    draft = job['kind'] == 'draft'
+    result = path_for(run, relative(run, directory / ('draft.json' if draft else 'reply.json')))
+    outcome = None
+    if draft:
+        worker_result = path_for(run, relative(run, directory / 'worker-result.json'))
+        if worker_result.is_file():
+            outcome = read(worker_result)
+            if isinstance(outcome, dict) and outcome.get('status') == 'failed':
+                diagnostic = outcome.get('error')
+                require(isinstance(diagnostic, str) and diagnostic.strip(), 'Draft worker failed without a diagnostic')
+                raise ValueError(safe_error(diagnostic))
     require(result.is_file(), 'Worker result is absent')
-    if job['kind'] == 'draft':
-        outcome = read(path_for(run, relative(run, directory / 'worker-result.json')))
-        require(outcome.get('status') == 'succeeded' and outcome.get('result_path') == relative(run, result)
-                and outcome.get('result_sha256') == sha256(result), 'Worker result hash/status mismatch')
-    return directory, result, sha256(result)
+    result_hash = sha256(result)
+    if draft:
+        require(isinstance(outcome, dict) and outcome.get('status') == 'succeeded'
+                and outcome.get('result_path') == relative(run, result)
+                and outcome.get('result_sha256') == result_hash, 'Worker result hash/status mismatch')
+    return directory, result, result_hash
 
 
 def phases(state, job, phase, **extra):
@@ -983,14 +1051,76 @@ def followup(run, state, job, kind, **extra):
                    oversized=job.get('oversized', False), exceeded=job.get('exceeded', []), **extra)
 
 
+def reply_patches(path, view, states, pages, *, errors=None):
+    responses = packet.reply_pages(path, view, {p: states[p] for p in pages})
+    for page in pages:
+        try:
+            response = responses[str(page)]
+            require(isinstance(response, dict) and response.get('reuse') == [],
+                    'Pipeline replies must not reuse historical fields')
+            yield page, packet.patch_from_reply(response, states[page])
+        except (ValueError, KeyError, TypeError) as exc:
+            if errors is None:
+                raise
+            errors.append(dict(page=page, message=str(exc)))
+
+
+def check_reply(args):
+    """Read-only preflight of an editor's candidate, not an acceptance receipt."""
+    result = dict(kind='native-pipeline-reply-check', schema_version=1, valid=False,
+                  job=args.job, attempt=args.attempt, packet_id=None, pages=[], errors=[])
+
+    def claim():
+        state = validate_state(read(path_for(run, 'pipeline/state.json')))
+        identity(run, state)
+        job, attempt = selected(state, args)
+        require(job['kind'] in {'postedit', 'repair'} and job['state'] == 'claimed',
+                'Expected a claimed postedit or repair attempt')
+        require(all(state['pages'][str(p)]['job_id'] == job['id'] for p in job['pages']),
+                'Job no longer owns targets')
+        require(not intent_for(run, job, attempt), 'Unfinished commit; use resume')
+        _, document = attempt_inputs(run, job, attempt)
+        return job, document
+
+    try:
+        run = safe_root(args.run)
+        job, document = claim()
+        result.update(packet_id=job['packet_id'], pages=job['pages'])
+        view, states, recorded = fresh_job(run, job)
+        check_reply_context(document, run, job, view, states)
+        candidate = packet._postedit_input(args.reply)
+        candidate_hash = sha256(candidate)
+        for page, patch in reply_patches(candidate, view, states, job['pages'], errors=result['errors']):
+            try:
+                page_state = states[page]
+                translation._translated_payload(page_state['document'], patch, page_state['items'])
+            except (ValueError, KeyError, TypeError) as exc:
+                result['errors'].append(dict(page=page, message=str(exc)))
+        if not result['errors']:
+            check_snapshot(run, recorded)
+            current, current_document = claim()
+            require(current_document == document and all(current[key] == job[key] for key in
+                    ('kind', 'pages', 'context_pages', 'packet_id', 'packet_sha256', 'snapshot_sha256')),
+                    'Attempt changed during reply check')
+            check_job_files(run, current)
+            require(sha256(packet._postedit_input(candidate)) == candidate_hash, 'Candidate changed during reply check')
+            result['valid'] = True
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        result['errors'].append(dict(message=str(exc)))
+    return result
+
+
+def check_reply_context(document, run, job, view, states):
+    if job['kind'] in ('postedit', 'repair') and 'context_path' in document:
+        packet.check_postedit_context(read(Path(document['context_path'])), run, view, states,
+                                      **postedit_paths(run, job))
+
+
 def stage_apply(run, state, job, attempt, result_path, result_hash, states, recorded):
     directory = path_for(run, attempt['directory'])
     view = read(directory / 'packet.json')
-    responses = packet.reply_pages(result_path, view, {p: states[p] for p in job['pages']})
-    patches = {}
-    for page in job['pages']:
-        require(responses[str(page)].get('reuse') == [], 'Pipeline replies must not reuse historical fields')
-        patches[f'page-{page:04d}/translation.json'] = packet.patch_from_reply(responses[str(page)], states[page])
+    patches = {f'page-{page:04d}/translation.json': patch
+               for page, patch in reply_patches(result_path, view, states, job['pages'])}
     patch_dir = directory / 'patches'
     if patch_dir.exists():
         require({relative(patch_dir, p): read(p) for p in patch_dir.rglob('*.json')} == patches, 'Published patches differ')
@@ -1300,7 +1430,7 @@ def accept(args):
         return _accept_locked(args, run, state, manifest)
 
 
-def _accept_locked(args, run, state, manifest):
+def _accept_locked(args, run, state, manifest, *, prepared=None):
     with nullcontext((run, state, manifest)) as (run, state, manifest):
         job, attempt = selected(state, args)
         if job['state'] in ACTIVE and attempt.get('first_collect_at') is None:
@@ -1318,11 +1448,8 @@ def _accept_locked(args, run, state, manifest):
         if intent:
             return recover_commit(run, state, job, attempt, intent)
         try:
-            view, states, recorded = fresh_job(run, job)
-            document = read(directory / 'assignment.json')
-            if job['kind'] in ('postedit', 'repair') and 'context_path' in document:
-                packet.check_postedit_context(read(Path(document['context_path'])), run, view, states,
-                                              **postedit_paths(run, job))
+            view, states, recorded = fresh_job(run, job) if prepared is None else prepared
+            check_reply_context(read(directory / 'assignment.json'), run, job, view, states)
         except (ValueError, OSError, KeyError) as exc:
             # A stale output alone does not establish that its runtime stopped.
             # Keep its reservation until explicit fail/retry acknowledgement.
@@ -1545,7 +1672,8 @@ def status(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
-    for name in ('init', 'enqueue', 'rereview', 'dispatch', 'advance', 'attach', 'run-draft', 'accept', 'fail', 'retry', 'resume', 'status'):
+    for name in ('init', 'enqueue', 'rereview', 'dispatch', 'advance', 'attach', 'run-draft',
+                 'check-reply', 'accept', 'fail', 'retry', 'resume', 'status'):
         command = commands.add_parser(name)
         command.add_argument('--run', type=Path, required=True)
         if name == 'init':
@@ -1568,13 +1696,16 @@ def main(argv=None):
             command.add_argument('--api-slots', type=int, required=True)
         if name == 'advance':
             command.add_argument('--completions', type=Path, required=True)
-        if name in {'attach', 'run-draft', 'accept', 'fail', 'retry'}:
+        if name == 'check-reply':
+            command.add_argument('--reply', type=Path, required=True)
+        if name in {'attach', 'run-draft', 'check-reply', 'accept', 'fail', 'retry'}:
             command.add_argument('--job', required=True)
             if name != 'retry':
                 command.add_argument('--attempt', type=int, required=True)
         if name == 'attach':
             command.add_argument('--worker-id', required=True)
             command.add_argument('--actor-id', required=True)
+            command.add_argument('--omp-terminal-sha256')
         if name in {'fail', 'retry'}:
             command.add_argument('--worker-stopped', action='store_true', required=True)
             command.add_argument('--reason', required=True)
@@ -1591,7 +1722,7 @@ def main(argv=None):
     except (ValueError, OSError, KeyError, TypeError) as exc:
         print(safe_error(exc), file=sys.stderr)
         return 1
-    return 0
+    return int(args.command == 'check-reply' and not result['valid'])
 
 
 if __name__ == '__main__':
