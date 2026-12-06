@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from scripts import manual_pipeline as pipeline
 from scripts.docling_manual import atomic_json, sha256
+from scripts.manual_translation import fields
 from tests import test_manual_pipeline as fixtures
 from tests.test_manual_packet import PacketFixture
 
@@ -139,6 +140,24 @@ class ReplyCheckTests(PacketFixture, unittest.TestCase):
                 error, = self.check(editor, candidate, valid=False)['errors']
                 self.assertEqual(error['page'], 1)
                 self.assertIn(message, error['message'])
+        self.attach_worker(editor)
+        atomic_json(Path(editor['reply_path']), candidate)
+        with self.assertRaises(ValueError) as failed:
+            pipeline.accept(self.selected(editor))
+        self.assertEqual(str(failed.exception), error['message'])
+
+    def test_native_rich_reference_disagreement_matches_accept(self):
+        self.add(1)
+        self.add(2)
+        editor = self.editor(1, 2)
+        candidate = self.candidate(editor)
+        cell = '/tables/0/data/table_cells/1/text'
+        field_id = next(str(n) for n, pointer in enumerate(fields(self.documents[2]), 1) if pointer == cell)
+        candidate['pages']['2']['translated'][field_id] = 'Шатун'
+
+        error, = self.check(editor, candidate, valid=False)['errors']
+        self.assertEqual(error['page'], 2)
+        self.assertIn(f'{cell}: disagrees with rich reference', error['message'])
         self.attach_worker(editor)
         atomic_json(Path(editor['reply_path']), candidate)
         with self.assertRaises(ValueError) as failed:

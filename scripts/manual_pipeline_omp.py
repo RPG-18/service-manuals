@@ -137,12 +137,50 @@ class ManualPipelineBridge:
         _bridge_require(result.get('worker_id') == worker and result.get('actor_id') == actor
                         and result.get('number') == attempt, 'Unexpected attach receipt; do not respawn')
 
+    def _terminal_path(self, attempt):
+        return self.run / attempt['directory'] / 'omp-terminal.json'
+
+    def _terminal_identity(self, worker, job, attempt):
+        return dict(kind='omp-task-terminal', schema_version=1, run=str(self.run), owner=self.owner,
+                    job=job['id'], attempt=attempt['number'], job_kind=job['kind'], worker_id=worker)
+
+    def _save_terminal(self, worker, actor, inline):
+        job, attempt = self._claims([worker])[worker]
+        receipt = dict(self._terminal_identity(worker, job, attempt), actor_id=actor,
+                       terminal=dict(inline, resolvedModelIdentity=actor))
+        path = self._terminal_path(attempt)
+        try:
+            with path.open('x', encoding='utf-8') as stream:
+                json.dump(receipt, stream, sort_keys=True)
+                stream.write('\n')
+        except FileExistsError:
+            _bridge_require(_bridge_read(path) == receipt, f'{worker}: conflicting terminal receipt')
+
+    def _load_terminal(self, worker, job, attempt):
+        path = self._terminal_path(attempt)
+        if not path.exists():
+            return None
+        receipt = _bridge_read(path)
+        identity = self._terminal_identity(worker, job, attempt)
+        _bridge_require(isinstance(receipt, dict) and
+                        all(receipt.get(key) == value for key, value in identity.items()),
+                        f'{worker}: terminal receipt identity mismatch')
+        actor = receipt.get('actor_id')
+        inline = receipt.get('terminal')
+        _bridge_require(isinstance(actor, str) and bool(actor.strip()) and
+                        actor == attempt.get('actor_id') and isinstance(inline, dict) and
+                        _bridge_model(inline) == actor, f'{worker}: terminal receipt actor mismatch')
+        _bridge_terminal(inline, inline=True)
+        return inline
+
     async def _events(self, ids):
         events, deferred, attach = [], {}, []
         for worker, (job, attempt) in self._claims(ids).items() if ids else ():
             key = (job['id'], attempt['number'], job['kind'])
             _, observed_model, inline = self.workers.get(worker, (None, None, None))
             draft = job['kind'] == 'draft'
+            if inline is None and not draft:
+                inline = self._load_terminal(worker, job, attempt)
             if inline is None:
                 result = await self.tool.read(dict(i='Reading notified runtime worker', path=f'proc://{worker}'))
                 item = result.get('details', {}).get('proc', {}).get('job')
@@ -220,7 +258,6 @@ class ManualPipelineBridge:
                                 and _bridge_id(item.get('id')), 'Ambiguous task batch identity; claims remain reserved')
                 seen.add(index)
                 per_index.setdefault(index, {})[field] = item
-        _bridge_require(len(per_index) == len(assignments), 'Missing per-worker task identity; claims remain reserved')
         background_ids = {slots['progress']['id'] for slots in per_index.values() if 'results' not in slots}
         if background_ids:
             handle = details.get('async')
@@ -251,9 +288,12 @@ class ManualPipelineBridge:
                         'Duplicate task batch IDs; claims remain reserved')
         spawned = [self._remember(*binding) for binding in bindings]
         # Preserve every unambiguous link even if a later attach fails.
-        for worker, _, actor, _ in bindings:
+        for worker, _, actor, terminal in bindings:
             if actor is not None:
+                if terminal is not None:
+                    self._save_terminal(worker, actor, terminal)
                 await self._attach(worker, self.workers[worker][0], actor)
+        _bridge_require(len(per_index) == len(assignments), 'Missing per-worker task identity; claims remain reserved')
         return spawned, [worker for worker, _, _, inline in bindings if inline is not None]
 
     async def _spawn_draft(self, assignment):

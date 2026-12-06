@@ -185,17 +185,24 @@ def fixture(source, pages):
 def child(code, config, action, run):
     start = perf_counter_ns()
     sys.path.insert(0, str(code))
-    from scripts import docling_manual as docling, manual_packet as packet, manual_pipeline as pipeline
-    require(all(Path(m.__file__).resolve().is_relative_to(code) for m in (pipeline, packet, docling)),
+    from scripts import docling_manual as docling, manual_context as context, manual_packet as packet, manual_pipeline as pipeline
+    require(all(Path(m.__file__).resolve().is_relative_to(code) for m in (pipeline, packet, docling, context)),
             f'Ineffective source-root isolation: {code}')
     imports_ns = perf_counter_ns() - start
+    settings = read(config)
+    # Code stays isolated; relative source paths belong to the original tree,
+    # not to a code-only baseline checkout. Never rewrite the historical manifest.
+    context.ROOT = clean_path(settings['source_root'])
+    pdf = regular(Path(settings['pdf']))
+    manifest = read(run / 'manifest.json')
+    require(context.manifest_source(manifest) == pdf, 'Replay source path differs from the original PDF')
+    check_bytes(pdf, manifest['source_sha256'])
     if action == 'preflight':
         manifest = pipeline.identity(run, full=True)
         return dict(import_ns=imports_ns, translation_rules_sha256=manifest['translation_rules_sha256'],
                     source_sha256=manifest['source_sha256'])
 
     work = config.parent
-    settings = read(config)
     source = clean_path(settings['source'])
     separate(run, source)
     require(run == work / 'run' and work.name.startswith('.pipeline-ab-') and not (run / 'pipeline').exists(),
@@ -209,12 +216,8 @@ def child(code, config, action, run):
         destination.parent.mkdir(parents=True, exist_ok=True)
         with destination.open('xb') as stream:
             stream.write(regular(inside(work / 'prior', rel)).read_bytes())
-    groups = {}
     for page, data in jobs.items():
-        groups.setdefault(tuple(data['context'].items()), []).append(int(page))
-    for context, pages in groups.items():
-        pipeline.enqueue(SimpleNamespace(run=run, pages=packet.format_page_ranges(sorted(pages)),
-                                            context_pages=None, **dict(context)))
+        pipeline.enqueue(SimpleNamespace(run=run, pages=page, context_pages=None, **data['context']))
 
     counts = Counter()
     recording = False
@@ -268,6 +271,7 @@ def child(code, config, action, run):
         page, = assignment['pages']
         key = str(page)
         saved = jobs[key]
+        require(assignment['job_context'] == saved['context'], f'Page {page}: historical section metadata differs')
         hist_dir = inside(source, saved['base'])
         old = read(regular(hist_dir / 'packet.json'))
         old_id = old['header']['packet_id']
@@ -394,6 +398,7 @@ def execute(args):
     pdf = clean_path(ROOT / manifest['source'])
     separate(output, pdf)
     observed[regular(pdf)] = manifest['source_sha256']
+    check_bytes(pdf, manifest['source_sha256'])
     variants = dict(baseline=baseline, changed=ROOT)
     codes = {name: code_hashes(path) for name, path in variants.items()}
     for name in variants:
@@ -417,13 +422,14 @@ def execute(args):
                       normalized_timestamps=[], frozen_fixture_wall_clock=FIXTURE_CLOCK,
                       worker_completed_at=None, copy_and_setup_excluded=True), repeats=[])
     try:
-        report['preflight'] = {name: invoke(name, '-', 'preflight', source) for name in variants}
         with TemporaryDirectory(prefix='.pipeline-ab-', dir=output) as temporary:
             work = clean_path(temporary)
             run = work / 'run'
             config = work / 'config.json'
             prior = [rel for rel in inputs if rel.startswith('pipeline/')]
-            write(config, dict(source=str(source), jobs=jobs, prior_reports=prior))
+            write(config, dict(source=str(source), source_root=str(ROOT), pdf=str(pdf),
+                               jobs=jobs, prior_reports=prior))
+            report['preflight'] = {name: invoke(name, config, 'preflight', source) for name in variants}
             for rel in prior:
                 path = inside(work / 'prior', rel)
                 path.parent.mkdir(parents=True, exist_ok=True)

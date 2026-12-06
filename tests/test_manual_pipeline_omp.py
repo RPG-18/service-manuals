@@ -167,6 +167,84 @@ class BridgeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([(e['job'], e['outcome'], e['worker_completed_at']) for e in events],
                          [(first['job'], 'failed', None), (second['job'], 'completed', None)])
 
+    async def test_partial_batch_preserves_identified_worker_and_missing_claim(self):
+        identified = self.bridge.issue('postedit', started=False)
+        missing = self.bridge.issue('review', started=False)
+        self.transport.task_response = dict(text='worker MissingMaybe spawned successfully', details={
+            'async': dict(jobId='Identified', type='task'),
+            'progress': [progress(0, 'Identified', resolvedModelIdentity='actual/editor')]})
+        with self.assertRaisesRegex(ValueError, 'Missing per-worker'):
+            await self.step()
+        self.assertEqual(self.bridge.jobs[0]['attempts'][0]['worker_id'], 'Identified')
+        self.assertEqual(self.bridge.jobs[0]['attempts'][0]['actor_id'], 'actual/editor')
+        untouched = dict(self.bridge.jobs[1]['attempts'][0])
+        self.assertIsNone(untouched['worker_id'])
+        self.transport.observed['Identified'] = runtime('Identified', model='actual/editor', time=1234)
+        await self.step('Identified')
+        self.assertEqual(self.bridge.events[0][0]['job'], identified['job'])
+        self.assertEqual(self.bridge.events[0][0]['outcome'], 'completed')
+        self.assertEqual(self.bridge.jobs[1]['id'], missing['job'])
+        self.assertEqual(self.bridge.jobs[1]['attempts'][0], untouched)
+        await self.step()
+        self.assertEqual(len(self.transport.tasks), 1)
+
+    async def test_fresh_bridge_collects_persisted_inline_terminal_without_runtime(self):
+        assignment = self.bridge.issue('postedit', started=False)
+        self.transport.task_response = dict(details=dict(results=[dict(
+            index=0, id='Inline', agent='task', exitCode=0, settledAtMs=1234,
+            resolvedModelIdentity='actual/editor', result='worker output must not be copied')]))
+        await self.step()
+        path = Path(assignment['packet_path']).with_name('omp-terminal.json')
+        original = path.read_bytes()
+        receipt = json.loads(original)
+        self.assertNotIn('result', receipt['terminal'])
+        self.assertNotIn('worker output', original.decode())
+        fresh = ManualPipelineBridge(self.transport, run=self.bridge.run, owner=self.bridge.owner)
+        fresh._cli = self.bridge._cli
+        await fresh.step(agent_slots=0, api_slots=0, completed_workers=['Inline'])
+        event, = self.bridge.events[0]
+        self.assertEqual((event['job'], event['attempt'], event['worker_id'], event['outcome']),
+                         (assignment['job'], 1, 'Inline', 'completed'))
+        self.assertEqual(event['worker_completed_at'], '1970-01-01T00:00:01.234000+00:00')
+        self.assertEqual(self.bridge.jobs[0]['attempts'][0]['actor_id'], 'actual/editor')
+        self.assertEqual(self.transport.reads, [])
+        self.assertEqual(path.read_bytes(), original)
+        self.bridge._save_terminal('Inline', 'actual/editor', receipt['terminal'])
+        self.assertEqual(path.read_bytes(), original)
+        with self.assertRaisesRegex(ValueError, 'conflicting terminal receipt'):
+            self.bridge._save_terminal('Inline', 'actual/editor', dict(receipt['terminal'], exitCode=1))
+        self.assertEqual(path.read_bytes(), original)
+        for field in ('run', 'owner', 'job', 'attempt', 'job_kind', 'worker_id', 'actor_id'):
+            with self.subTest(field=field):
+                path.write_text(json.dumps(dict(receipt, **{field: 'foreign'})))
+                with self.assertRaisesRegex(ValueError, 'terminal receipt .* mismatch'):
+                    await fresh.step(agent_slots=0, api_slots=0, completed_workers=['Inline'])
+        path.write_text(json.dumps(dict(receipt, terminal=dict(receipt['terminal'],
+                                                               resolvedModelIdentity='foreign'))))
+        with self.assertRaisesRegex(ValueError, 'terminal receipt actor mismatch'):
+            await fresh.step(agent_slots=0, api_slots=0, completed_workers=['Inline'])
+        self.assertEqual(self.transport.reads, [])
+
+    async def test_ambiguous_batch_identities_remain_fail_closed(self):
+        assignments = [self.bridge.issue('postedit', started=False),
+                       self.bridge.issue('postedit', started=False)]
+        cases = [
+            dict(progress=[progress(0, 'Duplicate'), progress(1, 'Duplicate')],
+                 **{'async': dict(jobId='Duplicate', type='task')}),
+            dict(progress=[progress(0, 'First'), progress(0, 'Second')]),
+            dict(progress=[progress(2, 'OutOfRange')]),
+            dict(progress=[progress(0, 'Progress')],
+                 results=[dict(index=0, id='Different', agent='task', exitCode=0)]),
+            dict(results=[dict(index=0, id='WrongRole', agent='manual-review', exitCode=0)]),
+        ]
+        for details in cases:
+            with self.subTest(details=details):
+                self.transport.task_response = dict(details=details)
+                with self.assertRaisesRegex(ValueError, 'Ambiguous|Duplicate|Conflicting'):
+                    await self.bridge._spawn_tasks(assignments)
+                self.assertEqual(self.bridge.workers, {})
+                self.assertFalse(any(a['worker_id'] for j in self.bridge.jobs for a in j['attempts']))
+
     async def test_running_reply_and_unknown_model_do_not_release_claims(self):
         working = self.bridge.issue('postedit', attached='Running', actor='actual/editor')
         self.bridge.issue('review', attached='UnknownModel', actor=pipeline.REVIEWER)
@@ -267,7 +345,13 @@ class OfflineBridgeSmoke(PacketFixture, unittest.TestCase):
         finding = dict(id='source', field=1, severity='major', status='source_blocked',
                        explanation='Unreadable tolerance', resolution=None)
         tools = OfflineReplayTools(dict(pages={'1': self.review_reply(1, [finding])}))
-        bridge = ManualPipelineBridge(tools, run=self.run, owner='offline')
+
+        def new_bridge():
+            bridge = ManualPipelineBridge(tools, run=self.run, owner='offline')
+            bridge.python = Path(sys.executable)
+            return bridge
+
+        bridge = new_bridge()
         first = asyncio.run(bridge.step(agent_slots=1, api_slots=0))
         self.assertEqual(first['spawned'][0]['worker_id'], 'LocalReplay')
         tools.settle()
@@ -275,7 +359,7 @@ class OfflineBridgeSmoke(PacketFixture, unittest.TestCase):
         result = steps()
         self.assertEqual(result['collections'][0]['result']['phase'], 'source_blocked')
         # A fresh kernel can resolve an already attached worker from the queue.
-        bridge = ManualPipelineBridge(tools, run=self.run, owner='offline')
+        bridge = new_bridge()
         self.assertEqual(steps()['collections'], result['collections'])
         self.assertEqual(len(tools.tasks), 1)
         tools.observed['LocalReplay']['details']['proc']['job']['settledAtMs'] += 1

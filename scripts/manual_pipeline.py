@@ -1068,8 +1068,12 @@ def check_reply(args):
         check_reply_context(document, run, job, view, states)
         candidate = packet._postedit_input(args.reply)
         candidate_hash = sha256(candidate)
-        for _ in reply_patches(candidate, view, states, job['pages'], errors=result['errors']):
-            pass
+        for page, patch in reply_patches(candidate, view, states, job['pages'], errors=result['errors']):
+            try:
+                page_state = states[page]
+                translation._translated_payload(page_state['document'], patch, page_state['items'])
+            except (ValueError, KeyError, TypeError) as exc:
+                result['errors'].append(dict(page=page, message=str(exc)))
         if not result['errors']:
             check_snapshot(run, recorded)
             current, current_document = claim()
