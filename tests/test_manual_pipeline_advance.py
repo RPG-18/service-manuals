@@ -1,5 +1,6 @@
 """Delivered completion events on synthetic EN/RU runs, without network calls."""
 from copy import deepcopy
+import os
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -240,6 +241,26 @@ class AdvanceTests(EnPipelineFixture, unittest.TestCase):
         self.assertEqual(self.job(assignment)['state'], 'succeeded')
         self.assertEqual(result['assignments'][0]['kind'], 'postedit')
         self.assertFalse((self.directory(1) / 'ru.json').exists())
+
+    def test_completed_draft_reports_recorded_preflight_failure(self):
+        self.add(1)
+        pipeline.init(self.args())
+        self.queue('1', with_en=False)
+        assignment, = self.dispatch(api=1, agents=0)
+        pipeline.attach(self.selected(assignment, worker_id=assignment['job'], actor_id=pipeline.TRANSLATOR))
+        with patch.dict(os.environ, {'YANDEX_TRANSLATE_API_KEY': ''}):
+            outcome = pipeline.run_draft(self.selected(assignment))
+        self.assertEqual(outcome['status'], 'failed')
+        self.assertIn('YANDEX_TRANSLATE_API_KEY', outcome['error'])
+        self.assertFalse(Path(assignment['draft_path']).exists())
+
+        collected = self.advance([self.event(assignment)], agents=1)
+        collection, = collected['collections']
+        self.assertEqual(collection['outcome'], 'failed')
+        self.assertEqual(collection['diagnostic'], outcome['error'])
+        self.assertEqual(collected['errors'][0]['diagnostic'], outcome['error'])
+        self.assertEqual(self.state()['pages']['1']['diagnostics'], [outcome['error']])
+        self.assertEqual(collected['assignments'], [])
 
     def test_unattached_completion_is_not_an_authority_to_collect(self):
         assignment, = self.start(1)

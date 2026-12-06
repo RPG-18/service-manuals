@@ -1,7 +1,8 @@
 """A/B review planning and historical reply replay. Never sends requests or runs OCR.
 
 Use a new/empty output directory and a baseline source tree captured before editing.
-The selected pages must have saved singleton review attempts with source blockers.
+The selected pages must have saved singleton review attempts with source blockers
+and use the current review context format of both source trees.
 """
 from __future__ import annotations
 
@@ -154,6 +155,8 @@ def fixture(source, pages):
         assignment = read(regular(inside(source, f'{base}/assignment.json')))
         require(assignment['job'] == job_id and assignment['attempt'] == attempt['number']
                 and assignment['packet_id'] == job['packet_id'], f'Page {page}: historical assignment mismatch')
+        header = read(regular(inside(source, f'{base}/packet.json')))['header']
+        context_format = header.get('review_context', {}).get('format')
         for rel, expected in assignment['snapshot']['files'].items():
             evidence[inside(source, rel)] = expected
             if expected is not None:
@@ -179,6 +182,7 @@ def fixture(source, pages):
                 selected.add(str(path.relative_to(source)))
         jobs[key] = dict(base=base, report=report, attempt=attempt['number'], actor=attempt['actor_id'],
                          packet_id=job['packet_id'], context=assignment['job_context'],
+                         context_format=context_format,
                          reply_sha256=attempt['result_sha256'], snapshot=assignment['snapshot'])
     for path, digest in (historical | evidence).items():
         check_bytes(path, digest)
@@ -194,6 +198,12 @@ def child(code, config, action, run):
             f'Ineffective source-root isolation: {code}')
     imports_ns = perf_counter_ns() - start
     settings = read(config)
+    jobs = settings['jobs']
+    for page, data in jobs.items():
+        saved = data['context_format']
+        require(saved == packet.CURRENT_FORMAT,
+                f'Page {page}: unsupported saved review context format {saved!r}; '
+                f'{code.name} plans {packet.CURRENT_FORMAT!r}')
     # Code stays isolated; relative source paths belong to the original tree,
     # not to a code-only baseline checkout. Never rewrite the historical manifest.
     context.ROOT = clean_path(settings['source_root'])
@@ -213,7 +223,6 @@ def child(code, config, action, run):
             'Replay requires the harness’s fresh sandbox')
     pipeline.now = docling._now = lambda: FIXTURE_CLOCK
     args = SimpleNamespace(run=run, owner='offline-replay', api_slots=0, agent_slots=0)
-    jobs = settings['jobs']
     pipeline.init(args)
     for rel in settings['prior_reports']:
         destination = inside(run, rel)

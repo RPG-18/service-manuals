@@ -13,6 +13,7 @@ from unittest.mock import patch
 
 from scripts import benchmark_manual_pipeline as benchmark
 from scripts import manual_en as en
+from scripts import manual_packet
 from scripts import manual_pipeline as pipeline
 from scripts.docling_manual import atomic_json
 from tests.test_manual_packet import PacketFixture
@@ -162,11 +163,26 @@ class BenchmarkTests(PacketFixture, unittest.TestCase):
         self.assertFalse((baseline / 'source.pdf').exists())
         self.assertEqual(list(output.iterdir()), [output / 'measurements.json'])
 
+    def test_legacy_review_context_is_rejected_before_replay(self):
+        legacy = 'compact-review-v2'
+        with patch.object(pipeline, 'CURRENT_FORMAT', legacy), patch.object(manual_packet, 'CURRENT_FORMAT', legacy):
+            self.history()
+        baseline, changed = self.code_roots()
+        output = self.root / 'measurements'
+        args = SimpleNamespace(run=self.run, baseline_root=baseline, output=output, pages='1', repeats=1)
+        with patch.object(benchmark, 'ROOT', changed), self.assertRaises(ValueError) as rejected:
+            benchmark.execute(args)
+        error = str(rejected.exception)
+        self.assertTrue(error.startswith('baseline preflight:'), error)
+        self.assertIn(f"Page 1: unsupported saved review context format {legacy!r}; "
+                      f"baseline plans {manual_packet.CURRENT_FORMAT!r}", error)
+        self.assertEqual(list(output.iterdir()), [])
+
     def test_both_code_roots_preflight_absolute_original_without_pdf_copy(self):
         self.save()
         baseline, changed = self.code_roots()
         config = self.root / 'config.json'
-        benchmark.write(config, dict(source_root=str(changed), pdf=str(self.source)))
+        benchmark.write(config, dict(source_root=str(changed), pdf=str(self.source), jobs={}))
         before = benchmark.sha(self.source)
         for code in (baseline, changed):
             with self.subTest(code=code.name):

@@ -990,16 +990,26 @@ def run_draft(args):
 
 
 def result_input(run, job, attempt):
-    directory, document = attempt_inputs(run, job, attempt)
+    directory, _ = attempt_inputs(run, job, attempt)
     require(attempt['worker_id'] and attempt['actor_id'], 'Attach the actual worker and actor before acceptance')
-    result = directory / ('draft.json' if job['kind'] == 'draft' else 'reply.json')
-    path_for(run, relative(run, result))
+    draft = job['kind'] == 'draft'
+    result = path_for(run, relative(run, directory / ('draft.json' if draft else 'reply.json')))
+    outcome = None
+    if draft:
+        worker_result = path_for(run, relative(run, directory / 'worker-result.json'))
+        if worker_result.is_file():
+            outcome = read(worker_result)
+            if isinstance(outcome, dict) and outcome.get('status') == 'failed':
+                diagnostic = outcome.get('error')
+                require(isinstance(diagnostic, str) and diagnostic.strip(), 'Draft worker failed without a diagnostic')
+                raise ValueError(safe_error(diagnostic))
     require(result.is_file(), 'Worker result is absent')
-    if job['kind'] == 'draft':
-        outcome = read(path_for(run, relative(run, directory / 'worker-result.json')))
-        require(outcome.get('status') == 'succeeded' and outcome.get('result_path') == relative(run, result)
-                and outcome.get('result_sha256') == sha256(result), 'Worker result hash/status mismatch')
-    return directory, result, sha256(result)
+    result_hash = sha256(result)
+    if draft:
+        require(isinstance(outcome, dict) and outcome.get('status') == 'succeeded'
+                and outcome.get('result_path') == relative(run, result)
+                and outcome.get('result_sha256') == result_hash, 'Worker result hash/status mismatch')
+    return directory, result, result_hash
 
 
 def phases(state, job, phase, **extra):
