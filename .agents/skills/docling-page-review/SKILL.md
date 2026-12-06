@@ -46,6 +46,24 @@ description: Извлечение выбранных страниц технич
 
 Сопоставлять bbox с учётом `coord_origin`, размера страницы и масштаба рендера. PDF-координаты не равны пикселям растра: для bottom-left нужен перевод вертикальной оси, затем масштабирование по размерам изображения. Проверить последовательность шагов, стрелки, подписи, сноски, предупреждения, числа, единицы, допуски и артикулы. Чтение старого review не является новой визуальной сверкой.
 
+### EN queue и материалы
+
+`.venv/bin/python -B -m scripts.manual_pipeline enqueue --run RUN --pages SPEC --with-en` явно включает EN; без флага EN — внешняя зависимость. Optional --en-regions FILE: строгий envelope kind native-en-region-scope, schema_version integer 1, pages mapping **ровно** всех target pages строковыми ключами. Region — только id/bbox/units/origin; bbox 4 конечных числа, units pdf_points, origin TOPLEFT|BOTTOMLEFT, рамка displayed CropBox после intrinsic rotation. Regions покрывают страницу целиком без пробелов/перекрытий; без файла — вся страница. Context read-only и не coverage; scope живого assignment не меняется.
+
+Native-en-packet v1 содержит staged baseline/current EN, raw, logical_document_path, diagnostics `{errors: [], findings: []}`, рекурсивный image index, evidence IDs/required_coverage. Проверяй именно выданную revision. Отдельно закрой source_to_native regions (поиск потерь), native_to_source pointers (пустые клетки/picture children тоже), checked_objects self_refs и checked_images **occurrence IDs**, не hashes. Одинаковые bytes можно открыть один раз, но каждую связь проверить отдельно. Resolved/integrity_verified не доказывают просмотр, unviewed не отмечай, native image не заменяй source crop.
+
+Verifier имеет только read/write и просит материал через typed material_requests, не shell. Точный native-en-review v1, findings/request schema — в [роли](../../../.omp/agents/manual-en-verifier.md). Partial full не admission; продолжение — отдельный supplement assignment с точным remaining scope/hash previous canonical report. Прежние findings не заменяются/не снимаются; изменённый candidate требует полной свежей проверки.
+
+Кропы готовит координатор. Legacy CLI называется **crop**, не crop-region:
+
+```sh
+.venv/bin/python -B -m scripts.docling_manual crop --output RUN --page N --bbox L,T,R,B --coord-origin TOPLEFT --padding 24 --scale 2 --dest NEW_CROP
+.venv/bin/python -B -m scripts.manual_en_materials crops --run RUN --requests FILE --output-dir NEW_DIR
+```
+
+У crop --ref — альтернатива bbox; padding в pixels/scale увеличивают source-raster, не PDF-детализацию. Typed batch различает source_raster (resize_scale) и pdf (render_scale, pixels/PDF-point), units pdf_points/source_pixels, origin, padding_points и output_rotation 0/90/180/270. Координаты — displayed frame до output_rotation, intrinsic rotation повторно не применяй; неизвестный native frame не угадывай. Batch валидируется до обработки, повреждённый cache не перезаписывается. Дополнительный crop не меняет native revision и не считается просмотром.
+
+
 ## 7. Таблицы
 
 Сверять `table_cells`, `start/end_row_offset_idx`, `start/end_col_offset_idx`, `row_span`, `col_span`, многоуровневые шапки, рынки, единицы интервалов, R/I и объединения. Индексы нулевые, диапазоны полуоткрытые. Сверять `column_header`, `row_header`, `row_section` и фактические `num_rows`/`num_cols`/`orientation`.
@@ -68,7 +86,16 @@ description: Извлечение выбранных страниц технич
 
 ### Отдельная производная и журнал
 
-Сырые PDF, `page-NNNN.json` и первоначальные checks неизменяемы. При задаче на исправление создать новый `artifacts/docling-reviewed-<timestamp>/` с производными `page-NNNN.json` и `corrections.md`. При конфликте выбрать новый timestamp без удаления существующего каталога. При работе только над инструкциями эти каталоги не создавать.
+**В активной EN queue вместо standalone-порядка ниже:** координатор создаёт staged baseline из raw, включая только безопасное ImageRef rebasing с image-byte proof. Worker не вызывает production init-en. En_prepare выполняет обычный task, пишет только точные assignment.candidate_path/reply_path. Reply — native-en-candidate v1, не review/supplement; точная схема/source_verified change log — в [регламенте](../../commands/translate-manual.md#задание-preparer-en_prepare). IDs/hashes копируются, worker новые hashes не вычисляет. Каждый diff, включая структуры, объясняется before/after, подтверждённой extraction_error и source evidence. Сохраняй image bytes, не добавляй serializer origin.uri/попутные нормализации.
+
+Координатор проверяет schema/refs/images/таблицы, создаёт immutable candidate record/corrections с сохранением прежнего журнала. Новый manual-en-verifier Terra medium с другим runtime worker ID выполняет полный en_recheck, не diff. Даже устранённые raw findings требуют независимого recheck. Publication — только координатором: ровно проверенные bytes без последующей сериализации/URI rebasing. Source/raw/production worker не редактирует.
+
+Region-only source blocker без безопасного существующего текстового pointer запрещает RU страницы (en_source_blocked); pointer не выдумывай. Pointer blockers сохраняются, независимые поля могут идти дальше, строгий verify stage en неуспешен. Source_error/unreadable не снимаются догадкой/supplement. После решения источника/для новой сверки — rereview --stage en --pages SPEC --reason TEXT, новый --en-regions FILE только этим путём после остановки прежних попыток. Legacy PNG/bindings/reports не мигрируй.
+
+На доставленное runtime notification оркестратор записывает strict native-pipeline-completions v1 (events: job/attempt/worker_id, outcome completed|failed, worker_stopped, worker_completed_at/null, reason, optional retry_not_before) и вызывает `.venv/bin/python -B -m scripts.manual_pipeline advance --run RUN --completions EVENTS.json --owner OWNER --agent-slots N --api-slots N`. Сначала запускает возвращённые assignments, затем диагностика/длинные чтения; не ждёт волны/не poll. Reply не доказывает завершение, unknown time не выводится из mtime. Диспетчер не получает runtime events/не запускает агентов сам.
+
+
+В standalone-задаче вне активной очереди сырые PDF, page-NNNN.json и первоначальные checks неизменяемы. При исправлении создать новый artifacts/docling-reviewed-<timestamp>/ с производными page-NNNN.json и corrections.md. При конфликте выбрать новый timestamp без удаления существующего каталога. При работе только над инструкциями эти каталоги не создавать.
 
 До правки зафиксировать путь и SHA-256 исходного PDF и сырого JSON, физическую страницу, видимый печатный номер (либо явно его отсутствие/нечитаемость), `self_ref` и точное поле/ячейку. Работать с отдельной валидированной копией `DoclingDocument`, не мутировать raw на диске.
 

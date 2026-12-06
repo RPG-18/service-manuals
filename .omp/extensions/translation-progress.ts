@@ -27,8 +27,15 @@ const JOB_KINDS: Record<string, string> = {
 	postedit: "вычитка RU",
 	review: "рецензия RU",
 	repair: "исправления RU",
+	en_review: "сверка EN",
+	en_prepare: "исправления EN",
+	en_recheck: "независимая перепроверка EN",
 };
 const PHASES: Record<string, string> = {
+	en_review_ready: "ожидают сверки EN",
+	en_prepare_ready: "ожидают исправлений EN",
+	en_recheck_ready: "ожидают перепроверки EN",
+	en_source_blocked: "EN заблокирован источником",
 	waiting_en: "ожидают EN",
 	draft_ready: "ожидают Yandex",
 	postedit_ready: "ожидают вычитки",
@@ -46,6 +53,11 @@ type Page = {
 	translation_status: string;
 	translation_review: string;
 	source_blocked_pointers?: Record<string, string>;
+	extraction_review_schema?: number;
+	extraction_review_path?: string;
+	extraction_review_sha256?: string;
+	extraction_critical_open?: number;
+	extraction_major_open?: number;
 };
 type Manifest = {
 	kind: string;
@@ -68,7 +80,19 @@ type PipelineJob = {
 	kind: string;
 	state: string;
 	pages: number[];
-	attempts: { worker_id: string | null }[];
+	retry_not_before?: string | null;
+	attempts: {
+		worker_id: string | null;
+		directory?: string;
+		completion_path?: string;
+		completion_sha256?: string;
+		collection_path?: string;
+		collection_sha256?: string;
+		worker_completed_at?: string | null;
+		admitted_at?: string | null;
+		outcome?: string | null;
+		retry_not_before?: string | null;
+	}[];
 };
 type Pipeline = {
 	kind: string;
@@ -129,6 +153,20 @@ function bar(label: string, count: number, total: number): Line {
 	];
 }
 
+const EN_KINDS: Record<string, true> = { en_review: true, en_prepare: true, en_recheck: true };
+const EN_BINDINGS = [
+	"extraction_review_schema", "extraction_review_path", "extraction_review_sha256",
+	"extraction_critical_open", "extraction_major_open",
+] as const;
+
+function enVerified(page: Page): boolean {
+	if (page.extraction_review !== "verified") return false;
+	if (EN_BINDINGS.every(key => page[key] === undefined)) return true;
+	return page.extraction_review_schema === 1 && !!page.extraction_review_path &&
+		!!page.extraction_review_sha256 && page.extraction_critical_open === 0 &&
+		page.extraction_major_open === 0;
+}
+
 function progress(manifest: Manifest): Line[] {
 	if (manifest?.kind !== "native-manual" || !Number.isSafeInteger(manifest.page_count) ||
 		!Array.isArray(manifest.target_pages) || !manifest.target_pages.length || !manifest.pages) {
@@ -144,7 +182,7 @@ function progress(manifest: Manifest): Line[] {
 		}
 		seen.add(n);
 		if (p.conversion_status === "success") extracted++;
-		if (p.extraction_review === "verified") en++;
+		if (enVerified(p)) en++;
 		if (p.extraction_review === "blocked" || p.translation_status === "blocked" ||
 			p.translation_review === "blocked" || Object.keys(p.source_blocked_pointers ?? {}).length) {
 			blocked.push(n);
@@ -222,10 +260,45 @@ function pipelineLines(pipeline: Pipeline, manifest: Manifest): Line[] {
 		[{ t: "Диспетчер · pipeline/state.json", s: "strong" }],
 		[{ t: `Занятые слоты: агенты ${agents}/${pipeline.limits.agent_workers}  ·  API ${api}/${pipeline.limits.api_workers}` }],
 	];
+	let ready = 0, sourceBlocked = 0;
+	for (const [phase, count] of counts) {
+		if (phase.endsWith("_ready")) ready += count;
+		if (phase === "en_source_blocked" || phase === "source_blocked") sourceBlocked += count;
+	}
+	const awaitingPages = new Set<number>();
+	const admittedPages = new Set<number>();
+	for (const job of pipeline.jobs) {
+		const attempt = job.attempts.at(-1);
+		if (!attempt) continue;
+		if ((job.state === "claimed" || job.state === "committing") &&
+			attempt.completion_path && attempt.completion_sha256 && !attempt.collection_path) {
+			for (const page of job.pages) if (manifest.target_pages.includes(page)) awaitingPages.add(page);
+		}
+		if (EN_KINDS[job.kind] && job.state === "succeeded" &&
+			attempt.admitted_at && attempt.outcome === "verified") {
+			for (const page of job.pages) {
+				const entry = manifest.pages[page];
+				if (entry && enVerified(entry) && attempt.directory &&
+					entry.extraction_review_path === `${attempt.directory}/en-report.json`) admittedPages.add(page);
+			}
+		}
+	}
+	const awaiting = awaitingPages.size;
+	const admitted = admittedPages.size;
+	lines.push(
+		[{ t: `Готовы к назначению: ${ready}  ·  Завершены, ждут сбора: ${awaiting}` }],
+		[{ t: `Допущены EN (текущая привязка): ${admitted}  ·  Блокировки источника: ${sourceBlocked}` }],
+	);
 	for (const job of active) {
 		const worker = job.attempts.at(-1)?.worker_id ?? "исполнитель ещё не привязан";
 		const stage = JOB_KINDS[job.kind] ?? job.kind;
 		lines.push([{ t: `  ${safe(job.id)} · ${safe(stage)}${job.state === "committing" ? " (приёмка)" : ""} · с. ${rangeLabel(job.pages)} · ${safe(worker)}` }]);
+		const attempt = job.attempts.at(-1);
+		if (attempt?.completion_path && attempt.completion_sha256 && !attempt.collection_path) {
+			lines.push([{ t: "    Завершение доставлено · ожидает сбора", s: "warning" }]);
+		} else if (attempt?.collection_path) {
+			lines.push([{ t: "    Событие собрано · collection.json", s: "dim" }]);
+		}
 	}
 	if (!active.length) lines.push([{ t: "Нет зарезервированных заданий", s: "dim" }]);
 	lines.push([{ t: `Страницы диспетчера: ${registered}/${manifest.target_pages.length}`, s: "strong" }]);
@@ -239,7 +312,17 @@ function pipelineLines(pipeline: Pipeline, manifest: Manifest): Line[] {
 	}
 	if (phases.length) lines.push([{ t: phases.join("  ·  ") }]);
 	lines.push([{ t: "Занятые слоты — резервирования, не проверка живости исполнителей", s: "dim" }]);
+	for (const job of pipeline.jobs) {
+		const deadline = job.retry_not_before ?? job.attempts.at(-1)?.retry_not_before;
+		if (deadline && !["succeeded", "cancelled", "stale"].includes(job.state)) {
+			lines.push([{ t: `Provider retry-not-before · ${safe(job.id)}: ${safe(deadline)}`, s: "warning" }]);
+		}
+	}
 	return lines;
+}
+
+export function projectTranslationProgress(manifest: Manifest, pipeline?: Pipeline, queue?: Queue): Line[] {
+	return [...progress(manifest), [], ...(pipeline ? pipelineLines(pipeline, manifest) : queueLines(queue, manifest))];
 }
 
 export default function translationProgress(pi: ExtensionAPI) {
@@ -288,7 +371,7 @@ export default function translationProgress(pi: ExtensionAPI) {
 						if (disposed) return;
 						if (!manifest) throw new Error("Нет манифеста RUN");
 						if (manifest !== previous || queue !== previousQueue || pipeline !== previousPipeline) {
-							lines.set([...progress(manifest), [], ...(pipeline !== undefined ? pipelineLines(pipeline, manifest) : queueLines(queue, manifest))]);
+							lines.set(projectTranslationProgress(manifest, pipeline, queue));
 							previous = manifest;
 							previousQueue = queue;
 							previousPipeline = pipeline;

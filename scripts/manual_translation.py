@@ -158,6 +158,10 @@ def _gate(run: Path, page_no: int, *, require_rules: bool = True, manifest: dict
         raise TranslationError("Extraction review report is absent or stale")
     if entry.get("review_method") not in {"independent", "self"}:
         raise TranslationError("Extraction review method is not recorded")
+    from scripts.manual_en import review_errors as en_review_errors
+    binding_errors = en_review_errors(run, manifest, entry, allow_pointer_blocked=True)
+    if binding_errors:
+        raise TranslationError("; ".join(binding_errors))
     checks = validate_document(directory / "en.json", page_no, run, manifest=manifest)
     if checks["errors"]:
         raise TranslationError("Invalid EN: " + "; ".join(map(str, checks["errors"])))

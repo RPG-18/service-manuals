@@ -6,7 +6,7 @@ are serialized by the short-lived coordinator lock; no worker expiry is inferred
 from __future__ import annotations
 
 import argparse
-from contextlib import contextmanager, redirect_stdout
+from contextlib import contextmanager, redirect_stdout, nullcontext
 from datetime import datetime, timezone
 import hashlib
 import io
@@ -19,6 +19,9 @@ import sys
 import tempfile
 from scripts import manual_packet as packet
 from scripts import manual_translation as translation
+from scripts import manual_pipeline_en as en_queue
+from scripts import manual_pipeline_events as completion_events
+from scripts import manual_pipeline_metrics as pipeline_metrics
 from scripts.docling_manual import atomic_bytes, atomic_json, bind_reports, parse_pages, sha256
 from scripts.manual_context import check_source, manifest_page_count
 from scripts.manual_pipeline_io import durable_json, durable_mkdir, sync_directory, sync_tree_directories
@@ -27,7 +30,7 @@ from scripts.manual_review_context import CURRENT_FORMAT, ReviewContext
 
 REVIEWER = 'openai-codex/gpt-6.1-sol'
 TRANSLATOR = 'yandex-translate-v2'
-KINDS = ('repair', 'review', 'postedit', 'draft')
+KINDS = ('repair', 'review', 'postedit', 'en_recheck', 'en_prepare', 'en_review', 'draft')
 ACTIVE = {'claimed', 'committing'}
 TERMINAL = {'succeeded', 'failed', 'stale', 'cancelled'}
 LIMITS = dict(api_workers=2, agent_workers=2, draft_max_pages=4, draft_max_bytes=32000,
@@ -40,6 +43,10 @@ APPROVAL = {'translator_id', 'reviewer_id', 'translation_review_method', 'transl
 
 def now():
     return datetime.now(timezone.utc).isoformat()
+
+
+def timestamp(value):
+    return completion_events.timestamp(value, nullable=False)
 
 
 def require(value, message):
@@ -179,10 +186,21 @@ def enqueue(args):
         job_context = {key: getattr(args, key, None) for key in ('model', 'edition', 'market', 'section')}
         require(job_context['section'] is None or bool(job_context['section'].strip()), '--section must not be empty')
         group = dict(pages=pages, context_pages=context, job_context=job_context)
+        with_en = getattr(args, 'with_en', False)
+        regions = en_queue.regions_file(args, pages)
+        require(with_en or not regions, '--en-regions requires --with-en')
         for old in state['groups']:
-            if old == group:
+            if all(old[key] == group[key] for key in group):
+                if with_en and not old.get('with_en'):
+                    require(not conflicts(pages, context, reservations(state)), 'Group upgrade dependencies are reserved')
+                    old.update(with_en=True, en_regions=regions)
+                    save(run, state)
+                    return {'group': old}
+                require(not regions or old.get('en_regions', {}) == regions, 'Change EN scope through rereview --stage en')
                 return {'group': old, 'idempotent': True}
             require(not set(old['pages']) & set(pages), 'Overlapping or differently configured group')
+        if with_en:
+            group.update(with_en=True, en_regions=regions)
         state['groups'].append(group)
         for page in pages:
             state['pages'][str(page)] = dict(phase='waiting_en', en_sha256=None, job_id=None,
@@ -200,6 +218,8 @@ def rereview(args):
         context = parse_pages(args.context_pages, count) if args.context_pages is not None else []
         require(pages and not set(pages) & set(context), 'Context pages cannot be targets')
         require(not conflicts(pages, context, reservations(state)), 'Pages are reserved by active workers')
+        if getattr(args, 'stage', 'ru') == 'en':
+            return en_queue.rereview(run, state, manifest, args, pages, context)
         for page in pages + context:
             record = state['pages'].get(str(page))
             require(record is not None and record['phase'] in {'verified', 'source_blocked'},
@@ -322,6 +342,9 @@ def refresh(run, state, manifest):
         entry = manifest['pages'][str(page)]
         en = path_for(run, f'pages/page-{page:04d}/en.json')
         current = digest(en)
+        if en_queue.refresh_page(run, state, manifest, page, record, protected):
+            readiness[page] = False
+            continue
         translator_changed = (record is not None and record['phase'] == 'review_ready'
                               and record.get('translator_id') != entry.get('translator_id'))
         try:
@@ -391,6 +414,8 @@ def job_path(run, job):
 
 
 def new_job(run, state, kind, pages, group, translator, **extra):
+    if kind in en_queue.KINDS:
+        return en_queue.new_job(run, state, kind, pages, group, translator, **extra)
     while True:
         identifier = f"job-{state['next_job_id']:06d}"
         state['next_job_id'] += 1
@@ -431,6 +456,7 @@ def new_job(run, state, kind, pages, group, translator, **extra):
     publish(job_path(run, job), files)
     job.update(packet_id=view['header']['packet_id'], packet_sha256=sha256(job_path(run, job) / 'packet.json'),
                snapshot_sha256=sha256(job_path(run, job) / 'snapshot.json'))
+    job['ready_at'] = now()
     state['jobs'].append(job)
     for page in pages:
         state['pages'][str(page)]['job_id'] = identifier
@@ -438,6 +464,8 @@ def new_job(run, state, kind, pages, group, translator, **extra):
 
 
 def fresh_job(run, job):
+    if job['kind'] in en_queue.KINDS:
+        return en_queue.fresh_job(run, job)
     directory = job_path(run, job)
     require(sha256(path_for(run, relative(run, directory / 'packet.json'))) == job['packet_sha256'], 'Damaged job packet')
     require(sha256(path_for(run, relative(run, directory / 'snapshot.json'))) == job['snapshot_sha256'], 'Damaged job snapshot')
@@ -460,6 +488,7 @@ def chunks(pages, maximum, section):
 
 
 def plan_ready(run, state, readiness):
+    en_queue.plan_ready(run, state, readiness)
     # Ordinary old projections may be regrouped, but a repaired packet must
     # receive a whole-packet re-review with its original targets and context.
     jobs = {job['id']: job for job in state['jobs']}
@@ -582,6 +611,8 @@ def assignment(run, job, number, owner):
         if key in job:
             result[key] = str(path_for(run, job[key]))
     result['snapshot'] = read(job_path(run, job) / 'snapshot.json')
+    if job['kind'] in en_queue.KINDS:
+        result = en_queue.assignment(run, job, number, owner, result)
     return directory, result
 
 
@@ -615,10 +646,15 @@ def check_context_binding(value, run, job, view, recorded):
 
 
 def dispatch(args):
+    with coordinator(args) as (run, state, manifest):
+        return _dispatch_locked(args, run, state, manifest)
+
+
+def _dispatch_locked(args, run, state, manifest):
     require(isinstance(args.owner, str) and bool(args.owner.strip()), '--owner must not be empty')
     require(all(type(getattr(args, key)) is int and getattr(args, key) >= 0 for key in ('agent_slots', 'api_slots')),
             'Slots must be nonnegative integers')
-    with coordinator(args) as (run, state, manifest):
+    with nullcontext((run, state, manifest)) as (run, state, manifest):
         require(not any(j['state'] == 'committing' or
                         (j['state'] in ACTIVE and j['attempts'] and intent_for(run, j, j['attempts'][-1]))
                         for j in state['jobs']), 'Unfinished commit; use resume')
@@ -644,6 +680,8 @@ def dispatch(args):
         for job in pending:
             if job['state'] != 'ready' or conflicts(job['pages'], job['context_pages'], active):
                 continue
+            if job.get('retry_not_before') and datetime.now(timezone.utc) < timestamp(job['retry_not_before']):
+                continue
             # A deferred legacy repair review still owns its exact scope;
             # do not send it through generic stale-input rebatching.
             if (job['kind'] == 'review'
@@ -655,6 +693,14 @@ def dispatch(args):
                 view, states, recorded = fresh_job(run, job)
             except (ValueError, OSError, KeyError) as exc:
                 job.update(state='stale', error=str(exc))
+                if job['kind'] in en_queue.KINDS:
+                    try:
+                        replacement = en_queue.replan_stale(run, state, job)
+                        pending.append(replacement)
+                    except (ValueError, OSError, KeyError) as changed:
+                        phases(state, job, 'needs_attention')
+                        state['pages'][str(job['pages'][0])]['diagnostics'] = [str(changed)]
+                    continue
                 try:
                     old_snapshot = read(job_path(run, job) / 'snapshot.json')
                     require(sha256(job_path(run, job) / 'snapshot.json') == job['snapshot_sha256'], 'Damaged job snapshot')
@@ -694,7 +740,14 @@ def dispatch(args):
                           ('draft_path', 'findings_path', 'predecessor', 'oversized', 'exceeded', 'estimated_bytes',
                            'wire_format')
                           if key in old_job}
-                job = new_job(run, state, old_job['kind'], old_job['pages'],
+                replacement_kind = old_job['kind']
+                if old_job['kind'] in en_queue.KINDS:
+                    extras = {key: old_job[key] for key in
+                        ('regions', 'baseline_path', 'corrections_path', 'base_report_path',
+                         'candidate_record_path', 'finding_report_path', 'materials', 'findings',
+                         'ru_bindings_path', 'ru_bindings_sha256') if key in old_job}
+                    extras['predecessor'] = old_job['id']
+                job = new_job(run, state, replacement_kind, old_job['pages'],
                               dict(context_pages=old_job['context_pages'], job_context=old_job['job_context']),
                               old_job['translator_id'], **extras)
                 number = 1
@@ -723,6 +776,9 @@ def dispatch(args):
                            directory=relative(run, directory), claimed_at=now(),
                            packet_id=job['packet_id'], assignment_sha256=sha256(directory / 'assignment.json'),
                            packet_sha256=sha256(directory / 'packet.json'))
+            attempt.update(ready_at=job.get('ready_at'), worker_completed_at=None, first_collect_at=None,
+                           validated_at=None, accepted_at=None, admitted_at=None,
+                           retry_not_before=None, retry_delay_recorded_at=None)
             job['attempts'].append(attempt)
             job['state'] = 'claimed'
             for page in job['pages']:
@@ -784,8 +840,14 @@ def attach(args):
     with coordinator(args) as (run, state, manifest):
         job, attempt = selected(state, args)
         require(job['state'] == 'claimed', 'Only a claimed attempt can attach')
+        require(all(state['pages'][str(p)]['job_id'] == job['id'] for p in job['pages']), 'Job no longer owns targets')
         attempt_inputs(run, job, attempt)
         expected = REVIEWER if job['kind'] == 'review' else TRANSLATOR if job['kind'] == 'draft' else None
+        if job['kind'] in {'en_review', 'en_recheck'}:
+            expected = en_queue.VERIFIER
+        if job['kind'] == 'en_recheck':
+            view = read(job_path(run, job) / 'packet.json')
+            require(args.worker_id != view['candidate']['preparer_worker_id'], 'Rechecker must be independent from preparer')
         require(expected is None or args.actor_id == expected, 'Wrong actor identity')
         if job['kind'] == 'review':
             editors = {worker for p in job['pages'] for worker in state['pages'][str(p)].get('editor_workers', [])}
@@ -902,6 +964,10 @@ def receipt(run, state, job, attempt, result_hash, phase, **extra):
     job.update(state='succeeded')
     attempt.update(accepted_at=record['accepted_at'], result_sha256=result_hash,
                    receipt_path=relative(run, destination), receipt_sha256=sha256(destination))
+    attempt.update(outcome=record.get('outcome'), accepted_phase=record['phase'])
+    if ((job['kind'] in en_queue.KINDS and record.get('outcome') in {'verified', 'source_blocked'})
+            or (job['kind'] == 'review' and record['phase'] in {'verified', 'source_blocked'})):
+        attempt['admitted_at'] = record['accepted_at']
     phases(state, job, record['phase'], translator_id=job['translator_id'])
     if record['phase'] == 'verified':
         manifest = read(run / 'manifest.json')
@@ -1010,6 +1076,9 @@ def commit_apply(run, state, job, attempt, intent):
     require(sha256(path_for(run, intent['result_path'])) == intent['result_sha256'], 'Changed commit reply')
     for rel, item in intent['files'].items():
         require(sha256(path_for(run, item['prepared'])) == item['new'], f'Damaged prepared file: {rel}')
+    if attempt.get('validated_at') is None:
+        attempt['validated_at'] = now()
+        save(run, state)
     manifest = read(run / 'manifest.json')
     for page in job['pages']:
         manifest['pages'][str(page)].update(translation_status='pending', translation_review='pending', reviewed_ru_sha256=None)
@@ -1102,6 +1171,9 @@ def commit_review(run, state, job, attempt, intent):
             planned = {**old, **binding, 'translation_status': status_, 'translation_review': review_status}
             entry_allowed[key] = [old, planned]
     check_snapshot(run, intent['snapshot'], entry_allowed=entry_allowed)
+    if attempt.get('validated_at') is None:
+        attempt['validated_at'] = now()
+        save(run, state)
     reports = path_for(run, intent['reports_path'])
     if not reports.exists():
         packet.publish_reports(run, reports, responses, targets, intent['identity'], finish=sync_tree_directories)
@@ -1157,6 +1229,8 @@ def intent_for(run, job, attempt):
 
 
 def recover_commit(run, state, job, attempt, intent):
+    if job['kind'] in en_queue.KINDS:
+        return en_queue.commit(run, state, job, attempt, intent)
     require(intent['source_sha256'] == state['source_sha256'] and
             intent['translation_rules_sha256'] == state['translation_rules_sha256'] and
             intent['packet_id'] == job['packet_id'], 'Commit identity mismatch')
@@ -1223,7 +1297,15 @@ def recover_commit(run, state, job, attempt, intent):
 
 def accept(args):
     with coordinator(args) as (run, state, manifest):
+        return _accept_locked(args, run, state, manifest)
+
+
+def _accept_locked(args, run, state, manifest):
+    with nullcontext((run, state, manifest)) as (run, state, manifest):
         job, attempt = selected(state, args)
+        if job['state'] in ACTIVE and attempt.get('first_collect_at') is None:
+            attempt['first_collect_at'] = now()
+            save(run, state)
         directory, result_path, result_hash = result_input(run, job, attempt)
         if job['state'] == 'succeeded':
             record = read(path_for(run, attempt['receipt_path']))
@@ -1231,6 +1313,7 @@ def accept(args):
                     'Accepted result was changed')
             return record
         require(job['state'] in ACTIVE, 'Only claimed/committing results may be accepted')
+        require(all(state['pages'][str(p)]['job_id'] == job['id'] for p in job['pages']), 'Job no longer owns targets')
         intent = intent_for(run, job, attempt)
         if intent:
             return recover_commit(run, state, job, attempt, intent)
@@ -1247,8 +1330,21 @@ def accept(args):
             phases(state, job, 'needs_attention')
             save(run, state)
             raise
+        if job['kind'] in en_queue.KINDS:
+            try:
+                intent = en_queue.stage(run, state, job, attempt, result_path, result_hash, view)
+            except (ValueError, OSError, KeyError, TypeError) as exc:
+                phases(state, job, 'needs_attention')
+                job['error'] = str(exc)
+                state['pages'][str(job['pages'][0])]['diagnostics'] = [str(exc)]
+                save(run, state)
+                raise
+            return recover_commit(run, state, job, attempt, intent)
         if job['kind'] == 'draft':
             packet.reply_pages(result_path, view, {p: states[p] for p in job['pages']})
+            if attempt.get('validated_at') is None:
+                attempt['validated_at'] = now()
+                save(run, state)
             result = receipt(run, state, job, attempt, result_hash, 'postedit_ready',
                              metrics=read(directory / 'worker-result.json'))
             followup(run, state, job, 'postedit', draft_path=relative(run, result_path), predecessor=job['id'])
@@ -1259,15 +1355,28 @@ def accept(args):
         return recover_commit(run, state, job, attempt, intent)
 
 
+def advance(args):
+    with coordinator(args) as (run, state, manifest):
+        return completion_events.advance_locked(args, run, state, manifest, sys.modules[__name__])
+
+
 def fail(args):
     require(getattr(args, 'worker_stopped', False) is True, '--worker-stopped is required')
     require(isinstance(args.reason, str) and args.reason.strip(), '--reason must not be empty')
+    retry_time = getattr(args, 'retry_not_before', None)
+    if retry_time is not None:
+        timestamp(retry_time)
     with coordinator(args) as (run, state, manifest):
         job, attempt = selected(state, args)
+        require(all(state['pages'][str(p)]['job_id'] == job['id'] for p in job['pages']), 'Job no longer owns targets')
         require(not intent_for(run, job, attempt), 'Unfinished commit intent; use resume')
         require(job['state'] in {'claimed', 'failed', 'stale'}, 'Attempt cannot be failed in this state')
         job.update(state='failed', error=args.reason)
         attempt.update(error=args.reason, finished_at=now(), worker_stopped=True)
+        if retry_time is not None:
+            if attempt.get('retry_not_before') != retry_time:
+                attempt.update(retry_not_before=retry_time, retry_delay_recorded_at=now())
+            job.update(retry_not_before=retry_time, retry_delay_recorded_at=attempt['retry_delay_recorded_at'])
         phases(state, job, 'needs_attention')
         for p in job['pages']:
             state['pages'][str(p)]['diagnostics'] = [args.reason]
@@ -1284,9 +1393,14 @@ def retry(args):
     require(not new_format or batch is None, '--new-wire-format cannot authorize an old API attempt')
     with coordinator(args) as (run, state, manifest):
         job, attempt = selected(state, args)
+        deadline = attempt.get('retry_not_before') or job.get('retry_not_before')
+        require(deadline is None or datetime.now(timezone.utc) >= timestamp(deadline),
+                'Provider retry-not-before has not elapsed')
         require(job['state'] == 'succeeded' or not intent_for(run, job, attempt), 'Unfinished commit intent; use resume')
         require(job['state'] in {'failed', 'stale', 'ready'} or all(
             state['pages'][str(p)]['phase'] == 'needs_attention' for p in job['pages']), 'Job is not retryable')
+        if job['kind'] in en_queue.KINDS:
+            return en_queue.retry(run, state, job, attempt, args)
         if new_format:
             require(job['kind'] == 'draft' and job.get('wire_format') is None,
                     '--new-wire-format requires a legacy draft')
@@ -1329,7 +1443,7 @@ def retry(args):
             phases(state, replacement, 'draft_ready')
             save(run, state)
             return {'job': replacement['id'], 'state': 'ready', 'predecessor': job['id']}
-        job.update(state='ready', retry_reason=args.reason)
+        job.update(state='ready', retry_reason=args.reason, ready_at=now())
         attempt.update(worker_stopped=True)
         phases(state, job, {'draft': 'draft_ready', 'postedit': 'postedit_ready', 'review': 'review_ready', 'repair': 'repair_ready'}[job['kind']])
         save(run, state)
@@ -1362,6 +1476,9 @@ def resume(args):
             attempt = job['attempts'][-1]
             intent = intent_for(run, job, attempt)
             if intent and job['state'] != 'succeeded':
+                if job['state'] not in ACTIVE:
+                    job['error'] = 'Inactive commit intent preserved; publication refused'
+                    continue
                 job['state'] = 'committing'
                 try:
                     recovered.append(recover_commit(run, state, job, attempt, intent))
@@ -1406,15 +1523,7 @@ def status(args):
                 journals[job['id']] = journal_metrics(path)
             except (ValueError, OSError) as exc:
                 journals[job['id']] = {'error': str(exc)}
-    timings = []
-    for job in state['jobs']:
-        for attempt in job['attempts']:
-            claimed = datetime.fromisoformat(attempt['claimed_at'])
-            item = dict(job=job['id'], attempt=attempt['number'],
-                        ready_to_claimed_seconds=(claimed - datetime.fromisoformat(job['created_at'])).total_seconds())
-            if attempt.get('accepted_at'):
-                item['claimed_to_accepted_seconds'] = (datetime.fromisoformat(attempt['accepted_at']) - claimed).total_seconds()
-            timings.append(item)
+    timings = pipeline_metrics.timings(state)
     unique_journals = {(job['packet_id'], job.get('wire_format')): journals[job['id']]
                        for job in state['jobs'] if job['kind'] == 'draft'}
     new_attempts = sum(record.get('new_attempts', 0) for record in unique_journals.values())
@@ -1427,7 +1536,8 @@ def status(args):
                 if output.is_file():
                     reused_batches += read(output).get('reused_batches', 0)
     return dict(state=state, identity_errors=errors, protected=protected, journals=journals,
-                metrics=dict(timings=timings, new_api_attempts=new_attempts, saved_batches=saved_batches,
+                metrics=dict(timings=timings, intervals=pipeline_metrics.statistics(timings),
+                             new_api_attempts=new_attempts, saved_batches=saved_batches,
                              reused_batches=reused_batches, repair_cycles=sum(j['kind'] == 'repair' and j['state'] == 'succeeded'
                                                                for j in state['jobs'])))
 
@@ -1435,7 +1545,7 @@ def status(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
-    for name in ('init', 'enqueue', 'rereview', 'dispatch', 'attach', 'run-draft', 'accept', 'fail', 'retry', 'resume', 'status'):
+    for name in ('init', 'enqueue', 'rereview', 'dispatch', 'advance', 'attach', 'run-draft', 'accept', 'fail', 'retry', 'resume', 'status'):
         command = commands.add_parser(name)
         command.add_argument('--run', type=Path, required=True)
         if name == 'init':
@@ -1444,15 +1554,20 @@ def main(argv=None):
         if name in {'enqueue', 'rereview'}:
             command.add_argument('--pages', required=True)
             command.add_argument('--context-pages')
+            command.add_argument('--en-regions', type=Path)
         if name == 'enqueue':
+            command.add_argument('--with-en', action='store_true')
             for key in ('model', 'edition', 'market', 'section'):
                 command.add_argument('--' + key)
         if name == 'rereview':
             command.add_argument('--reason', required=True)
-        if name == 'dispatch':
+            command.add_argument('--stage', choices=('ru', 'en'), default='ru')
+        if name in {'dispatch', 'advance'}:
             command.add_argument('--owner', required=True)
             command.add_argument('--agent-slots', type=int, required=True)
             command.add_argument('--api-slots', type=int, required=True)
+        if name == 'advance':
+            command.add_argument('--completions', type=Path, required=True)
         if name in {'attach', 'run-draft', 'accept', 'fail', 'retry'}:
             command.add_argument('--job', required=True)
             if name != 'retry':
@@ -1463,6 +1578,8 @@ def main(argv=None):
         if name in {'fail', 'retry'}:
             command.add_argument('--worker-stopped', action='store_true', required=True)
             command.add_argument('--reason', required=True)
+        if name == 'fail':
+            command.add_argument('--retry-not-before')
         if name == 'retry':
             command.add_argument('--api-batch', type=int)
             command.add_argument('--api-attempt', type=int)
