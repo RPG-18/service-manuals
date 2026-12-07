@@ -689,6 +689,10 @@ class Assembly:
             self.manifest['normalizations'].append({'page': self.page, 'pointer': pointer,
                                                    'before': text, 'after': display_text(text),
                                                    'reason': 'Nonprinting BEL/control line-end presentation only; native JSON unchanged.'})
+        return self._field_content(pointer, text, representation, preserve_lines=preserve_lines)
+
+    def _field_content(self, pointer, text, representation='text', *, preserve_lines=False):
+        """Format a physical placement without recording the native field again."""
         lines = display_text(text).split('\n') if preserve_lines else [display_text(text)]
         result = r'\par '.join(styled(line) for line in lines)
         if pointer in self.blocked and representation in ('text', 'index_entry'):
@@ -749,14 +753,17 @@ class Assembly:
         max_height = 225 if not self.columns else 95
         return rf'\includegraphics[width={max_width:.3f}mm,height={max_height}mm,keepaspectratio]{{{name}}}'
 
-    def cell_graphic(self, ref):
+    def cell_graphic(self, ref, planned_labels):
         result = self.graphic(ref, cell=True)
         labels = []
-        for child in child_refs(self.nodes[ref]):
+        for child in planned_labels:
             node = self.nodes[child]
-            if child.startswith('#/texts/') and not child_refs(node) and child not in self.seen and child not in self.deferred_texts:
-                self.seen.add(child)
-                labels.append(self.add_toc(node) + self.field(child[1:] + '/text', node['text'], rendered_in_picture_cell=ref))
+            navigation = self.add_toc(node) if child not in self.seen else ''
+            self.seen.add(child)
+            pointer = child[1:] + '/text'
+            caption = (self._field_content(pointer, node['text']) if pointer in self.recorded
+                       else self.field(pointer, node['text'], rendered_in_picture_cell=ref))
+            labels.append(navigation + caption)
         if labels:
             result += r'\par{\fontsize{7}{9}\selectfont ' + fragments(
                 item for i, label in enumerate(labels) for item in (('; ' if i else ''), label)) + '}'
@@ -805,7 +812,24 @@ class Assembly:
                 image_cells.setdefault(position, {'tex': '', 'row_span': entry.get('row_span', 1),
                                                   'col_span': 1})
                 actions.append((position, 0, 'appended_image', entry))
-        rich_children = []
+        # Caption retention follows the original image-preparation order and
+        # entry state, independently of first physical navigation consumption.
+        planned_seen = set()
+        planned_labels = {}
+        for index, entry in enumerate(associated + (extension['pictures'] if extension else [])):
+            ref = entry['picture_ref']
+            planned_seen.add(ref)
+            labels = []
+            if not (index < len(associated) and (entry.get('kind') == 'source_verified_hand_cell'
+                                                or ref in getattr(self, 'tool_image_parts', {}))):
+                for child in child_refs(self.nodes[ref]):
+                    if (child.startswith('#/texts/') and not child_refs(self.nodes[child])
+                            and child not in self.seen and child not in planned_seen
+                            and child not in self.deferred_texts):
+                        labels.append(child)
+                        planned_seen.add(child)
+            planned_labels[id(entry)] = labels
+        rich_children = {}
         def cell_body(cell, index):
             pointer = table_ref[1:] + f'/data/table_cells/{index}/text'
             evidence = getattr(self, 'cell_image_text', {}).get('#' + pointer.removesuffix('/text'))
@@ -829,7 +853,7 @@ class Assembly:
                     marked = True
                 if alias not in self.recorded:
                     self.field(alias, rich_node['text'], 'rich_cell_alias', rendered_pointer=pointer)
-                rich_children.extend(child_refs(rich_node))
+                rich_children[index] = child_refs(rich_node)
             aliases = getattr(self, 'table_duplicate_targets', {}).get(pointer, [])
             if not marked and any(alias in self.blocked for alias in aliases):
                 body += rf'\fieldnote{{{self.page}}}'
@@ -853,7 +877,7 @@ class Assembly:
                 graphic = (self.graphic(ref, cell=True)
                            if kind == 'image' and (payload.get('kind') == 'source_verified_hand_cell'
                                                    or ref in getattr(self, 'tool_image_parts', {}))
-                           else self.cell_graphic(ref))
+                           else self.cell_graphic(ref, planned_labels[id(payload)]))
             overlay = image_cells[position]
             if overlay['tex']:
                 overlay['tex'] += r'\par '
@@ -882,7 +906,9 @@ class Assembly:
             for child in child_refs(self.nodes[entry['picture_ref']]):
                 if child != table_ref:
                     result += self.render(child)
-        for child in dict.fromkeys(child_refs(node) + rich_children):
+        children = child_refs(node) + [child for index in range(len(original_data['table_cells']))
+                                      for child in rich_children.get(index, ())]
+        for child in dict.fromkeys(children):
             result += self.render(child)
         return result
 
@@ -1266,11 +1292,23 @@ class Assembly:
             explicit = []
         if explicit:
             self.writer.write('\\subsection*{Согласованные прочтения и предположения}\n')
+        previous_chapter = None
         for page, text in explicit:
+            chapter = self.writer.hierarchy.chapter(page) or 'source-preface'
+            if chapter != previous_chapter:
+                group_path = f'tex/backmatter/editorial-notes-{chapter}-src{page}.tex'
+                previous_chapter = chapter
             if page not in self.inputs.requested:
                 continue
+            if group_path not in self.writer.records:
+                self.writer.part(group_path, 'editorial-notes-group',
+                                 parent='tex/backmatter/translator-notes.tex')
+            self.writer.current = group_path
+            self.writer.page = page
             self.writer.write(r'\blockhead{Источник, физическая страница ' + str(page) + '}\n' + tex(text) + '\\par\n')
             self.manifest['translator_notes'].append({'physical_page': page, 'text': text, 'kind': 'editorial_note'})
+        self.writer.current = 'tex/backmatter/translator-notes.tex'
+        self.writer.page = None
         self.writer.write('\\subsection*{Перечень неуточнённых фрагментов}\n')
         self.writer.write(tex('Знак † относится к конкретному полю, а не обязательно ко всей инструкции. Перечень сохраняет статус ограничений исходника; исправление написания слова само по себе не разрешает связанное техническое противоречие.') + '\\par\n')
         for page in sorted(self.notes):

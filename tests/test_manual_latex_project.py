@@ -278,6 +278,40 @@ class ProjectVerificationTests(ProjectFixture):
         (self.output / 'tex/frontmatter/source-preface.tex').unlink()
         self.assert_rejected(manifest, 'source-preface.tex')
 
+    def test_exact_on_disk_spelling_is_required_for_every_path_component(self):
+        manifest = self.project()
+        for original, renamed in (
+                ('tex/frontmatter/source-preface.tex', 'tex/frontmatter/Source-Preface.tex'),
+                ('tex', 'Tex')):
+            with self.subTest(component=original):
+                source, destination = self.output / original, self.output / renamed
+                source.rename(destination)
+                try:
+                    self.assert_rejected(manifest, 'Missing or case-mismatched TeX path:')
+                finally:
+                    destination.rename(source)
+
+    def test_exact_uppercase_paths_pass_and_remain_relocatable(self):
+        manifest = self.project()
+        expected = self.expanded()
+        (self.output / 'tex/frontmatter/source-preface.tex').rename(
+            self.output / 'tex/frontmatter/Source-Preface.tex')
+        (self.output / 'tex').rename(self.output / 'Tex')
+
+        def renamed(path):
+            return path.replace('tex/', 'Tex/').replace('source-preface.tex', 'Source-Preface.tex')
+
+        for record in manifest['tex_project']['files']:
+            record['path'] = renamed(record['path'])
+            record['inputs'] = [renamed(path) for path in record['inputs']]
+        root = (self.output / 'fixture.tex').read_text()
+        self.replace_file(manifest, 'fixture.tex', renamed(root))
+        self.assert_valid(manifest)
+        relocated = self.directory / 'relocated-uppercase'
+        shutil.move(self.output, relocated)
+        self.assert_valid(manifest, relocated)
+        self.assertEqual(self.expanded(output=relocated), expected)
+
     def test_changed_part_is_rejected(self):
         manifest = self.project()
         (self.output / 'tex/frontmatter/source-preface.tex').write_text('Changed body.\n')
@@ -394,6 +428,51 @@ class ProjectVerificationTests(ProjectFixture):
                     self.assertEqual(result['status'], 'failed')
                     self.assertIn('TeX input order mismatch: fixture.tex', result['errors'])
                     self.assertIn('Unreachable TeX files: tex/preamble.tex', result['errors'])
+
+    def test_control_sequence_lexer_consumes_backslash_pairs_before_input(self):
+        manifest = self.project()
+        root = (self.output / 'fixture.tex').read_text()
+        command = '\\input{tex/preamble.tex}%\n'
+        for count in range(1, 7):
+            with self.subTest(backslashes=count):
+                changed = copy.deepcopy(manifest)
+                self.replace_file(changed, 'fixture.tex',
+                                  root.replace(command, '\\' * count + command[1:]))
+                if count % 2:
+                    self.assert_valid(changed)
+                else:
+                    result = verify_tex_project(self.output, changed)
+                    self.assertEqual(result['status'], 'failed')
+                    self.assertIn('TeX input order mismatch: fixture.tex', result['errors'])
+                    self.assertIn('Unreachable TeX files: tex/preamble.tex', result['errors'])
+                    self.assertNotIn('Unsupported TeX input syntax: fixture.tex', result['errors'])
+
+    def test_escaped_input_and_include_examples_are_not_active_primitives(self):
+        manifest = self.project()
+        root = (self.output / 'fixture.tex').read_text()
+        for count in (2, 4, 6):
+            with self.subTest(backslashes=count):
+                changed = copy.deepcopy(manifest)
+                prefix = '\\' * count
+                examples = (
+                    prefix + 'input{tex/missing.tex}%\n'
+                    + prefix + 'input tex/missing.tex\n'
+                    + prefix + 'include{tex/missing.tex}\n'
+                    + '\\inputexample{tex/missing.tex}\n'
+                    + '\\includeexample{tex/missing.tex}\n'
+                )
+                self.replace_file(changed, 'fixture.tex', examples + root)
+                self.assert_valid(changed)
+
+    def test_active_include_after_backslash_pairs_is_unsupported(self):
+        manifest = self.project()
+        root = (self.output / 'fixture.tex').read_text()
+        for count in (1, 3, 5):
+            with self.subTest(backslashes=count):
+                changed = copy.deepcopy(manifest)
+                self.replace_file(changed, 'fixture.tex',
+                                  root + '\\' * count + 'include{tex/missing.tex}\n')
+                self.assert_rejected(changed, 'Unsupported TeX input syntax: fixture.tex')
 
     def test_escaped_percent_does_not_hide_unsupported_active_inputs(self):
         manifest = self.project()

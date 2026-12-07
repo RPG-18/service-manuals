@@ -218,6 +218,9 @@ def verify_tex_project(output, manifest):
         errors.append('Unsupported tex_project schema')
         return result
     output = Path(output).resolve()
+    directory_names = {}
+    input_pattern = re.compile(r'\\input\{([A-Za-z0-9_/-]+\.tex)\}%\n')
+    control_pattern = re.compile(r'\\([A-Za-z]+|[^\r\n])')
 
     def local_path(value):
         if (not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9_/-]+\.tex', value)
@@ -228,6 +231,13 @@ def verify_tex_project(output, manifest):
         target.resolve().relative_to(output)
         if any(parent.is_symlink() for parent in (target, *target.parents) if parent != output and output in parent.parents):
             raise ValueError(f'Symlinked TeX path: {value}')
+        parent = output
+        for component in value.split('/'):
+            if parent not in directory_names:
+                directory_names[parent] = {entry.name for entry in parent.iterdir()}
+            if component not in directory_names[parent]:
+                raise ValueError(f'Missing or case-mismatched TeX path: {value}')
+            parent = parent / component
         return target
 
     files = project.get('files')
@@ -250,10 +260,15 @@ def verify_tex_project(output, manifest):
             if hashlib.sha256(payload).hexdigest() != record.get('sha256'):
                 errors.append(f'TeX file hash mismatch: {path}')
             content = mask_tex_comments(payload.decode('utf-8'))
-            pattern = r'\\input\{([A-Za-z0-9_/-]+\.tex)\}%\n'
-            includes = re.findall(pattern, content)
-            if re.search(r'\\(?:input|include)\b', re.sub(pattern, '', content)):
-                errors.append(f'Unsupported TeX input syntax: {path}')
+            includes = []
+            for control in control_pattern.finditer(content):
+                if control[1] not in ('input', 'include'):
+                    continue
+                literal = input_pattern.match(content, control.start())
+                if literal is None:
+                    errors.append(f'Unsupported TeX input syntax: {path}')
+                else:
+                    includes.append(literal[1])
             if includes != record.get('inputs'):
                 errors.append(f'TeX input order mismatch: {path}')
             for child in includes:

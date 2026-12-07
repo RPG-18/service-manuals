@@ -601,6 +601,77 @@ class PublicationRenderingTests(unittest.TestCase):
             self.assertEqual([note['physical_page'] for note in notes if note['excluded_source']], [23])
             self.assertNotIn(r'\end{document}', content)
 
+    def test_default_editorial_notes_keep_chapter_runs_order_categories_and_pilot_paths(self):
+        explicit_pages = [345, 499, 515, 251]
+        for first_chapter in (200, 300):
+            entries = [self.nav(first_chapter, '#/texts/0', 'section', 'First chapter'),
+                       self.nav(400, '#/texts/0', 'section', 'Second chapter')]
+            first = f'nav{first_chapter}-texts-0'
+            last = first if first_chapter == 200 else 'source-preface'
+            full_groups = {
+                f'tex/backmatter/editorial-notes-{first}-src345.tex': [345],
+                'tex/backmatter/editorial-notes-nav400-texts-0-src499.tex': [499, 515],
+                f'tex/backmatter/editorial-notes-{last}-src251.tex': [251]}
+            for selected in (sorted(explicit_pages), [515], [251]):
+                with self.subTest(first_chapter=first_chapter, selected=selected), tempfile.TemporaryDirectory() as tmp:
+                    directory = Path(tmp)
+                    docs = {page: self.native_document([f'Uncertain value {page}']) for page in selected}
+                    assembly = self.native_assembly(directory, docs, entries, selected=selected)
+                    assembly.inputs.config_path = None
+                    assembly.manifest['physical_pages'] = list(selected)
+                    for page in selected:
+                        assembly.notes[page].append({
+                            'id': f'question-{page}', 'pointer': '/texts/0/text',
+                            'reason': f'Uncertain reason {page}'})
+                    assembly.translator_notes()
+                    content = self.expanded(directory)
+                    records = assembly.writer.records
+                    expected_groups = {path: [page for page in pages if page in selected]
+                                       for path, pages in full_groups.items()
+                                       if any(page in selected for page in pages)}
+                    self.assertEqual(
+                        {path: record['source_pages'] for path, record in records.items()
+                         if record['role'] == 'editorial-notes-group'}, expected_groups)
+                    for path, pages in expected_groups.items():
+                        raw = (directory / path).read_text()
+                        for page in pages:
+                            self.assertIn(r'\blockhead{Источник, физическая страница ' + str(page) + '}', raw)
+                        self.assertNotIn('notes-src', raw)
+                        self.assertNotIn('Uncertain value', raw)
+                    driver = 'tex/backmatter/translator-notes.tex'
+                    raw = (directory / driver).read_text()
+                    self.assertEqual(records[driver]['source_pages'], [])
+                    editorial_order = [page for page in explicit_pages if page in selected]
+                    expected_inputs = list(expected_groups) + [
+                        f'tex/backmatter/notes-{chapter}.tex' for chapter in dict.fromkeys(
+                            assembly.writer.hierarchy.chapter(page) or 'source-preface' for page in selected)]
+                    self.assertEqual(records[driver]['inputs'], expected_inputs)
+                    editorial = [note for note in assembly.manifest['translator_notes']
+                                 if note['kind'] == 'editorial_note']
+                    self.assertEqual([note['physical_page'] for note in editorial], editorial_order)
+                    positions = [content.index(builder.tex(note['text'])) for note in editorial]
+                    category = content.index(r'\subsection*{Перечень неуточнённых фрагментов}')
+                    self.assertEqual(positions, sorted(positions))
+                    self.assertTrue(all(position < category for position in positions))
+                    for note in editorial:
+                        self.assertNotIn(builder.tex(note['text']), raw)
+                        self.assertEqual(content.count(builder.tex(note['text'])), 1)
+                    register = [note for note in assembly.manifest['translator_notes']
+                                if note['kind'] == 'source_block_register']
+                    self.assertEqual([note['physical_page'] for note in register], selected)
+                    for note in register:
+                        page = note['physical_page']
+                        chapter = assembly.writer.hierarchy.chapter(page) or 'source-preface'
+                        self.assertIn(page, records[f'tex/backmatter/notes-{chapter}.tex']['source_pages'])
+                        self.assertEqual(note['fields'][0]['status'], 'source_blocked')
+                        self.assertEqual(note['fields'][0]['reason'], f'Uncertain reason {page}')
+                        anchor = r'\manualanchor{notes-src' + str(page) + '}'
+                        self.assertEqual(content.count(anchor), 1)
+                        self.assertLess(category, content.index(anchor))
+                        self.assertIn(r'\hyperref[src' + str(page) + ']', content)
+                    self.assertEqual(assembly.writer.current, driver)
+                    self.assertIsNone(assembly.writer.page)
+
     def test_native_divider_retains_centered_title_without_boundary_page_breaks(self):
         doc = self.native_document(['Divider native title'], order=['#/texts/0'])
         entries = [self.nav(707, '#/texts/0', 'section', 'Divider native title')]
@@ -776,8 +847,10 @@ class PublicationRenderingTests(unittest.TestCase):
             self.assert_native_once(assembly, {707: doc})
 
     def test_rich_alias_shared_with_overlay_uses_first_physical_payload(self):
-        for image_col, appended in ((0, False), (1, False), (2, True)):
-            with self.subTest(image_col=image_col, appended=appended), tempfile.TemporaryDirectory() as tmp:
+        for image_col, appended, blocked in (
+                (col, appended, blocked) for col, appended in ((0, False), (1, False), (2, True))
+                for blocked in (False, True)):
+            with self.subTest(image_col=image_col, appended=appended, blocked=blocked), tempfile.TemporaryDirectory() as tmp:
                 directory = Path(tmp).resolve()
                 Image.new('RGB', (12, 12), 'white').save(directory / 'shared.png')
                 table = self.native_table(['Shared A', 'Native B'])
@@ -800,7 +873,9 @@ class PublicationRenderingTests(unittest.TestCase):
                 entries = [self.nav(707, '#/texts/0', 'section', 'Chapter'),
                            self.nav(707, '#/texts/1', 'subsection', 'A scope'),
                            self.nav(707, '#/texts/2', 'subsection', 'B scope')]
-                assembly = self.native_assembly(directory, {707: doc}, entries, layouts={707: layout})
+                assembly = self.native_assembly(
+                    directory, {707: doc}, entries, layouts={707: layout},
+                    blocked={707: {'/texts/1/text': 'Uncertain caption'}} if blocked else None)
                 with patch.object(builder, 'REPO', directory):
                     assembly.build_page(707)
                 content = self.expanded(directory)
@@ -810,7 +885,10 @@ class PublicationRenderingTests(unittest.TestCase):
                 self.assertLess(content.index(anchors[1]), content.index('Shared A'))
                 self.assertLess(content.index('Shared A'), content.index(anchors[2]))
                 self.assertLess(content.index(anchors[2]), content.index('Native B'))
-                self.assertEqual(content.count('Shared A'), 2 if image_col == 0 else 1)
+                self.assertEqual(content.count('Shared A'), 2)
+                caption = 'Shared A'
+                self.assertIn(caption + (r'\fieldnote{707}' if blocked else '') + '}', content)
+                self.assertEqual(content.count(r'Shared A\fieldnote{707}'), 2 if blocked else 0)
                 if image_col == 0:
                     self.assertLess(content.index(r'\includegraphics'), content.index(anchors[1]))
                 else:
@@ -831,6 +909,126 @@ class PublicationRenderingTests(unittest.TestCase):
                                   for entry in entries[1:]])
                 self.assert_native_once(assembly, {707: doc})
                 self.assertEqual([image['ref'] for image in assembly.manifest['images']], ['#/pictures/0'])
+
+    def test_table_captions_respect_entry_seen_and_deferred_picture_group_state(self):
+        table = self.native_table(['Earlier caption'])
+        table['data']['table_cells'][0]['ref'] = {'$ref': '#/texts/1'}
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp).resolve()
+            Image.new('RGB', (12, 12), 'white').save(directory / 'shared.png')
+            picture = {
+                'self_ref': '#/pictures/0',
+                'image': {'uri': 'shared.png', 'mimetype': 'image/png', 'dpi': 144,
+                          'size': {'width': 12, 'height': 12}},
+                'prov': [{'bbox': {'t': 0, 'l': 0, 'coord_origin': 'TOPLEFT'}}],
+                'children': [{'$ref': '#/texts/1'}, {'$ref': '#/texts/2'}]}
+            group = {'picture_ref': '#/pictures/0', 'position': 'after',
+                     'text_refs': ['#/texts/2'], 'evidence': {'reason': 'Reviewed paragraph'}}
+            layout = {'native_table_layouts': [
+                {'picture_ref': '#/pictures/0', 'table_ref': '#/tables/0', 'row': 0, 'col': 0}],
+                'picture_text_groups': [group]}
+            doc = self.native_document(
+                ['Chapter', 'Earlier caption', 'Deferred paragraph'], tables=[table],
+                pictures=[picture], order=['#/texts/0', '#/texts/1', '#/tables/0'])
+            entries = [self.nav(707, '#/texts/0', 'section', 'Chapter'),
+                       self.nav(707, '#/texts/1', 'subsection', 'Earlier scope'),
+                       self.nav(707, '#/texts/2', 'subsection', 'Deferred scope')]
+            assembly = self.native_assembly(directory, {707: doc}, entries, layouts={707: layout})
+            with patch.object(builder, 'REPO', directory):
+                assembly.build_page(707)
+            content = self.expanded(directory)
+            self.assertEqual(content.count('Earlier caption'), 2)
+            self.assertEqual(content.count('Deferred paragraph'), 1)
+            self.assertNotIn(r'\fontsize{7}{9}', content)
+            self.assertLess(content.index('Earlier caption'), content.index(r'\includegraphics'))
+            self.assertLess(content.index(r'\includegraphics'), content.index('Deferred paragraph'))
+            self.assertLess(content.index('Deferred paragraph'), content.rindex('Earlier caption'))
+            self.assertEqual(assembly.writer.emitted, entries)
+            self.assert_native_once(assembly, {707: doc})
+
+    def test_caption_owner_follows_image_preparation_not_physical_alias_consumption(self):
+        table = self.native_table(['Shared (a)', 'Independent native'])
+        table['data']['num_rows'], table['data']['num_cols'] = 2, 1
+        for row, cell in enumerate(table['data']['table_cells']):
+            cell.update(start_row_offset_idx=row, end_row_offset_idx=row + 1,
+                        start_col_offset_idx=0, end_col_offset_idx=1)
+        table['data']['table_cells'][0]['ref'] = {'$ref': '#/texts/1'}
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp).resolve()
+            pictures = []
+            for index in range(2):
+                Image.new('RGB', (12 + index, 12), 'white').save(directory / f'{index}.png')
+                pictures.append({
+                    'self_ref': f'#/pictures/{index}',
+                    'image': {'uri': f'{index}.png', 'mimetype': 'image/png', 'dpi': 144,
+                              'size': {'width': 12 + index, 'height': 12}},
+                    'children': [{'$ref': '#/texts/1'}]})
+            # First prepared overlay is physically last; the earlier overlay
+            # must not steal its caption, even though a native alias occurs first.
+            layout = {'appended_image_columns': [{
+                'table_ref': '#/tables/0', 'column_index': 1,
+                'pictures': [{'picture_ref': '#/pictures/0', 'row': 1},
+                             {'picture_ref': '#/pictures/1', 'row': 0}]}]}
+            doc = self.native_document(['Chapter', 'Shared (a)'], tables=[table],
+                                       pictures=pictures, order=['#/texts/0', '#/tables/0'])
+            entries = [self.nav(707, '#/texts/0', 'section', 'Chapter'),
+                       self.nav(707, '#/texts/1', 'subsection', 'Caption scope')]
+            assembly = self.native_assembly(
+                directory, {707: doc}, entries, layouts={707: layout},
+                blocked={707: {'/texts/1/text': 'Uncertain caption'}})
+            with patch.object(builder, 'REPO', directory):
+                assembly.build_page(707)
+            content = self.expanded(directory)
+            records = {image['ref']: image for image in assembly.manifest['images']}
+            first_image = '{' + records['#/pictures/1']['copy'] + '}'
+            last_image = '{' + records['#/pictures/0']['copy'] + '}'
+            label = builder.styled('Shared (a)') + r'\fieldnote{707}'
+            self.assertEqual(content.count(label), 2)
+            self.assertLess(content.index(label), content.index(first_image))
+            self.assertLess(content.index(first_image), content.index('Independent native'))
+            self.assertLess(content.index('Independent native'), content.index(last_image))
+            self.assertIn(last_image + r'\par{\fontsize{7}{9}\selectfont ' + label + '}', content)
+            self.assertEqual(content.count(r'\manualanchor{nav707-texts-1}'), 1)
+            self.assertEqual(assembly.writer.emitted, entries)
+            self.assert_native_once(assembly, {707: doc})
+
+    def test_reversed_rich_cells_keep_native_semantic_child_warning_and_caption_order(self):
+        table = self.native_table(['Left native', 'Right native'])
+        for index, cell in enumerate(table['data']['table_cells'], 1):
+            cell['ref'] = {'$ref': f'#/texts/{index}'}
+        table['data']['table_cells'].reverse()
+        table['children'] = [{'$ref': '#/texts/9'}]
+        doc = self.native_document(
+            ['Chapter', 'Left native', 'Right native', 'WARNING', 'Right warning body',
+             'Right caption', 'CAUTION', 'Left warning body', 'Left caption', 'Table child'],
+            tables=[table], order=['#/texts/0', '#/tables/0'])
+        doc['texts'][1]['children'] = [{'$ref': '#/texts/6'}, {'$ref': '#/texts/8'}]
+        doc['texts'][2]['children'] = [{'$ref': '#/texts/3'}, {'$ref': '#/texts/5'}]
+        for index in (3, 6):
+            doc['texts'][index]['label'] = 'section_header'
+        for index in (5, 8):
+            doc['texts'][index]['label'] = 'caption'
+        entries = [self.nav(707, '#/texts/0', 'section', 'Chapter')] + [
+            self.nav(707, f'#/texts/{index}', 'subsection', f'Scope {index}')
+            for index in (9, 3, 5, 6, 8)]
+        layout = {'warning_groups': {'#/texts/3': ['#/texts/4'], '#/texts/6': ['#/texts/7']}}
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp).resolve()
+            assembly = self.native_assembly(directory, {707: doc}, entries, layouts={707: layout})
+            with patch.object(builder, 'REPO', directory):
+                assembly.build_page(707)
+            content = self.expanded(directory)
+            tokens = ['Left native', 'Right native', 'Table child', 'Right warning body',
+                      'Right caption', 'Left warning body', 'Left caption']
+            positions = [content.index(token) for token in tokens]
+            self.assertEqual(positions, sorted(positions))
+            self.assertEqual(content.count(r'\manualwarning{'), 2)
+            self.assertIn(r'\bfseries Right caption}\par', content)
+            self.assertIn(r'\bfseries Left caption}\par', content)
+            self.assertEqual(assembly.writer.emitted, entries)
+            for entry in entries:
+                self.assertEqual(content.count(r'\manualanchor{' + navigation_label(entry) + '}'), 1)
+            self.assert_native_once(assembly, {707: doc})
 
     def test_configured_build_writes_portable_parts_cover_and_complete_manifest(self):
         doc = self.native_document(['Unique native body'], order=['#/texts/0'])
