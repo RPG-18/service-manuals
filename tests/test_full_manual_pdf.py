@@ -1,5 +1,6 @@
 """PDF validation must not erase native numbers while stripping running furniture."""
 import json
+import shutil
 import unittest
 from collections import defaultdict
 from pathlib import Path
@@ -647,11 +648,202 @@ class PublicationRenderingTests(unittest.TestCase):
                 self.assertEqual(content.count(value), 1)
             self.assert_native_once(assembly, {707: doc})
 
+    def test_table_navigation_metadata_follows_rendered_coordinates_and_overlay_phase(self):
+        cases = (
+            ('image_after_left_cell', 1, 1, False, False, [1, 3, 2]),
+            ('non_row_major_cells', None, 0, True, False, [1, 2]),
+            ('coincident_image_before_native', 0, 1, False, False, [3, 1, 2]),
+            ('multiple_images_in_one_cell', 1, 2, False, False, [1, 3, 4, 2]),
+            ('appended_image_column', 2, 1, False, True, [1, 2, 3]),
+        )
+        for name, column, image_count, reverse_cells, appended, expected in cases:
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                directory = Path(tmp).resolve()
+                table = self.native_table(['Left native body', 'Right native body'])
+                for index, cell in enumerate(table['data']['table_cells'], 1):
+                    cell['ref'] = {'$ref': f'#/texts/{index}'}
+                if reverse_cells:
+                    table['data']['table_cells'].reverse()
+                pictures, overlays = [], []
+                for index in range(image_count):
+                    Image.new('RGB', (12, 12), 'white').save(directory / f'cell{index}.png')
+                    pictures.append({
+                        'self_ref': f'#/pictures/{index}',
+                        'image': {'uri': f'cell{index}.png', 'mimetype': 'image/png', 'dpi': 144,
+                                  'size': {'width': 12, 'height': 12}},
+                        'prov': [{'bbox': {'t': index * 12, 'l': 0, 'coord_origin': 'TOPLEFT'}}],
+                        'children': [{'$ref': f'#/texts/{index + 3}'}]})
+                    overlays.append({'picture_ref': f'#/pictures/{index}', 'table_ref': '#/tables/0',
+                                     'row': 0, 'col': column})
+                layout = ({'appended_image_columns': [
+                    {'table_ref': '#/tables/0', 'column_index': column, 'pictures': overlays}]}
+                          if appended else {'native_table_layouts': overlays})
+                doc = self.native_document(
+                    ['Chapter', 'Left native body', 'Right native body']
+                    + [f'Image label {index}' for index in range(image_count)],
+                    tables=[table], pictures=pictures, order=['#/texts/0', '#/tables/0'])
+                entries = [self.nav(707, '#/texts/0', 'section', 'Chapter')] + [
+                    self.nav(707, f'#/texts/{index}', 'subsection', f'Scope {index}')
+                    for index in expected]
+                assembly = self.native_assembly(directory, {707: doc}, entries, layouts={707: layout})
+                with patch.object(builder, 'REPO', directory):
+                    assembly.build_page(707)
+                content = self.expanded(directory)
+                anchors = [r'\manualanchor{' + navigation_label(entry) + '}' for entry in entries]
+                self.assertEqual([content.index(anchor) for anchor in anchors],
+                                 sorted(content.index(anchor) for anchor in anchors))
+                for anchor in anchors:
+                    self.assertEqual(content.count(anchor), 1)
+                self.assertEqual(assembly.writer.emitted, entries)
+                self.assertEqual(assembly.writer.emitted, assembly.inputs.entries)
+                record = next(record for record in assembly.writer.manifest()['files']
+                              if len(record['navigation']) == len(expected))
+                self.assertEqual(record['navigation'],
+                                 [{key: entry[key] for key in ('page', 'ref', 'level')}
+                                  for entry in entries[1:]])
+                raw = (directory / record['path']).read_text()
+                table_body = raw[raw.index(r'\begin{tblr}'):raw.index(r'\end{tblr}')]
+                self.assertNotIn(r'\input{', table_body)
+                for anchor in anchors[1:]:
+                    self.assertIn(anchor, table_body)
+                self.assert_native_once(assembly, {707: doc})
+                self.assertEqual({node['self_ref'] for node in pictures},
+                                 {image['ref'] for image in assembly.manifest['images']})
+
+    def test_consumed_rich_alias_does_not_repeat_navigation_or_drop_cells_and_children(self):
+        for earlier_body in (True, False):
+            with self.subTest(earlier_body=earlier_body), tempfile.TemporaryDirectory() as tmp:
+                directory = Path(tmp).resolve()
+                table = self.native_table(['Alias value'] * (1 if earlier_body else 2))
+                for cell in table['data']['table_cells']:
+                    cell['ref'] = {'$ref': '#/texts/1'}
+                order = ['#/texts/0'] + (['#/texts/1'] if earlier_body else []) + ['#/tables/0']
+                doc = self.native_document(['Chapter', 'Alias value', 'Semantic child'],
+                                           tables=[table], order=order)
+                doc['texts'][1]['children'] = [{'$ref': '#/texts/2'}]
+                entries = [self.nav(707, '#/texts/0', 'section', 'Chapter'),
+                           self.nav(707, '#/texts/1', 'subsection', 'Alias scope'),
+                           self.nav(707, '#/texts/2', 'subsubsection', 'Child scope')]
+                assembly = self.native_assembly(directory, {707: doc}, entries)
+                with patch.object(builder, 'REPO', directory):
+                    assembly.build_page(707)
+                content = self.expanded(directory)
+                self.assertEqual(assembly.writer.emitted, entries)
+                self.assertEqual(assembly.writer.emitted, assembly.inputs.entries)
+                for entry in entries:
+                    self.assertEqual(content.count(r'\manualanchor{' + navigation_label(entry) + '}'), 1)
+                self.assertEqual(content.count('Alias value'), 2)
+                self.assertEqual(content.count('Semantic child'), 1)
+                self.assert_native_once(assembly, {707: doc})
+                alias = next(field for field in assembly.manifest['fields']
+                             if field['pointer'] == '/texts/1/text')
+                self.assertEqual(alias['representation'], 'text' if earlier_body else 'rich_cell_alias')
+
+    def test_repeated_rich_alias_uses_first_physical_cell_not_native_list_order(self):
+        table = self.native_table(['Repeated A', 'Middle B', 'Repeated A'])
+        cells = table['data']['table_cells']
+        for index, cell in enumerate(cells):
+            cell['ref'] = {'$ref': '#/texts/2' if index == 1 else '#/texts/1'}
+        table['data']['table_cells'] = [cells[2], cells[0], cells[1]]
+        doc = self.native_document(['Chapter', 'Repeated A', 'Middle B'], tables=[table],
+                                   order=['#/texts/0', '#/tables/0'])
+        entries = [self.nav(707, '#/texts/0', 'section', 'Chapter'),
+                   self.nav(707, '#/texts/1', 'subsection', 'A scope'),
+                   self.nav(707, '#/texts/2', 'subsection', 'B scope')]
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp).resolve()
+            assembly = self.native_assembly(directory, {707: doc}, entries)
+            with patch.object(builder, 'REPO', directory):
+                assembly.build_page(707)
+            content = self.expanded(directory)
+            anchors = [r'\manualanchor{' + navigation_label(entry) + '}' for entry in entries]
+            for anchor in anchors:
+                self.assertEqual(content.count(anchor), 1)
+            self.assertLess(content.index(anchors[1]), content.index('Repeated A'))
+            self.assertLess(content.index('Repeated A'), content.index(anchors[2]))
+            self.assertLess(content.index(anchors[2]), content.index('Middle B'))
+            self.assertLess(content.index('Middle B'), content.rindex('Repeated A'))
+            self.assertEqual(content.count('Repeated A'), 2)
+            self.assertEqual(assembly.writer.emitted, entries)
+            record = next(record for record in assembly.writer.manifest()['files']
+                          if len(record['navigation']) == 2)
+            self.assertEqual(record['navigation'],
+                             [{key: entry[key] for key in ('page', 'ref', 'level')}
+                              for entry in entries[1:]])
+            alias = next(field for field in assembly.manifest['fields']
+                         if field['pointer'] == '/texts/1/text')
+            self.assertEqual(alias['rendered_pointer'], '/tables/0/data/table_cells/1/text')
+            self.assert_native_once(assembly, {707: doc})
+
+    def test_rich_alias_shared_with_overlay_uses_first_physical_payload(self):
+        for image_col, appended in ((0, False), (1, False), (2, True)):
+            with self.subTest(image_col=image_col, appended=appended), tempfile.TemporaryDirectory() as tmp:
+                directory = Path(tmp).resolve()
+                Image.new('RGB', (12, 12), 'white').save(directory / 'shared.png')
+                table = self.native_table(['Shared A', 'Native B'])
+                for index, cell in enumerate(table['data']['table_cells'], 1):
+                    cell['ref'] = {'$ref': f'#/texts/{index}'}
+                table['data']['table_cells'].reverse()
+                picture = {
+                    'self_ref': '#/pictures/0',
+                    'image': {'uri': 'shared.png', 'mimetype': 'image/png', 'dpi': 144,
+                              'size': {'width': 12, 'height': 12}},
+                    'prov': [{'bbox': {'t': 0, 'l': 0, 'coord_origin': 'TOPLEFT'}}],
+                    'children': [{'$ref': '#/texts/1'}]}
+                overlay = {'picture_ref': '#/pictures/0', 'table_ref': '#/tables/0',
+                           'row': 0, 'col': image_col}
+                layout = ({'appended_image_columns': [
+                    {'table_ref': '#/tables/0', 'column_index': image_col, 'pictures': [overlay]}]}
+                          if appended else {'native_table_layouts': [overlay]})
+                doc = self.native_document(['Chapter', 'Shared A', 'Native B'], tables=[table],
+                                           pictures=[picture], order=['#/texts/0', '#/tables/0'])
+                entries = [self.nav(707, '#/texts/0', 'section', 'Chapter'),
+                           self.nav(707, '#/texts/1', 'subsection', 'A scope'),
+                           self.nav(707, '#/texts/2', 'subsection', 'B scope')]
+                assembly = self.native_assembly(directory, {707: doc}, entries, layouts={707: layout})
+                with patch.object(builder, 'REPO', directory):
+                    assembly.build_page(707)
+                content = self.expanded(directory)
+                anchors = [r'\manualanchor{' + navigation_label(entry) + '}' for entry in entries]
+                for anchor in anchors:
+                    self.assertEqual(content.count(anchor), 1)
+                self.assertLess(content.index(anchors[1]), content.index('Shared A'))
+                self.assertLess(content.index('Shared A'), content.index(anchors[2]))
+                self.assertLess(content.index(anchors[2]), content.index('Native B'))
+                self.assertEqual(content.count('Shared A'), 2 if image_col == 0 else 1)
+                if image_col == 0:
+                    self.assertLess(content.index(r'\includegraphics'), content.index(anchors[1]))
+                else:
+                    self.assertLess(content.index('Shared A'), content.index(r'\includegraphics'))
+                alias = next(field for field in assembly.manifest['fields']
+                             if field['pointer'] == '/texts/1/text')
+                if image_col == 0:
+                    self.assertEqual(alias['representation'], 'text')
+                    self.assertEqual(alias['rendered_in_picture_cell'], '#/pictures/0')
+                else:
+                    self.assertEqual(alias['representation'], 'rich_cell_alias')
+                    self.assertEqual(alias['rendered_pointer'], '/tables/0/data/table_cells/1/text')
+                self.assertEqual(assembly.writer.emitted, entries)
+                record = next(record for record in assembly.writer.manifest()['files']
+                              if len(record['navigation']) == 2)
+                self.assertEqual(record['navigation'],
+                                 [{key: entry[key] for key in ('page', 'ref', 'level')}
+                                  for entry in entries[1:]])
+                self.assert_native_once(assembly, {707: doc})
+                self.assertEqual([image['ref'] for image in assembly.manifest['images']], ['#/pictures/0'])
+
     def test_configured_build_writes_portable_parts_cover_and_complete_manifest(self):
         doc = self.native_document(['Unique native body'], order=['#/texts/0'])
-        # Keep the real repository bindings/style/author; only publication inputs are synthetic.
-        with tempfile.TemporaryDirectory(dir=builder.REPO / 'artifacts') as tmp:
-            directory = Path(tmp)
+        original_repo = builder.REPO
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            directory = root / 'inputs'
+            directory.mkdir()
+            scripts = root / 'scripts'
+            scripts.mkdir()
+            for name in ('manual_latex_project.py', 'manual_latex_tables.py', 'manual_latex.py',
+                         'manual_presentation.py', 'manual_index.py', 'manual_publication_presentation.py'):
+                shutil.copyfile(original_repo / 'scripts' / name, scripts / name)
             (directory / 'source-questions.json').write_text('{"questions": []}\n')
             acceptance = directory / 'acceptance.json'
             acceptance.write_text('{}\n')
@@ -672,10 +864,22 @@ class PublicationRenderingTests(unittest.TestCase):
                 overlay_dir=None, requested=[707], paths={}, acceptance_path=acceptance,
                 documents={707: {'en': doc, 'ru': doc}}, directory=lambda page: directory,
                 index_pages=[])
-            output = directory / 'publication'
-            with patch.object(builder, 'PublicationInputs', return_value=inputs), patch('builtins.print'):
+            output = root / 'artifacts/publication'
+            def relative(path):
+                path = Path(path).resolve()
+                return str(path.relative_to(root if path.is_relative_to(root) else original_repo))
+            with patch.object(builder, 'REPO', root), patch.object(builder, 'relative', side_effect=relative), \
+                    patch.object(builder, 'PublicationInputs', return_value=inputs), patch('builtins.print'):
+                self.assertFalse((root / 'artifacts').exists())
+                config['footer'] = 'BAD\x00FOOTER'
+                with self.assertRaisesRegex(ValueError, 'Unsupported control character'):
+                    builder.Assembly(output, config=inputs.config_path, pages='707')
+                self.assertFalse((root / 'artifacts').exists())
+                config['footer'] = 'FIXTURE FOOTER'
                 assembly = builder.Assembly(output, config=inputs.config_path, pages='707')
                 assembly.build()
+                with self.assertRaisesRegex(ValueError, 'must not already exist'):
+                    builder.Assembly(output, config=inputs.config_path, pages='707')
             root = (output / 'configured.tex').read_text()
             content = self.expanded(output, 'configured.tex')
             cover = (output / 'tex/frontmatter/cover.tex').read_text()

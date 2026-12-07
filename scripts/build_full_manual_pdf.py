@@ -654,13 +654,14 @@ class Assembly:
         preamble_end = preamble.index(r'\selectlanguage{russian}')
         cover_end = preamble.index(r'\section*{Об этой сборке}')
         about_end = preamble.index(r'\tableofcontents')
+        footer = tex(self.config['footer'])
         self.images = self.output / 'images'
         self.output.mkdir(parents=True, exist_ok=False)
         self.images.mkdir(exist_ok=False)
         self.writer = ProjectWriter(self.output, self.config['output_stem'] + '.tex',
                                     self.hierarchy)
         self.writer.part('tex/preamble.tex', 'preamble',
-                         preamble[:preamble_end] + r'\manualfooter{' + tex(self.config['footer']) + '}\n')
+                         preamble[:preamble_end] + r'\manualfooter{' + footer + '}\n')
         self.writer.root('\\begin{document}\n')
         self.writer.part('tex/frontmatter/cover.tex', 'cover', preamble[preamble_end:cover_end])
         self.writer.part('tex/frontmatter/about.tex', 'about', preamble[cover_end:about_end])
@@ -780,36 +781,30 @@ class Assembly:
             return fragment_text(value)
         original_data = node['data']
         image_cells = {}
+        actions = []
         associated = self.table_images.get(table_ref, [])
         for entry in associated:
-            ref = entry['picture_ref']
-            self.seen.add(ref)
             position = (entry.get('row', 0), entry.get('col', 0))
-            graphic = (self.graphic(ref, cell=True)
-                       if entry.get('kind') == 'source_verified_hand_cell' or ref in getattr(self, 'tool_image_parts', {})
-                       else self.cell_graphic(ref))
-            if position in image_cells:
-                image_cells[position]['tex'] += r'\par ' + table_text(graphic)
-            else:
-                image_cells[position] = {'tex': table_text(graphic), 'row_span': entry.get('row_span', 1),
-                                         'col_span': entry.get('col_span', 1)}
+            image_cells.setdefault(position, {'tex': '', 'row_span': entry.get('row_span', 1),
+                                              'col_span': entry.get('col_span', 1)})
+            actions.append((position, 0, 'image', entry))
         for row in getattr(self, 'source_tool_rows', []):
             if row.get('table_ref') == table_ref:
                 position = (row['row'], row['col'])
                 if position in image_cells:
                     raise ValueError(f'Two tool icons occupy one native cell: {self.page}, {table_ref}, {position}')
-                image_cells[position] = {'tex': self.source_tool_graphic(row), 'row_span': 1, 'col_span': 1}
+                image_cells[position] = {'tex': '', 'row_span': 1, 'col_span': 1}
+                actions.append((position, 0, 'source_tool', row))
         presentation_node = node
         extension = self.appended_columns.get(table_ref)
         if extension:
             presentation_node = deepcopy(node)
             presentation_node['data']['num_cols'] += 1
             for entry in extension['pictures']:
-                ref = entry['picture_ref']
-                self.seen.add(ref)
-                image_cells[(entry['row'], extension['column_index'])] = {
-                    'tex': table_text(self.cell_graphic(ref)), 'row_span': entry.get('row_span', 1), 'col_span': 1}
-
+                position = (entry['row'], extension['column_index'])
+                image_cells.setdefault(position, {'tex': '', 'row_span': entry.get('row_span', 1),
+                                                  'col_span': 1})
+                actions.append((position, 0, 'appended_image', entry))
         rich_children = []
         def cell_body(cell, index):
             pointer = table_ref[1:] + f'/data/table_cells/{index}/text'
@@ -825,6 +820,8 @@ class Assembly:
                 rich_node = self.nodes[ref]
                 if rich_node['text'] != cell['text']:
                     raise ValueError(f'Rich cell/node disagreement: {self.page} {pointer}')
+                if ref not in self.seen:
+                    body = self.add_toc(rich_node) + body
                 self.seen.add(ref)
                 alias = ref[1:] + '/text'
                 if alias in self.blocked and pointer not in self.blocked:
@@ -836,14 +833,37 @@ class Assembly:
             aliases = getattr(self, 'table_duplicate_targets', {}).get(pointer, [])
             if not marked and any(alias in self.blocked for alias in aliases):
                 body += rf'\fieldnote{{{self.page}}}'
-            if cell.get('ref'):
-                body = self.add_toc(self.nodes[ref]) + body
             return table_text(body)
+
+        for index, cell in enumerate(original_data['table_cells']):
+            position = (cell['start_row_offset_idx'], cell['start_col_offset_idx'])
+            actions.append((position, 1, 'native', index))
+        # Render once in physical order: both consumption state and atomic
+        # navigation metadata must describe the same first visible occurrence.
+        cell_bodies = {}
+        for position, _, kind, payload in sorted(actions, key=lambda action: (action[0], action[1])):
+            if kind == 'native':
+                cell_bodies[payload] = cell_body(original_data['table_cells'][payload], payload)
+                continue
+            if kind == 'source_tool':
+                graphic = self.source_tool_graphic(payload)
+            else:
+                ref = payload['picture_ref']
+                self.seen.add(ref)
+                graphic = (self.graphic(ref, cell=True)
+                           if kind == 'image' and (payload.get('kind') == 'source_verified_hand_cell'
+                                                   or ref in getattr(self, 'tool_image_parts', {}))
+                           else self.cell_graphic(ref))
+            overlay = image_cells[position]
+            if overlay['tex']:
+                overlay['tex'] += r'\par '
+            overlay['tex'] += table_text(graphic)
 
         breakable = not self.columns and (original_data['num_rows'] > 5 or not associated)
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter('always')
-            result = render_table(presentation_node, cell_body, breakable=breakable, image_cells=image_cells)
+            result = render_table(presentation_node, lambda cell, index: cell_bodies[index],
+                                  breakable=breakable, image_cells=image_cells)
         self.manifest['layout_warnings'].extend({'page': self.page, 'ref': table_ref, 'message': str(w.message)} for w in caught)
         self.manifest['tables'].append({'page': self.page, 'ref': table_ref, 'rows': original_data['num_rows'],
                                        'cols': original_data['num_cols'], 'breakable': breakable,

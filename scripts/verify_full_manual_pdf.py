@@ -194,6 +194,18 @@ def pdf_links(pdf, page, number):
     return links
 
 
+def mask_tex_comments(content):
+    """Hide comment text, retaining the writer's percent/newline input suffix."""
+    lines = re.split(r'(\r\n|\r|\n)', content)
+    for index in range(0, len(lines), 2):
+        line = lines[index]
+        for match in re.finditer(r'(\\*)%', line):
+            if len(match[1]) % 2 == 0:
+                lines[index] = line[:match.end()] + ' ' * (len(line) - match.end())
+                break
+    return ''.join(lines)
+
+
 def verify_tex_project(output, manifest):
     """Validate only the writer's literal, publication-relative input dialect."""
     project = manifest.get('tex_project')
@@ -232,10 +244,12 @@ def verify_tex_project(output, manifest):
             if path in records:
                 raise ValueError(f'Duplicate TeX file record: {path}')
             records[path] = record
+            if not target.is_file():
+                raise ValueError(f'Non-regular TeX file: {path}')
             payload = target.read_bytes()
             if hashlib.sha256(payload).hexdigest() != record.get('sha256'):
                 errors.append(f'TeX file hash mismatch: {path}')
-            content = payload.decode('utf-8')
+            content = mask_tex_comments(payload.decode('utf-8'))
             pattern = r'\\input\{([A-Za-z0-9_/-]+\.tex)\}%\n'
             includes = re.findall(pattern, content)
             if re.search(r'\\(?:input|include)\b', re.sub(pattern, '', content)):

@@ -2,8 +2,12 @@
 import copy
 import hashlib
 import json
+import os
 import re
 import shutil
+import socket
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -59,10 +63,11 @@ class ProjectFixture(unittest.TestCase):
 
     def replace_file(self, manifest, path, content, inputs=None):
         """Keep hashes honest when testing structural, rather than digest, failures."""
-        (self.output / path).write_text(content)
+        payload = content.encode('utf-8')
+        (self.output / path).write_bytes(payload)
         record = next(item for item in manifest['tex_project']['files']
                       if item['path'] == path)
-        record['sha256'] = hashlib.sha256(content.encode()).hexdigest()
+        record['sha256'] = hashlib.sha256(payload).hexdigest()
         if inputs is not None:
             record['inputs'] = inputs
 
@@ -257,6 +262,9 @@ class ProjectVerificationTests(ProjectFixture):
         writer.root('\\end{document}\n')
         return self.manifest(writer)
 
+    def test_regular_project_passes_integrity_validation(self):
+        self.assert_valid(self.project())
+
     def test_relocation_preserves_expansion_and_integrity(self):
         manifest = self.project()
         expected = self.expanded()
@@ -304,11 +312,106 @@ class ProjectVerificationTests(ProjectFixture):
         manifest['tex_project']['files'][0]['inputs'].reverse()
         self.assert_rejected(manifest, 'input order mismatch')
 
+    def test_commented_actual_input_is_rejected_with_refreshed_hash(self):
+        manifest = self.project()
+        root = (self.output / 'fixture.tex').read_text()
+        self.replace_file(manifest, 'fixture.tex',
+                          root.replace('\\input{tex/preamble.tex}%\n',
+                                       '% \\input{tex/preamble.tex}%\n'))
+        result = verify_tex_project(self.output, manifest)
+        self.assertEqual(result['status'], 'failed')
+        self.assertIn('TeX input order mismatch: fixture.tex', result['errors'])
+        self.assertIn('Unreachable TeX files: tex/preamble.tex', result['errors'])
+
+    def test_nonphysical_separators_cannot_reactivate_commented_input(self):
+        manifest = self.project()
+        root = (self.output / 'fixture.tex').read_text()
+        command = '\\input{tex/preamble.tex}%\n'
+        for separator in ('\v', '\f', '\x1c', '\x1d', '\x1e', '\x85', '\u2028', '\u2029'):
+            with self.subTest(separator=repr(separator)):
+                changed = copy.deepcopy(manifest)
+                self.replace_file(changed, 'fixture.tex',
+                                  root.replace(command, '% Disabled' + separator + command))
+                result = verify_tex_project(self.output, changed)
+                self.assertEqual(result['status'], 'failed')
+                self.assertIn('TeX input order mismatch: fixture.tex', result['errors'])
+                self.assertIn('Unreachable TeX files: tex/preamble.tex', result['errors'])
+
+    def test_nonphysical_separators_remain_inside_ordinary_comments(self):
+        manifest = self.project()
+        root = (self.output / 'fixture.tex').read_text()
+        for separator in ('\v', '\f', '\x1c', '\x1d', '\x1e', '\x85', '\u2028', '\u2029'):
+            with self.subTest(separator=repr(separator)):
+                changed = copy.deepcopy(manifest)
+                comments = (
+                    '% Example' + separator + '\\input{tex/missing.tex}%\n'
+                    '% Example' + separator + '\\input tex/missing.tex\n'
+                    '% Example' + separator + '\\include{tex/missing.tex}\n'
+                )
+                self.replace_file(changed, 'fixture.tex', comments + root)
+                self.assert_valid(changed)
+
+    def test_physical_line_endings_end_comments_without_changing_input_dialect(self):
+        manifest = self.project()
+        root = (self.output / 'fixture.tex').read_text()
+        for ending in ('\n', '\r', '\r\n'):
+            with self.subTest(ending=repr(ending)):
+                changed = copy.deepcopy(manifest)
+                self.replace_file(changed, 'fixture.tex',
+                                  '% Disabled \\input tex/missing.tex' + ending + root)
+                self.assert_valid(changed)
+
+    def test_commented_input_examples_do_not_create_edges_or_syntax_errors(self):
+        manifest = self.project()
+        root = (self.output / 'fixture.tex').read_text()
+        comments = (
+            '% Ordinary comment.\n'
+            '% \\input{tex/missing.tex}%\n'
+            '% \\input tex/missing.tex\n'
+            '% \\include{tex/missing.tex}\n'
+            '% \\input{\\jobname.tex}%\n'
+            'Text. % \\input{tex/missing.tex}%\n'
+            '\\% literal percent % \\include{tex/missing.tex}\n'
+            '\\\\% \\input tex/missing.tex\n'
+            '\\\\\\\\% \\include{tex/missing.tex}\n'
+        )
+        self.replace_file(manifest, 'fixture.tex', comments + root)
+        self.assert_valid(manifest)
+
+    def test_backslash_parity_controls_whether_real_input_is_active(self):
+        manifest = self.project()
+        root = (self.output / 'fixture.tex').read_text()
+        command = '\\input{tex/preamble.tex}%\n'
+        for count in range(6):
+            with self.subTest(backslashes=count):
+                changed = copy.deepcopy(manifest)
+                self.replace_file(changed, 'fixture.tex',
+                                  root.replace(command, '\\' * count + '% ' + command))
+                if count % 2:
+                    self.assert_valid(changed)
+                else:
+                    result = verify_tex_project(self.output, changed)
+                    self.assertEqual(result['status'], 'failed')
+                    self.assertIn('TeX input order mismatch: fixture.tex', result['errors'])
+                    self.assertIn('Unreachable TeX files: tex/preamble.tex', result['errors'])
+
+    def test_escaped_percent_does_not_hide_unsupported_active_inputs(self):
+        manifest = self.project()
+        root = (self.output / 'fixture.tex').read_text()
+        for count in (1, 3):
+            with self.subTest(backslashes=count):
+                changed = copy.deepcopy(manifest)
+                self.replace_file(changed, 'fixture.tex',
+                                  root + '\\' * count + '% \\input tex/missing.tex\n')
+                self.assert_rejected(changed, 'Unsupported TeX input syntax: fixture.tex')
+
     def test_unsupported_input_dialects_are_rejected(self):
         manifest = self.project()
         original = (self.output / 'fixture.tex').read_text()
         for unsupported in ('\\input{tex/preamble.tex}\n', '\\input tex/preamble.tex\n',
                             '\\include{tex/preamble.tex}\n',
+                            '\\input{tex/preamble.tex}%\r',
+                            '\\input{tex/preamble.tex}%\r\n',
                             '\\input{\\jobname.tex}%\n'):
             with self.subTest(syntax=unsupported):
                 changed = copy.deepcopy(manifest)
@@ -354,6 +457,59 @@ class ProjectVerificationTests(ProjectFixture):
         path.unlink()
         path.symlink_to(real)
         self.assert_rejected(manifest, 'Symlinked TeX path')
+
+    def test_directory_target_is_rejected_as_an_ordinary_error(self):
+        manifest = self.project()
+        path = 'tex/frontmatter/source-preface.tex'
+        target = self.output / path
+        target.unlink()
+        target.mkdir()
+        self.assert_rejected(manifest, f'Non-regular TeX file: {path}')
+
+    @unittest.skipUnless(hasattr(socket, 'AF_UNIX'), 'Unix sockets unavailable')
+    def test_socket_target_is_rejected_as_an_ordinary_error(self):
+        manifest = self.project()
+        path = 'tex/frontmatter/source-preface.tex'
+        target = self.output / path
+        target.unlink()
+        socket_directory = self.directory / ('socket-parent-' + 'x' * 160)
+        socket_directory.mkdir()
+        socket_path = socket_directory / 's'
+        self.assertGreater(len(os.fsencode(socket_path)), 108)
+        completed = subprocess.run(
+            [sys.executable, '-B', '-c',
+             "import socket\n"
+             "with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:\n"
+             "    listener.bind('s')\n"],
+            cwd=socket_directory, capture_output=True, text=True, timeout=5,
+        )
+        self.addCleanup(socket_path.unlink, missing_ok=True)
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        socket_path.rename(target)
+        try:
+            self.assert_rejected(manifest, f'Non-regular TeX file: {path}')
+        finally:
+            target.unlink()
+
+    @unittest.skipUnless(hasattr(os, 'mkfifo'), 'FIFOs unavailable')
+    def test_fifo_target_reports_cli_failure_without_blocking(self):
+        manifest = self.project()
+        path = 'tex/frontmatter/source-preface.tex'
+        target = self.output / path
+        target.unlink()
+        os.mkfifo(target)
+        (self.output / 'layout-manifest.json').write_text(json.dumps(manifest))
+        completed = subprocess.run(
+            [sys.executable, '-B', str(Path(verifier.__file__).resolve()), str(self.output)],
+            capture_output=True, text=True, timeout=5,
+        )
+        self.assertEqual(completed.returncode, 1, completed.stderr)
+        report = json.loads((self.output / 'checks.json').read_text())
+        self.assertFalse(report['passed'])
+        self.assertEqual(report['pdf_checks'], 'not_run')
+        self.assertEqual(report['tex_project']['status'], 'failed')
+        self.assertIn(f'Non-regular TeX file: {path}', report['tex_project']['errors'])
+        self.assertEqual(json.loads(completed.stdout), report)
 
     def test_broken_project_reports_failure_before_native_or_pdf_checks(self):
         manifest = self.project()
