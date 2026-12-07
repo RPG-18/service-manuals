@@ -23,6 +23,9 @@ from scripts.manual_presentation import (
     blank_page_evidence, divider_evidence, footer_evidence, footer_display_text, image_text_evidence,
 )
 from scripts.manual_index import build_index_plan
+from scripts.manual_latex_project import (
+    Boundary, Fragment, Hierarchy, ProjectWriter, atomic, events, fragments, navigation_label, text as fragment_text,
+)
 
 BASE = REPO / 'artifacts/bear650-full-20261113-010323'
 OVERLAY = REPO / 'artifacts/bear650-errata-reviewed-20261115-01'
@@ -111,9 +114,6 @@ def native_images(value, pointer=''):
             result.update(native_images(child, pointer + '/' + str(index)))
     return result
 
-
-def navigation_label(entry):
-    return f'nav{entry["page"]}-' + entry['ref'].removeprefix('#/').replace('/', '-')
 
 
 def child_refs(node):
@@ -524,8 +524,9 @@ PREAMBLE = r'''\documentclass[a4paper,10pt]{article}
   \fi
   \endgroup\par
 }
-\begin{document}
-\selectlanguage{russian}
+'''
+
+COVER = r'''\selectlanguage{russian}
 \begin{manualcover}
 \begin{flushright}
 {\fontsize{16}{18}\selectfont\bfseries INTERCEPTOR\par}
@@ -550,7 +551,9 @@ EURO V, ROW \& USA\par
 Исходные технические неоднозначности сохранены и отмечены знаком †.
 Перед использованием отмеченных данных сверяйтесь с оригиналом и актуальными указаниями производителя.\par
 \end{manualcover}
-\section*{Об этой сборке}
+'''
+
+ABOUT = r'''\section*{Об этой сборке}
 \addcontentsline{toc}{section}{Об этой сборке}
 Текст собран из проверенных русских документов всех 757 физических страниц исходного PDF,
 за исключением отдельных страниц исходного оглавления Contents и пустых страниц.
@@ -568,7 +571,9 @@ EURO V, ROW \& USA\par
 Сборка PDF не означает устранения противоречий исходного руководства.\par
 Числа, единицы, допуски и обозначения LH/RH сохранены; LH/RH относятся к мотоциклу, а не к изображению.
 \clearpage
-\tableofcontents
+'''
+
+CONTENTS = r'''\tableofcontents
 \clearpage
 \fontsize{9.5}{11.5}\selectfont
 '''
@@ -589,6 +594,7 @@ class Assembly:
         self.mapping, self.warning_map = self.inputs.mapping, self.inputs.warning_map
         self.presentation = self.inputs.presentation
         self.navigation_data = self.inputs.navigation
+        self.hierarchy = Hierarchy(self.navigation_data['entries'])
         self.navigation = defaultdict(list)
         for entry in self.inputs.entries:
             self.navigation[(entry['page'], entry['ref'])].append(entry)
@@ -624,14 +630,15 @@ class Assembly:
                       'body_size_pt': 9.5, 'divider_size_pt': 19, 'column_gap_mm': 12},
             'attribution': {'source': relative(AUTHOR), 'file': AUTHOR.name, 'sha256': digest(AUTHOR)},
         }
-        for path in (Path(__file__), REPO / 'scripts/manual_latex_tables.py', REPO / 'scripts/manual_latex.py',
+        for path in (Path(__file__), REPO / 'scripts/manual_latex_project.py',
+                     REPO / 'scripts/manual_latex_tables.py', REPO / 'scripts/manual_latex.py',
                      REPO / 'scripts/manual_presentation.py', REPO / 'scripts/manual_index.py', STYLE, AUTHOR):
             self.remember(path)
         if self.presentation:
             self.remember(REPO / 'scripts/manual_publication_presentation.py')
         for question in self.questions['questions']:
             self.notes[question.get('page_no', question.get('physical_page'))].append(question)
-        preamble = PREAMBLE.replace('% AUTHOR_BLOCK', _cover_attribution(AUTHOR.read_text()))
+        preamble = (PREAMBLE + COVER + ABOUT + CONTENTS).replace('% AUTHOR_BLOCK', _cover_attribution(AUTHOR.read_text()))
         preamble = preamble.replace('Royal Enfield Bear 650 — руководство по обслуживанию на русском', tex(self.config['title']))
         if self.inputs.config_path:
             preamble = preamble.replace(r'{\fontsize{16}{18}\selectfont\bfseries INTERCEPTOR\par}', '')
@@ -644,11 +651,21 @@ class Assembly:
                                     'Native-копии растров сохранены побайтно. Для набора WebP созданы PNG-копии с точно теми же RGBA-пикселями. '
                                     'В составных блоках инструментов использованы проверенные пиксельные кропы: рисунок сохранён отдельно, '
                                     'значок руки и русский текст инструмента помещены в одну двухколоночную таблицу.')
-        preamble = preamble.replace(r'\begin{document}', r'\manualfooter{' + tex(self.config['footer']) + '}\n' + r'\begin{document}')
-        self.output_tex = [preamble]
+        preamble_end = preamble.index(r'\selectlanguage{russian}')
+        cover_end = preamble.index(r'\section*{Об этой сборке}')
+        about_end = preamble.index(r'\tableofcontents')
+        footer = tex(self.config['footer'])
         self.images = self.output / 'images'
         self.output.mkdir(parents=True, exist_ok=False)
         self.images.mkdir(exist_ok=False)
+        self.writer = ProjectWriter(self.output, self.config['output_stem'] + '.tex',
+                                    self.hierarchy)
+        self.writer.part('tex/preamble.tex', 'preamble',
+                         preamble[:preamble_end] + r'\manualfooter{' + footer + '}\n')
+        self.writer.root('\\begin{document}\n')
+        self.writer.part('tex/frontmatter/cover.tex', 'cover', preamble[preamble_end:cover_end])
+        self.writer.part('tex/frontmatter/about.tex', 'about', preamble[cover_end:about_end])
+        self.writer.part('tex/frontmatter/contents.tex', 'contents', preamble[about_end:])
         if self.config.get('accepted_revision_questions'):
             (self.output / 'source-questions.json').write_text(json.dumps(self.questions, ensure_ascii=False, indent=2) + '\n')
             revision_acceptance = self.inputs.path(self.config['accepted_revision_questions'])
@@ -672,6 +689,10 @@ class Assembly:
             self.manifest['normalizations'].append({'page': self.page, 'pointer': pointer,
                                                    'before': text, 'after': display_text(text),
                                                    'reason': 'Nonprinting BEL/control line-end presentation only; native JSON unchanged.'})
+        return self._field_content(pointer, text, representation, preserve_lines=preserve_lines)
+
+    def _field_content(self, pointer, text, representation='text', *, preserve_lines=False):
+        """Format a physical placement without recording the native field again."""
         lines = display_text(text).split('\n') if preserve_lines else [display_text(text)]
         result = r'\par '.join(styled(line) for line in lines)
         if pointer in self.blocked and representation in ('text', 'index_entry'):
@@ -732,64 +753,83 @@ class Assembly:
         max_height = 225 if not self.columns else 95
         return rf'\includegraphics[width={max_width:.3f}mm,height={max_height}mm,keepaspectratio]{{{name}}}'
 
-    def cell_graphic(self, ref):
+    def cell_graphic(self, ref, planned_labels):
         result = self.graphic(ref, cell=True)
         labels = []
-        for child in child_refs(self.nodes[ref]):
+        for child in planned_labels:
             node = self.nodes[child]
-            if child.startswith('#/texts/') and not child_refs(node) and child not in self.seen and child not in self.deferred_texts:
-                self.seen.add(child)
-                labels.append(self.field(child[1:] + '/text', node['text'], rendered_in_picture_cell=ref))
+            navigation = self.add_toc(node) if child not in self.seen else ''
+            self.seen.add(child)
+            pointer = child[1:] + '/text'
+            caption = (self._field_content(pointer, node['text']) if pointer in self.recorded
+                       else self.field(pointer, node['text'], rendered_in_picture_cell=ref))
+            labels.append(navigation + caption)
         if labels:
-            result += r'\par{\fontsize{7}{9}\selectfont ' + '; '.join(labels) + '}'
+            result += r'\par{\fontsize{7}{9}\selectfont ' + fragments(
+                item for i, label in enumerate(labels) for item in (('; ' if i else ''), label)) + '}'
         return result + self.picture_group_text(ref, 'after')
 
     def add_toc(self, node):
-        result = ''
-        for entry in self.navigation.get((self.page, node['self_ref']), []):
-            self.navigation_seen.append(entry)
-            result += (r'\Needspace{5\baselineskip}'
+        boundaries = []
+        for entry in getattr(self, 'navigation', {}).get((self.page, node.get('self_ref')), []):
+            command = (r'\Needspace{5\baselineskip}'
                        + rf'\manualanchor{{{navigation_label(entry)}}}'
                        + rf'\addcontentsline{{toc}}{{{entry["level"]}}}{{{tex(entry["title"])}}}' + '\n')
             if entry['synthetic']:
-                result += r'\blockhead{' + tex(entry['title']) + '}\n'
-        return result
+                command += r'\blockhead{' + tex(entry['title']) + '}\n'
+            boundaries.append(Boundary(entry, command))
+        return Fragment(*boundaries)
 
     def table(self, node):
         table_ref = node['self_ref']
+        embedded = []
+        def table_text(value):
+            embedded.extend(events(Fragment(value).parts))
+            return fragment_text(value)
         original_data = node['data']
         image_cells = {}
+        actions = []
         associated = self.table_images.get(table_ref, [])
         for entry in associated:
-            ref = entry['picture_ref']
-            self.seen.add(ref)
             position = (entry.get('row', 0), entry.get('col', 0))
-            graphic = (self.graphic(ref, cell=True)
-                       if entry.get('kind') == 'source_verified_hand_cell' or ref in getattr(self, 'tool_image_parts', {})
-                       else self.cell_graphic(ref))
-            if position in image_cells:
-                image_cells[position]['tex'] += r'\par ' + graphic
-            else:
-                image_cells[position] = {'tex': graphic, 'row_span': entry.get('row_span', 1),
-                                         'col_span': entry.get('col_span', 1)}
+            image_cells.setdefault(position, {'tex': '', 'row_span': entry.get('row_span', 1),
+                                              'col_span': entry.get('col_span', 1)})
+            actions.append((position, 0, 'image', entry))
         for row in getattr(self, 'source_tool_rows', []):
             if row.get('table_ref') == table_ref:
                 position = (row['row'], row['col'])
                 if position in image_cells:
                     raise ValueError(f'Two tool icons occupy one native cell: {self.page}, {table_ref}, {position}')
-                image_cells[position] = {'tex': self.source_tool_graphic(row), 'row_span': 1, 'col_span': 1}
+                image_cells[position] = {'tex': '', 'row_span': 1, 'col_span': 1}
+                actions.append((position, 0, 'source_tool', row))
         presentation_node = node
         extension = self.appended_columns.get(table_ref)
         if extension:
             presentation_node = deepcopy(node)
             presentation_node['data']['num_cols'] += 1
             for entry in extension['pictures']:
-                ref = entry['picture_ref']
-                self.seen.add(ref)
-                image_cells[(entry['row'], extension['column_index'])] = {
-                    'tex': self.cell_graphic(ref), 'row_span': entry.get('row_span', 1), 'col_span': 1}
-
-        rich_children = []
+                position = (entry['row'], extension['column_index'])
+                image_cells.setdefault(position, {'tex': '', 'row_span': entry.get('row_span', 1),
+                                                  'col_span': 1})
+                actions.append((position, 0, 'appended_image', entry))
+        # Caption retention follows the original image-preparation order and
+        # entry state, independently of first physical navigation consumption.
+        planned_seen = set()
+        planned_labels = {}
+        for index, entry in enumerate(associated + (extension['pictures'] if extension else [])):
+            ref = entry['picture_ref']
+            planned_seen.add(ref)
+            labels = []
+            if not (index < len(associated) and (entry.get('kind') == 'source_verified_hand_cell'
+                                                or ref in getattr(self, 'tool_image_parts', {}))):
+                for child in child_refs(self.nodes[ref]):
+                    if (child.startswith('#/texts/') and not child_refs(self.nodes[child])
+                            and child not in self.seen and child not in planned_seen
+                            and child not in self.deferred_texts):
+                        labels.append(child)
+                        planned_seen.add(child)
+            planned_labels[id(entry)] = labels
+        rich_children = {}
         def cell_body(cell, index):
             pointer = table_ref[1:] + f'/data/table_cells/{index}/text'
             evidence = getattr(self, 'cell_image_text', {}).get('#' + pointer.removesuffix('/text'))
@@ -804,6 +844,8 @@ class Assembly:
                 rich_node = self.nodes[ref]
                 if rich_node['text'] != cell['text']:
                     raise ValueError(f'Rich cell/node disagreement: {self.page} {pointer}')
+                if ref not in self.seen:
+                    body = self.add_toc(rich_node) + body
                 self.seen.add(ref)
                 alias = ref[1:] + '/text'
                 if alias in self.blocked and pointer not in self.blocked:
@@ -811,16 +853,41 @@ class Assembly:
                     marked = True
                 if alias not in self.recorded:
                     self.field(alias, rich_node['text'], 'rich_cell_alias', rendered_pointer=pointer)
-                rich_children.extend(child_refs(rich_node))
+                rich_children[index] = child_refs(rich_node)
             aliases = getattr(self, 'table_duplicate_targets', {}).get(pointer, [])
             if not marked and any(alias in self.blocked for alias in aliases):
                 body += rf'\fieldnote{{{self.page}}}'
-            return body
+            return table_text(body)
+
+        for index, cell in enumerate(original_data['table_cells']):
+            position = (cell['start_row_offset_idx'], cell['start_col_offset_idx'])
+            actions.append((position, 1, 'native', index))
+        # Render once in physical order: both consumption state and atomic
+        # navigation metadata must describe the same first visible occurrence.
+        cell_bodies = {}
+        for position, _, kind, payload in sorted(actions, key=lambda action: (action[0], action[1])):
+            if kind == 'native':
+                cell_bodies[payload] = cell_body(original_data['table_cells'][payload], payload)
+                continue
+            if kind == 'source_tool':
+                graphic = self.source_tool_graphic(payload)
+            else:
+                ref = payload['picture_ref']
+                self.seen.add(ref)
+                graphic = (self.graphic(ref, cell=True)
+                           if kind == 'image' and (payload.get('kind') == 'source_verified_hand_cell'
+                                                   or ref in getattr(self, 'tool_image_parts', {}))
+                           else self.cell_graphic(ref, planned_labels[id(payload)]))
+            overlay = image_cells[position]
+            if overlay['tex']:
+                overlay['tex'] += r'\par '
+            overlay['tex'] += table_text(graphic)
 
         breakable = not self.columns and (original_data['num_rows'] > 5 or not associated)
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter('always')
-            result = render_table(presentation_node, cell_body, breakable=breakable, image_cells=image_cells)
+            result = render_table(presentation_node, lambda cell, index: cell_bodies[index],
+                                  breakable=breakable, image_cells=image_cells)
         self.manifest['layout_warnings'].extend({'page': self.page, 'ref': table_ref, 'message': str(w.message)} for w in caught)
         self.manifest['tables'].append({'page': self.page, 'ref': table_ref, 'rows': original_data['num_rows'],
                                        'cols': original_data['num_cols'], 'breakable': breakable,
@@ -834,20 +901,24 @@ class Assembly:
         result = before + '\n\\par\n' + result + '\n\\par\n' + after
         if (before or after) and not breakable:
             result = r'\manualcompactblock{' + result + '}\n'
+        result = atomic(result, embedded=embedded)
         for entry in associated + (extension['pictures'] if extension else []):
             for child in child_refs(self.nodes[entry['picture_ref']]):
                 if child != table_ref:
                     result += self.render(child)
-        for child in dict.fromkeys(child_refs(node) + rich_children):
+        children = child_refs(node) + [child for index in range(len(original_data['table_cells']))
+                                      for child in rich_children.get(index, ())]
+        for child in dict.fromkeys(children):
             result += self.render(child)
         return result
 
     def tool_row(self, graphic, refs):
         refs = [refs] if isinstance(refs, str) else refs
-        label = r'\par '.join(self.text_inline(ref) for ref in refs)
-        return (r'\par\Needspace{16mm}\begin{tblr}{width=\linewidth,colspec={Q[10mm,c,m] X[l,m]},'
-                r'hlines,vlines,cells={font=\fontsize{9}{11}\selectfont},rowsep=1pt}' + '\n'
-                + graphic + ' & ' + label + r' \\' + '\n\\end{tblr}\\par\n')
+        label = fragments(item for i, ref in enumerate(refs)
+                          for item in ((r'\par ' if i else ''), self.text_inline(ref)))
+        return atomic(r'\par\Needspace{16mm}\begin{tblr}{width=\linewidth,colspec={Q[10mm,c,m] X[l,m]},'
+                      r'hlines,vlines,cells={font=\fontsize{9}{11}\selectfont},rowsep=1pt}' + '\n'
+                      + graphic + ' & ' + label + r' \\' + '\n\\end{tblr}\\par\n')
 
     def figure_parts(self, ref, *, after=False):
         parts = getattr(self, 'tool_image_parts', {}).get(ref, {}).get('crops', {})
@@ -878,16 +949,17 @@ class Assembly:
     def picture(self, node):
         ref = node['self_ref']
         if ref in self.picture_tables:
-            return ''.join(self.render(table) for table in self.picture_tables[ref])
+            return fragments(self.render(table) for table in self.picture_tables[ref])
         special = self.special_tools.get(ref)
         if special:
             graphic = self.graphic(ref, cell=True)
             rows = []
             for refs in special['rows']:
-                rows.append(' '.join(self.text_inline(text_ref) for text_ref in refs))
-            result = (r'\par\Needspace{36mm}\begin{tblr}{width=\linewidth,colspec={X[1,c,m] X[2,l,m]},'
-                      r'hlines,vlines,cell{1}{1}={r=2}{},cells={font=\fontsize{8.5}{10.5}\selectfont}}' + '\n'
-                      + graphic + ' & ' + rows[0] + r' \\' + '\n & ' + rows[1] + r' \\' + '\n\\end{tblr}\\par\n')
+                rows.append(fragments(item for i, text_ref in enumerate(refs)
+                                      for item in ((' ' if i else ''), self.text_inline(text_ref))))
+            result = atomic(r'\par\Needspace{36mm}\begin{tblr}{width=\linewidth,colspec={X[1,c,m] X[2,l,m]},'
+                            r'hlines,vlines,cell{1}{1}={r=2}{},cells={font=\fontsize{8.5}{10.5}\selectfont}}' + '\n'
+                            + graphic + ' & ' + rows[0] + r' \\' + '\n & ' + rows[1] + r' \\' + '\n\\end{tblr}\\par\n')
         elif ref in self.tool_rows:
             result = (self.figure_parts(ref) + self.tool_row(self.graphic(ref, cell=True), self.tool_rows[ref])
                       + self.figure_parts(ref, after=True))
@@ -910,7 +982,7 @@ class Assembly:
         if (ref in getattr(self, 'tool_image_parts', {}) or groups) and all(
                 child.startswith('#/texts/') and not child_refs(self.nodes[child])
                 for child in children):
-            result = r'\manualcompactblock{' + result + '}\n'
+            result = atomic(r'\manualcompactblock{' + result + '}\n')
         return result
 
     def picture_group_text(self, ref, position):
@@ -921,13 +993,15 @@ class Assembly:
             refs = group['text_refs']
             metadata = {'picture_ref': ref, 'position': position,
                         'text_refs': refs, 'evidence': group['evidence']}
-            fragments = [self.text_inline(text_ref, picture_text_group=metadata) for text_ref in refs]
+            rendered = [self.text_inline(text_ref, picture_text_group=metadata) for text_ref in refs]
             if all(self.nodes[text_ref]['label'] == 'list_item' for text_ref in refs):
                 paragraphs.extend(self.paragraph(self.nodes[text_ref], fragment)
-                                  for text_ref, fragment in zip(refs, fragments))
+                                  for text_ref, fragment in zip(refs, rendered))
             else:
-                paragraphs.append('\\par ' + ' '.join(fragments) + '\\par\n')
-        return ''.join(paragraphs)
+                paragraphs.append('\\par ' + fragments(
+                    item for i, fragment in enumerate(rendered)
+                    for item in ((' ' if i else ''), fragment)) + '\\par\n')
+        return fragments(paragraphs)
 
     def text_inline(self, ref, **metadata):
         if ref in self.seen:
@@ -936,7 +1010,7 @@ class Assembly:
         if not ref.startswith('#/texts/') or child_refs(node):
             raise ValueError(f'Unsupported inline text: {self.page} {ref}')
         self.seen.add(ref)
-        return self.field(ref[1:] + '/text', node['text'], **metadata)
+        return self.add_toc(node) + self.field(ref[1:] + '/text', node['text'], **metadata)
 
     def render(self, ref, *, warning_body=False):
         if ref not in self.seen and ref in getattr(self, 'source_tool_triggers', {}):
@@ -956,8 +1030,8 @@ class Assembly:
             navigation = self.add_toc(node)
             if label == 'section_header' or ref in self.warning_groups:
                 if ref in self.warning_groups:
-                    body = ''.join(self.render(child, warning_body=True) for child in self.warning_groups[ref])
-                    result = rf'\manualwarning{{{self.warning_styles[ref]}}}{{{content}}}{{{body}}}' + '\n'
+                    body = fragments(self.render(child, warning_body=True) for child in self.warning_groups[ref])
+                    result = atomic(rf'\manualwarning{{{self.warning_styles[ref]}}}{{{content}}}{{' + body + '}\n')
                 else:
                     chapter = any(entry['level'] == 'section' for entry in self.navigation.get((self.page, ref), []))
                     heading = 'sectionhead' if chapter else ('procedurehead' if re.match(r'^\d+(?:\.\d+)*\.?\s', node['text']) else 'blockhead')
@@ -971,14 +1045,14 @@ class Assembly:
                 result = r'\nopagebreak{\fontsize{8}{10}\selectfont\bfseries ' + content + '}\\par\n'
             else:
                 result = self.paragraph(node, content)
-            return navigation + result + ''.join(self.render(child) for child in child_refs(node))
-        return ''.join(self.render(child) for child in child_refs(node))
+            return navigation + result + fragments(self.render(child) for child in child_refs(node))
+        return self.add_toc(node) + fragments(self.render(child) for child in child_refs(node))
 
     @staticmethod
     def paragraph(node, content):
         marker = node.get('marker', '') if node['label'] == 'list_item' else ''
         if marker and not node['text'].lstrip().startswith(marker):
-            return r'\manualstep{' + tex(marker) + '}{' + content + '}\n'
+            return atomic(r'\manualstep{' + tex(marker) + '}{' + content + '}\n')
         return '\\par ' + content + '\\par\n'
 
     def page_mapping(self, n):
@@ -1113,33 +1187,34 @@ class Assembly:
                                        'overlay': n in self.overlay['target_pages'], 'columns': 2 if self.columns else 1,
                                        'landscape': landscape, 'mapping': pm,
                                        'source_blocked_fields': len(self.blocked)})
+        self.writer.begin_page(n)
         label = r'\manualanchor{src' + str(n) + '}'
         note = rf'\hyperref[notes-src{n}]{{Замечания переводчика: †.}}' if self.blocked else ''
         footer = r'\par '.join(footer_texts) if footer_texts else tex(self.config['footer'])
-        self.output_tex.append(r'\manualfooter{' + footer.replace('650 ', r'650 \manualsep\ ') + '}\n')
-        self.output_tex.append(('\\begin{manuallandscape}\n' if landscape else '') + label + '\n' + rf'\sourcehead{{{n}}}{{{note}}}' + '\n')
+        self.writer.write(r'\manualfooter{' + footer.replace('650 ', r'650 \manualsep\ ') + '}\n')
+        self.writer.write(('\\begin{manuallandscape}\n' if landscape else '') + label + '\n' + rf'\sourcehead{{{n}}}{{{note}}}' + '\n')
         if self.columns:
-            self.output_tex.append('\\begin{multicols}{2}\n\\raggedcolumns\n')
+            self.writer.write('\\begin{multicols}{2}\n\\raggedcolumns\n')
         if divider:
             if not presentation:
                 for node in en['texts']:
                     if node['label'] == 'page_header':
-                        self.output_tex.append(self.render(node['self_ref']))
+                        self.writer.write(self.render(node['self_ref']))
             titles = []
             for ref in divider['refs']:
                 self.seen.add(ref)
-                self.output_tex.append(self.add_toc(self.nodes[ref]))
+                self.writer.write(self.add_toc(self.nodes[ref]))
                 titles.append(self.field(ref[1:] + '/text', self.nodes[ref]['text']))
-            self.output_tex.append(r'\vspace*{\fill}{\centering\manualdisplay\fontsize{19}{23}\selectfont\bfseries '
-                                   + r'\par '.join(titles) + '\\par}\\vfill\\null\n')
-        self.output_tex.append(self.render('#/body') + self.render('#/furniture'))
+            self.writer.write(r'\vspace*{\fill}{\centering\manualdisplay\fontsize{19}{23}\selectfont\bfseries '
+                              + r'\par '.join(titles) + '\\par}\\vfill\\null\n')
+        self.writer.write(self.render('#/body') + self.render('#/furniture'))
         # Native children of furniture/title nodes still need their own traversal.
         for ref in self.nodes:
             if ref not in self.seen:
-                self.output_tex.append(self.render(ref))
+                self.writer.write(self.render(ref))
         if self.columns:
-            self.output_tex.append('\\end{multicols}\n')
-        self.output_tex.append('\\end{manuallandscape}\n' if landscape else '\\clearpage\n')
+            self.writer.write('\\end{multicols}\n')
+        self.writer.write('\\end{manuallandscape}\n' if landscape else '\\clearpage\n')
         missing_nodes = set(self.nodes) - self.seen
         missing_fields = set(native_fields(self.doc)) - self.recorded
         if missing_nodes or missing_fields:
@@ -1147,6 +1222,7 @@ class Assembly:
 
     def build_index(self):
         source_pages = self.inputs.index_pages
+        self.writer.fixed('tex/backmatter/index.tex', 'index', source_pages, in_flow=True)
         documents = {language: {p: self.inputs.documents[p][language] for p in source_pages}
                      for language in ('en', 'ru')}
         plan = self.inputs.index_plan
@@ -1182,29 +1258,30 @@ class Assembly:
             self.manifest['pages'].append({'physical_page': page, 'columns': 2,
                                            'landscape': False, 'shared_index_sources': list(source_pages)})
         footer = r'\par '.join(dict.fromkeys(footer_texts)) or tex(self.config['footer'])
-        self.output_tex.append(r'\manualfooter{' + footer.replace('650 ', r'650 \manualsep\ ') + '}\n')
+        self.writer.write(r'\manualfooter{' + footer.replace('650 ', r'650 \manualsep\ ') + '}\n')
         for page in source_pages:
             note = rf'\hyperref[notes-src{page}]{{Замечания переводчика: †.}}' if self.notes[page] else ''
-            self.output_tex.append(r'\manualanchor{src' + str(page) + '}\n'
-                                   + rf'\sourcehead{{{page}}}{{{note}}}' + '\n')
-        self.output_tex.append('\\begin{multicols}{2}\\raggedcolumns\n')
+            self.writer.write(r'\manualanchor{src' + str(page) + '}\n'
+                              + rf'\sourcehead{{{page}}}{{{note}}}' + '\n')
+        self.writer.write('\\begin{multicols}{2}\\raggedcolumns\n')
         for group in plan['groups']:
-            self.output_tex.append(r'\par\medskip{\bfseries ' + tex(group['group']) + r'}\par\nopagebreak' + '\n')
+            self.writer.write(r'\par\medskip{\bfseries ' + tex(group['group']) + r'}\par\nopagebreak' + '\n')
             for entry in plan['entries'][group['start']:group['stop']]:
-                self.output_tex.append(rendered[(entry['page'], entry['pointer'], entry.get('part'))] + '\\par\n')
-        self.output_tex.append('\\end{multicols}\n')
+                self.writer.write(rendered[(entry['page'], entry['pointer'], entry.get('part'))] + '\\par\n')
+        self.writer.write('\\end{multicols}\n')
         for item in plan['pictures']:
             self.page = item['page']
             self.directory = self.inputs.directory(self.page)
             self.nodes = {item['ref']: item['node']}
             self.columns = False
-            self.output_tex.append(self.graphic(item['ref']) + '\\par\n')
-        self.output_tex.append('\\clearpage\n')
+            self.writer.write(self.graphic(item['ref']) + '\\par\n')
+        self.writer.write('\\clearpage\n')
 
     def translator_notes(self):
-        self.output_tex.append(r'\clearpage\section*{Замечания переводчика}\manualanchor{translator-notes}\addcontentsline{toc}{section}{Замечания переводчика}' + '\n')
-        self.output_tex.append(r'\manualfooter{' + tex(self.config['footer']) + '}\n')
-        self.output_tex.append(tex('Замечания отделены от текста производителя. Неуточнённые фрагменты ниже воспроизводят текущий русский документ; числа и единицы не исправлялись по предположению. Полные причины и идентификаторы сохранены также в сопровождающем реестре source-questions.json.') + '\\par\n')
+        self.writer.fixed('tex/backmatter/translator-notes.tex', 'translator-notes')
+        self.writer.write(r'\clearpage\section*{Замечания переводчика}\manualanchor{translator-notes}\addcontentsline{toc}{section}{Замечания переводчика}' + '\n')
+        self.writer.write(r'\manualfooter{' + tex(self.config['footer']) + '}\n')
+        self.writer.write(tex('Замечания отделены от текста производителя. Неуточнённые фрагменты ниже воспроизводят текущий русский документ; числа и единицы не исправлялись по предположению. Полные причины и идентификаторы сохранены также в сопровождающем реестре source-questions.json.') + '\\par\n')
         explicit = [
             (345, '«cub washers» прочитано как «cup washers»: в переводе — «чашеобразные шайбы». Это согласованное редакционное прочтение опечатки, а не подтверждение конструкции шайбы изготовителем.'),
             (499, 'В описании специнструмента предполагается tapper → taper. Возможное чтение: «Специнструмент для снятия наружной обоймы верхнего шарикового подшипника и наружной обоймы нижнего конического роликового подшипника рулевой колонки». Это предположение переводчика: противоречие в названиях типов подшипников исходника не устранено; не использовать его для самостоятельного выбора подшипника.'),
@@ -1214,22 +1291,40 @@ class Assembly:
         if self.inputs.config_path:
             explicit = []
         if explicit:
-            self.output_tex.append('\\subsection*{Согласованные прочтения и предположения}\n')
+            self.writer.write('\\subsection*{Согласованные прочтения и предположения}\n')
+        previous_chapter = None
         for page, text in explicit:
+            chapter = self.writer.hierarchy.chapter(page) or 'source-preface'
+            if chapter != previous_chapter:
+                group_path = f'tex/backmatter/editorial-notes-{chapter}-src{page}.tex'
+                previous_chapter = chapter
             if page not in self.inputs.requested:
                 continue
-            self.output_tex.append(r'\blockhead{Источник, физическая страница ' + str(page) + '}\n' + tex(text) + '\\par\n')
+            if group_path not in self.writer.records:
+                self.writer.part(group_path, 'editorial-notes-group',
+                                 parent='tex/backmatter/translator-notes.tex')
+            self.writer.current = group_path
+            self.writer.page = page
+            self.writer.write(r'\blockhead{Источник, физическая страница ' + str(page) + '}\n' + tex(text) + '\\par\n')
             self.manifest['translator_notes'].append({'physical_page': page, 'text': text, 'kind': 'editorial_note'})
-        self.output_tex.append('\\subsection*{Перечень неуточнённых фрагментов}\n')
-        self.output_tex.append(tex('Знак † относится к конкретному полю, а не обязательно ко всей инструкции. Перечень сохраняет статус ограничений исходника; исправление написания слова само по себе не разрешает связанное техническое противоречие.') + '\\par\n')
+        self.writer.current = 'tex/backmatter/translator-notes.tex'
+        self.writer.page = None
+        self.writer.write('\\subsection*{Перечень неуточнённых фрагментов}\n')
+        self.writer.write(tex('Знак † относится к конкретному полю, а не обязательно ко всей инструкции. Перечень сохраняет статус ограничений исходника; исправление написания слова само по себе не разрешает связанное техническое противоречие.') + '\\par\n')
         for page in sorted(self.notes):
             if page not in self.inputs.requested or not self.notes[page]:
                 continue
+            chapter = self.writer.hierarchy.chapter(page) or 'source-preface'
+            group_path = f'tex/backmatter/notes-{chapter}.tex'
+            if group_path not in self.writer.records:
+                self.writer.part(group_path, 'notes-group', parent='tex/backmatter/translator-notes.tex')
+            self.writer.current = group_path
+            self.writer.page = page
             title = 'Источник, физическая страница ' + str(page)
             included = page in self.manifest['physical_pages']
             heading = rf'\hyperref[src{page}]{{{title}}}' if included else tex(title + ' (исключена из основного набора)')
-            self.output_tex.append(r'\Needspace{5\baselineskip}\manualanchor{notes-src' + str(page) + '}\n'
-                                   + r'\blockhead{' + heading + '}\n')
+            self.writer.write(r'\Needspace{5\baselineskip}\manualanchor{notes-src' + str(page) + '}\n'
+                              + r'\blockhead{' + heading + '}\n')
             values = native_fields(self.inputs.documents[page]['ru'])
             entries = []
             for question in self.notes[page]:
@@ -1241,11 +1336,13 @@ class Assembly:
                     record = {'id': question.get('id'), 'pointer': pointer, 'text': text, 'reason': reason,
                               'status': 'source_blocked'}
                     entries.append(record)
-                    self.output_tex.append(tex(pointer) + '\\par\n' + styled(text or '[Пустое поле исходника]') + '\\par\n'
-                                           + tex('Причина: ' + reason) + '\\par\\medskip\n')
+                    self.writer.write(tex(pointer) + '\\par\n' + styled(text or '[Пустое поле исходника]') + '\\par\n'
+                                      + tex('Причина: ' + reason) + '\\par\\medskip\n')
             self.manifest['translator_notes'].append({'physical_page': page, 'kind': 'source_block_register',
                                                      'excluded_source': not included, 'fields': entries})
-        self.output_tex.append('\\clearpage\n\\end{document}\n')
+        self.writer.current = 'tex/backmatter/translator-notes.tex'
+        self.writer.page = None
+        self.writer.write('\\clearpage\n')
 
     def inventory_images(self):
         rendered = {(item['page'], item['ref']): item for item in self.manifest['images']}
@@ -1287,6 +1384,7 @@ class Assembly:
                 self.build_index()
             elif page not in self.inputs.index_pages:
                 self.build_page(page)
+        self.navigation_seen = self.writer.emitted
         if self.navigation_seen != self.inputs.entries:
             raise ValueError('Navigation entries were not emitted once in source order')
         self.translator_notes()
@@ -1297,7 +1395,8 @@ class Assembly:
         self.manifest['native_field_count'] = expected
         self.manifest['field_representations'] = dict(__import__('collections').Counter(f['representation'] for f in self.manifest['fields']))
         self.manifest['image_count'] = len(self.manifest['images'])
-        (self.output / (self.config['output_stem'] + '.tex')).write_text(''.join(self.output_tex))
+        self.writer.root('\\end{document}\n')
+        self.manifest['tex_project'] = self.writer.manifest()
         (self.output / 'layout-manifest.json').write_text(json.dumps(self.manifest, ensure_ascii=False, indent=2) + '\n')
         print(json.dumps({k: self.manifest[k] for k in ('native_field_count', 'field_representations', 'image_count')}, ensure_ascii=False))
         print(f'Included source pages: {len(self.manifest["physical_pages"])}; excluded source pages: {len(self.manifest["excluded_pages"])}')
