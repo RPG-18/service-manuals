@@ -71,6 +71,8 @@ class Hierarchy:
         self.entries = list(entries)
         self.pages = [entry['page'] for entry in self.entries]
         self.parents, self.stacks, self.paths = {}, {}, {}
+        self.chapters = {}
+        chapter = None
         stack = []
         levels = {'section': 0, 'subsection': 1, 'subsubsection': 2}
         seen = set()
@@ -91,9 +93,13 @@ class Hierarchy:
             self.parents[label] = navigation_label(stack[-1]) if stack else None
             stack.append(entry)
             self.stacks[label] = tuple(navigation_label(item) for item in stack)
-            chapter = navigation_label(stack[0])
-            self.paths[label] = (f'tex/chapters/{chapter}/chapter.tex' if depth == 0 else
-                                 f'tex/chapters/{chapter}/{label}.tex')
+            if depth == 0:
+                chapter = label
+            self.chapters[label] = chapter
+            self.paths[label] = (
+                f'tex/frontmatter/{label}.tex' if chapter is None else
+                f'tex/chapters/{chapter}/chapter.tex' if depth == 0 else
+                f'tex/chapters/{chapter}/{label}.tex')
 
     def before(self, page):
         index = bisect_left(self.pages, page) - 1
@@ -101,7 +107,7 @@ class Hierarchy:
 
     def chapter(self, page):
         owner = self.before(page + 1)
-        return self.stacks[owner][0] if owner else None
+        return self.chapters[owner] if owner else None
 
 
 class ProjectWriter:
@@ -160,8 +166,9 @@ class ProjectWriter:
         path = self.hierarchy.paths[owner]
         if path not in self.records:
             parent = self.hierarchy.parents[owner]
-            parent_path = self._owner_path(parent) if parent else self.entrypoint
-            self.part(path, 'chapter' if parent is None else 'subsection', parent=parent_path)
+            is_chapter = self.hierarchy.chapters[owner] == owner
+            parent_path = self.entrypoint if is_chapter else self._owner_path(parent)
+            self.part(path, 'chapter' if is_chapter else 'subsection', parent=parent_path)
         return path
 
     def begin_page(self, page):

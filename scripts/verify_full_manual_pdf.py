@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import stat
 import unicodedata
 import sys
 
@@ -227,10 +228,6 @@ def verify_tex_project(output, manifest):
                 or any(part in ('', '.', '..') for part in value.split('/'))
                 or value.startswith('/')):
             raise ValueError(f'Unsafe TeX path: {value!r}')
-        target = output / value
-        target.resolve().relative_to(output)
-        if any(parent.is_symlink() for parent in (target, *target.parents) if parent != output and output in parent.parents):
-            raise ValueError(f'Symlinked TeX path: {value}')
         parent = output
         for component in value.split('/'):
             if parent not in directory_names:
@@ -238,13 +235,20 @@ def verify_tex_project(output, manifest):
             if component not in directory_names[parent]:
                 raise ValueError(f'Missing or case-mismatched TeX path: {value}')
             parent = parent / component
-        return target
+            metadata = parent.lstat()
+            if stat.S_ISLNK(metadata.st_mode):
+                raise ValueError(f'Symlinked TeX path: {value}')
+            if (hasattr(metadata, 'st_reparse_tag')
+                    and metadata.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT):
+                raise ValueError(f'Directory junction in TeX path: {value}')
+        return parent
 
     files = project.get('files')
     if not isinstance(files, list):
         errors.append('Missing TeX file inventory')
         return result
     records, graph = {}, {}
+    entrypoint = project.get('entrypoint')
     for record in files:
         try:
             if not isinstance(record, dict):
@@ -261,13 +265,19 @@ def verify_tex_project(output, manifest):
                 errors.append(f'TeX file hash mismatch: {path}')
             content = mask_tex_comments(payload.decode('utf-8'))
             includes = []
+            document_ended = False
             for control in control_pattern.finditer(content):
+                if (path == entrypoint and control[1] == 'end'
+                        and content.startswith(r'\end{document}', control.start())):
+                    document_ended = True
                 if control[1] not in ('input', 'include'):
                     continue
+                if document_ended:
+                    errors.append(f'TeX input after end of document: {path}')
                 literal = input_pattern.match(content, control.start())
                 if literal is None:
                     errors.append(f'Unsupported TeX input syntax: {path}')
-                else:
+                elif not document_ended:
                     includes.append(literal[1])
             if includes != record.get('inputs'):
                 errors.append(f'TeX input order mismatch: {path}')
@@ -276,7 +286,6 @@ def verify_tex_project(output, manifest):
             graph[path] = includes
         except (OSError, UnicodeError, ValueError) as error:
             errors.append(str(error))
-    entrypoint = project.get('entrypoint')
     expected = manifest.get('output_stem', 'bear650-ru') + '.tex'
     if entrypoint != expected or entrypoint not in records:
         errors.append('Missing or inconsistent TeX entrypoint')

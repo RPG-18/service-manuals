@@ -526,6 +526,94 @@ class PublicationRenderingTests(unittest.TestCase):
             self.assertEqual(assembly.manifest['excluded_pages'][0]['physical_page'], 23)
             self.assert_native_once(assembly, docs)
 
+    def test_native_leading_lower_levels_keep_preface_owners_full_and_pilot(self):
+        for leading_level in ('subsection', 'subsubsection'):
+            entries = [
+                self.nav(240, '#/texts/0', leading_level, 'Leading heading'),
+                self.nav(250, '#/texts/0', 'subsection', 'First preface heading'),
+                self.nav(300, '#/texts/0', 'subsection', 'Second preface heading'),
+                self.nav(310, '#/texts/0', 'subsubsection', 'Nested preface heading'),
+                self.nav(340, '#/texts/0', 'subsection', 'Last preface heading'),
+                self.nav(400, '#/texts/0', 'section', 'Actual chapter')]
+            values = {entry['page']: entry['title'] for entry in entries}
+            values.update({251: 'First continuation', 320: 'Nested continuation',
+                           345: 'Last continuation', 499: 'Chapter continuation'})
+            docs = {page: self.native_document([value], order=['#/texts/0'])
+                    for page, value in sorted(values.items())}
+            for entry in entries:
+                docs[entry['page']]['texts'][0]['label'] = 'section_header'
+            owners = {
+                240: 'tex/frontmatter/nav240-texts-0.tex',
+                250: 'tex/frontmatter/nav250-texts-0.tex',
+                251: 'tex/frontmatter/nav250-texts-0.tex',
+                300: 'tex/frontmatter/nav300-texts-0.tex',
+                310: 'tex/frontmatter/nav310-texts-0.tex',
+                320: 'tex/frontmatter/nav310-texts-0.tex',
+                340: 'tex/frontmatter/nav340-texts-0.tex',
+                345: 'tex/frontmatter/nav340-texts-0.tex',
+                400: 'tex/chapters/nav400-texts-0/chapter.tex',
+                499: 'tex/chapters/nav400-texts-0/chapter.tex'}
+            for selected in (list(docs), [251, 320, 345], [251, 320, 345, 499]):
+                with self.subTest(leading_level=leading_level, selected=selected), tempfile.TemporaryDirectory() as tmp:
+                    directory = Path(tmp)
+                    assembly = self.native_assembly(directory, docs, entries, selected=selected)
+                    with patch.object(builder, 'REPO', directory.resolve()):
+                        for page in selected:
+                            assembly.build_page(page)
+                    content = self.expanded(directory)
+                    self.assert_native_once(assembly, {page: docs[page] for page in selected})
+                    self.assertEqual(assembly.writer.emitted,
+                                     [entry for entry in entries if entry['page'] in selected])
+                    records = {record['path']: record for record in assembly.writer.manifest()['files']}
+                    hierarchy = assembly.writer.hierarchy
+                    for page in selected:
+                        self.assertEqual(hierarchy.chapter(page), 'nav400-texts-0' if page >= 400 else None)
+                        self.assertIn(page, records[owners[page]]['source_pages'])
+                        self.assertIn(values[page], (directory / owners[page]).read_text())
+                    positions = []
+                    for page in docs:
+                        anchor = r'\manualanchor{src' + str(page) + '}'
+                        self.assertEqual(content.count(anchor), int(page in selected))
+                        if page in selected:
+                            positions.append(content.index(anchor))
+                        else:
+                            self.assertNotIn(values[page], content)
+                    self.assertEqual(positions, sorted(positions))
+                    for entry in entries:
+                        label = navigation_label(entry)
+                        anchor = r'\manualanchor{' + label + '}'
+                        self.assertEqual(content.count(anchor), int(entry['page'] in selected))
+                        if entry['page'] in selected:
+                            self.assertEqual(content.count('{' + entry['title'] + '}'), 2)
+                            self.assertEqual(records[owners[entry['page']]]['navigation'],
+                                             [{key: entry[key] for key in ('page', 'ref', 'level')}])
+                    preface = 'tex/frontmatter/source-preface.tex'
+                    self.assertIn(preface, records['fixture.tex']['inputs'])
+                    self.assertIn(owners[251], records[preface]['inputs'])
+                    self.assertIn(owners[320], records['tex/frontmatter/nav300-texts-0.tex']['inputs'])
+                    self.assertEqual(hierarchy.parents['nav240-texts-0'], None)
+                    self.assertEqual(hierarchy.stacks['nav240-texts-0'], ('nav240-texts-0',))
+                    self.assertEqual(hierarchy.stacks['nav310-texts-0'],
+                                     ('nav300-texts-0', 'nav310-texts-0'))
+                    self.assertEqual([path for path, record in records.items() if record['role'] == 'chapter'],
+                                     [owners[499]] if 499 in selected else [])
+                    if 499 not in selected:
+                        self.assertFalse((directory / 'tex/chapters').exists())
+                    for page in selected:
+                        assembly.notes[page].append({'pointer': '/texts/0/text',
+                                                     'reason': f'Uncertain reason {page}'})
+                    assembly.translator_notes()
+                    note_records = assembly.writer.records
+                    preface_pages = [page for page in selected if page < 400]
+                    self.assertEqual(note_records['tex/backmatter/notes-source-preface.tex']['source_pages'],
+                                     preface_pages)
+                    if 499 in selected:
+                        self.assertEqual(note_records['tex/backmatter/notes-nav400-texts-0.tex']['source_pages'],
+                                         [page for page in selected if page >= 400])
+                    self.assertFalse(any('notes-nav240' in path or 'notes-nav250' in path
+                                         or 'notes-nav300' in path or 'notes-nav310' in path
+                                         or 'notes-nav340' in path for path in note_records))
+
     def test_shared_index_has_two_sources_in_one_sorted_flow(self):
         docs = {708: self.native_document(['Zulu entry']),
                 709: self.native_document(['Alpha entry'])}
@@ -603,11 +691,14 @@ class PublicationRenderingTests(unittest.TestCase):
 
     def test_default_editorial_notes_keep_chapter_runs_order_categories_and_pilot_paths(self):
         explicit_pages = [345, 499, 515, 251]
-        for first_chapter in (200, 300):
-            entries = [self.nav(first_chapter, '#/texts/0', 'section', 'First chapter'),
+        for first_chapter in (200, 300, 350):
+            entries = [self.nav(100, '#/texts/0', 'subsubsection', 'Leading orphan'),
+                       self.nav(150, '#/texts/0', 'subsection', 'Leading subsection'),
+                       self.nav(175, '#/texts/0', 'subsubsection', 'Leading nested heading'),
+                       self.nav(first_chapter, '#/texts/0', 'section', 'First chapter'),
                        self.nav(400, '#/texts/0', 'section', 'Second chapter')]
-            first = f'nav{first_chapter}-texts-0'
-            last = first if first_chapter == 200 else 'source-preface'
+            first = f'nav{first_chapter}-texts-0' if first_chapter <= 345 else 'source-preface'
+            last = f'nav{first_chapter}-texts-0' if first_chapter <= 251 else 'source-preface'
             full_groups = {
                 f'tex/backmatter/editorial-notes-{first}-src345.tex': [345],
                 'tex/backmatter/editorial-notes-nav400-texts-0-src499.tex': [499, 515],

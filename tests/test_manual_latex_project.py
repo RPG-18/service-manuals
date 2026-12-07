@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from scripts.manual_latex_project import (
@@ -326,7 +327,8 @@ class ProjectVerificationTests(ProjectFixture):
     def test_duplicate_include_is_rejected_even_with_matching_hash(self):
         manifest = self.project()
         root = (self.output / 'fixture.tex').read_text()
-        self.replace_file(manifest, 'fixture.tex', root + '\\input{tex/preamble.tex}%\n',
+        self.replace_file(manifest, 'fixture.tex',
+                          root.replace('\\end{document}', '\\input{tex/preamble.tex}%\n\\end{document}'),
                           ['tex/preamble.tex', 'tex/frontmatter/source-preface.tex', 'tex/preamble.tex'])
         self.assert_rejected(manifest, 'Repeated TeX input')
 
@@ -345,6 +347,64 @@ class ProjectVerificationTests(ProjectFixture):
         manifest = self.project()
         manifest['tex_project']['files'][0]['inputs'].reverse()
         self.assert_rejected(manifest, 'input order mismatch')
+
+    def test_last_input_after_document_end_is_not_a_reachable_edge(self):
+        manifest = self.project()
+        root = (self.output / 'fixture.tex').read_text()
+        command = '\\input{tex/frontmatter/source-preface.tex}%\n'
+        moved = root.replace(command, '') + command
+        self.replace_file(manifest, 'fixture.tex', moved)
+        result = verify_tex_project(self.output, manifest)
+        self.assertIn('TeX input after end of document: fixture.tex', result['errors'])
+        self.assertIn('TeX input order mismatch: fixture.tex', result['errors'])
+        self.assertIn('Unreachable TeX files: tex/frontmatter/source-preface.tex', result['errors'])
+        self.assert_cli_source_failure(manifest, 'TeX input after end of document: fixture.tex')
+
+    def test_updated_manifest_cannot_authorize_input_after_document_end(self):
+        manifest = self.project()
+        root = (self.output / 'fixture.tex').read_text()
+        command = '\\input{tex/preamble.tex}%\n'
+        self.replace_file(manifest, 'fixture.tex', root.replace(command, '') + command,
+                          ['tex/frontmatter/source-preface.tex', 'tex/preamble.tex'])
+        result = verify_tex_project(self.output, manifest)
+        self.assertIn('TeX input after end of document: fixture.tex', result['errors'])
+        self.assertIn('Unreachable TeX files: tex/preamble.tex', result['errors'])
+
+    def test_only_lexically_active_literal_end_marker_cuts_off_inputs(self):
+        manifest = self.project()
+        root = (self.output / 'fixture.tex').read_text()
+        for prefix in (
+                '% \\end{document}\n',
+                '\\\\end{document}\n',
+                '\\\\\\\\end{document}\n',
+                '\\endexample{document}\n',
+                '\\end{other}\n',
+                '\\\\% \\end{document}\n',
+                '% Example\u2028\\end{document}\n'):
+            with self.subTest(prefix=prefix):
+                changed = copy.deepcopy(manifest)
+                self.replace_file(changed, 'fixture.tex', prefix + root)
+                self.assert_valid(changed)
+        for count in (1, 3, 5):
+            with self.subTest(active_backslashes=count):
+                changed = copy.deepcopy(manifest)
+                self.replace_file(changed, 'fixture.tex',
+                                  '\\' * count + 'end{document}\n' + root)
+                self.assert_rejected(changed, 'TeX input after end of document')
+
+    def test_post_end_directives_remain_strict_and_escaped_examples_are_inert(self):
+        manifest = self.project()
+        root = (self.output / 'fixture.tex').read_text()
+        for directive in ('\\include{tex/preamble.tex}\n', '\\input tex/preamble.tex\n'):
+            with self.subTest(directive=directive):
+                changed = copy.deepcopy(manifest)
+                self.replace_file(changed, 'fixture.tex', root + directive)
+                result = verify_tex_project(self.output, changed)
+                self.assertIn('TeX input after end of document: fixture.tex', result['errors'])
+                self.assertIn('Unsupported TeX input syntax: fixture.tex', result['errors'])
+        self.replace_file(manifest, 'fixture.tex',
+                          root + '\\\\input{tex/missing.tex}%\n% \\include{tex/missing.tex}\n')
+        self.assert_valid(manifest)
 
     def test_commented_actual_input_is_rejected_with_refreshed_hash(self):
         manifest = self.project()
@@ -515,7 +575,7 @@ class ProjectVerificationTests(ProjectFixture):
         outside = self.directory / 'outside.tex'
         target.replace(outside)
         target.symlink_to(outside)
-        self.assert_rejected(manifest, 'outside')
+        self.assert_rejected(manifest, 'Symlinked TeX path: tex/preamble.tex')
 
     def test_external_directory_symlink_is_rejected(self):
         manifest = self.project()
@@ -536,6 +596,91 @@ class ProjectVerificationTests(ProjectFixture):
         path.unlink()
         path.symlink_to(real)
         self.assert_rejected(manifest, 'Symlinked TeX path')
+
+    def assert_cli_source_failure(self, manifest, message):
+        (self.output / 'layout-manifest.json').write_text(json.dumps(manifest))
+        completed = subprocess.run(
+            [sys.executable, '-B', str(Path(verifier.__file__).resolve()), str(self.output)],
+            capture_output=True, text=True, timeout=5,
+        )
+        self.assertEqual(completed.returncode, 1, completed.stderr)
+        report = json.loads((self.output / 'checks.json').read_text())
+        self.assertFalse(report['passed'])
+        self.assertEqual(report['pdf_checks'], 'not_run')
+        self.assertEqual(report['tex_project']['status'], 'failed')
+        self.assertIn(message, report['tex_project']['errors'])
+        self.assertEqual(json.loads(completed.stdout), report)
+
+    def test_mount_point_components_are_rejected_from_no_follow_metadata(self):
+        manifest = self.project()
+        original_lstat = Path.lstat
+        junction_tag = 0xA0000003
+        root = self.output.resolve()
+        for component in ('tex', 'tex/frontmatter'):
+            with self.subTest(component=component):
+                junction = root / component
+
+                def lstat(path, *args, **kwargs):
+                    metadata = original_lstat(path, *args, **kwargs)
+                    if path == junction:
+                        return SimpleNamespace(st_mode=metadata.st_mode, st_reparse_tag=junction_tag)
+                    return metadata
+
+                with patch.object(Path, 'lstat', lstat), patch.object(
+                        verifier.stat, 'IO_REPARSE_TAG_MOUNT_POINT', junction_tag, create=True):
+                    self.assert_rejected(
+                        manifest, 'Directory junction in TeX path: tex/frontmatter/source-preface.tex')
+
+    @unittest.skipUnless(os.name == 'nt', 'NTFS junctions require Windows')
+    def test_external_directory_junction_reports_structured_cli_failure(self):
+        manifest = self.project()
+        path = 'tex/frontmatter/source-preface.tex'
+        junction = self.output / 'tex/frontmatter'
+        outside = self.directory / 'outside-frontmatter'
+        junction.rename(outside)
+        # Relative ASCII arguments keep cmd.exe independent of TMPDIR spelling.
+        completed = subprocess.run(
+            ['cmd.exe', '/d', '/c', 'mklink', '/J',
+             str(junction.relative_to(self.directory)), str(outside.relative_to(self.directory))],
+            cwd=self.directory, capture_output=True, timeout=5,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+        try:
+            self.assertFalse(junction.is_symlink())
+            self.assertEqual(junction.resolve(), outside.resolve())
+            self.assert_rejected(manifest, f'Directory junction in TeX path: {path}')
+            self.assert_cli_source_failure(manifest, f'Directory junction in TeX path: {path}')
+        finally:
+            junction.rmdir()
+            outside.rename(junction)
+
+    def test_self_looping_file_symlink_reports_structured_cli_failure(self):
+        manifest = self.project()
+        path = 'tex/frontmatter/source-preface.tex'
+        target = self.output / path
+        target.unlink()
+        target.symlink_to(target.name)
+        self.assert_cli_source_failure(manifest, f'Symlinked TeX path: {path}')
+        self.assert_rejected(manifest, f'Symlinked TeX path: {path}')
+
+    def test_two_link_file_cycle_reports_structured_cli_failure(self):
+        manifest = self.project()
+        path = 'tex/frontmatter/source-preface.tex'
+        target = self.output / path
+        target.unlink()
+        target.symlink_to('cycle.tex')
+        target.with_name('cycle.tex').symlink_to(target.name)
+        self.assert_cli_source_failure(manifest, f'Symlinked TeX path: {path}')
+        self.assert_rejected(manifest, f'Symlinked TeX path: {path}')
+
+    def test_looping_ancestor_directory_reports_structured_cli_failure(self):
+        manifest = self.project()
+        path = 'tex/frontmatter/source-preface.tex'
+        target = self.output / 'tex/frontmatter'
+        target.rename(self.output / 'tex/saved-frontmatter')
+        target.symlink_to(target.name, target_is_directory=True)
+        self.assert_cli_source_failure(manifest, f'Symlinked TeX path: {path}')
+        self.assert_rejected(manifest, f'Symlinked TeX path: {path}')
 
     def test_directory_target_is_rejected_as_an_ordinary_error(self):
         manifest = self.project()
