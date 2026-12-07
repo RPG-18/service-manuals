@@ -19,7 +19,8 @@ from scripts.manual_images import image_encoding, save_webp
 from scripts.manual_latex import source_contents_evidence
 from scripts.manual_presentation import blank_page_evidence, divider_evidence, footer_evidence, footer_display_text, image_text_evidence
 from scripts.manual_index import build_index_plan
-from scripts.build_full_manual_pdf import PublicationInputs, display_text, native_images, navigation_label
+from scripts.build_full_manual_pdf import PublicationInputs, display_text, native_images
+from scripts.manual_latex_project import navigation_label
 
 LIGATURES = str.maketrans({'ﬁ': 'fi', 'ﬂ': 'fl', 'ﬀ': 'ff', 'ﬃ': 'ffi', 'ﬄ': 'ffl'})
 SOURCE = re.compile(r'Источник:\s*физическая\s*страница\s*(\d+)\.')
@@ -193,6 +194,91 @@ def pdf_links(pdf, page, number):
     return links
 
 
+def verify_tex_project(output, manifest):
+    """Validate only the writer's literal, publication-relative input dialect."""
+    project = manifest.get('tex_project')
+    if 'tex_project' not in manifest:
+        return {'status': 'not_checked_legacy', 'errors': [],
+                'message': 'Historical manifest: multifile TeX source integrity was not checked.'}
+    errors = []
+    result = {'status': 'failed', 'errors': errors}
+    if not isinstance(project, dict) or project.get('schema_version') != 1:
+        errors.append('Unsupported tex_project schema')
+        return result
+    output = Path(output).resolve()
+
+    def local_path(value):
+        if (not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9_/-]+\.tex', value)
+                or any(part in ('', '.', '..') for part in value.split('/'))
+                or value.startswith('/')):
+            raise ValueError(f'Unsafe TeX path: {value!r}')
+        target = output / value
+        target.resolve().relative_to(output)
+        if any(parent.is_symlink() for parent in (target, *target.parents) if parent != output and output in parent.parents):
+            raise ValueError(f'Symlinked TeX path: {value}')
+        return target
+
+    files = project.get('files')
+    if not isinstance(files, list):
+        errors.append('Missing TeX file inventory')
+        return result
+    records, graph = {}, {}
+    for record in files:
+        try:
+            if not isinstance(record, dict):
+                raise ValueError('Invalid TeX file record')
+            path = record.get('path')
+            target = local_path(path)
+            if path in records:
+                raise ValueError(f'Duplicate TeX file record: {path}')
+            records[path] = record
+            payload = target.read_bytes()
+            if hashlib.sha256(payload).hexdigest() != record.get('sha256'):
+                errors.append(f'TeX file hash mismatch: {path}')
+            content = payload.decode('utf-8')
+            pattern = r'\\input\{([A-Za-z0-9_/-]+\.tex)\}%\n'
+            includes = re.findall(pattern, content)
+            if re.search(r'\\(?:input|include)\b', re.sub(pattern, '', content)):
+                errors.append(f'Unsupported TeX input syntax: {path}')
+            if includes != record.get('inputs'):
+                errors.append(f'TeX input order mismatch: {path}')
+            for child in includes:
+                local_path(child)
+            graph[path] = includes
+        except (OSError, UnicodeError, ValueError) as error:
+            errors.append(str(error))
+    entrypoint = project.get('entrypoint')
+    expected = manifest.get('output_stem', 'bear650-ru') + '.tex'
+    if entrypoint != expected or entrypoint not in records:
+        errors.append('Missing or inconsistent TeX entrypoint')
+    reached, visiting, incoming = set(), set(), defaultdict(int)
+
+    def visit(path):
+        if path in visiting:
+            errors.append(f'TeX input cycle: {path}')
+            return
+        if path in reached:
+            return
+        if path not in records:
+            errors.append(f'Unregistered TeX input: {path}')
+            return
+        reached.add(path)
+        visiting.add(path)
+        for child in graph.get(path, []):
+            incoming[child] += 1
+            if incoming[child] > 1:
+                errors.append(f'Repeated TeX input: {child}')
+            visit(child)
+        visiting.remove(path)
+
+    if isinstance(entrypoint, str):
+        visit(entrypoint)
+    if set(records) - reached:
+        errors.append('Unreachable TeX files: ' + ', '.join(sorted(set(records) - reached)))
+    result['status'] = 'failed' if errors else 'passed'
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
@@ -202,6 +288,16 @@ def main():
     output = args.output.resolve()
     manifest = load(output / 'layout-manifest.json')
     errors = []
+    tex_project = verify_tex_project(output, manifest)
+    if tex_project['errors']:
+        errors.append({'tex_project': tex_project['errors']})
+        result = {'passed': False, 'tex_project': tex_project, 'errors': errors,
+                  'pdf_checks': 'not_run'}
+        (output / 'checks.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        raise SystemExit(1)
+    if tex_project['status'] == 'not_checked_legacy':
+        print(tex_project['message'])
     requested = manifest['requested_physical_pages']
     selection = ','.join(map(str, requested)) if manifest.get('mode') == 'pilot' else None
     inputs = PublicationInputs(REPO / manifest['config'] if manifest.get('config') else None, selection)
@@ -732,6 +828,7 @@ def main():
     if any('Missing character' in line or 'Error:' in line for line in log_issues):
         errors.append({'fatal_log_issues': [line for line in log_issues if 'Missing character' in line or 'Error:' in line]})
     result = {'passed': not errors, 'pdf_sha256': digest(pdf_path), 'source_pdf_sha256': digest(source),
+              'tex_project': tex_project,
               'pdf_pages': len(pages), 'included_source_pages': len(included),
               'excluded_contents_pages': sorted(item['physical_page'] for item in manifest['excluded_pages'] if item['representation'] == 'excluded_source_contents'),
               'excluded_blank_pages': sorted(item['physical_page'] for item in manifest['excluded_pages'] if item['representation'] == 'excluded_blank_page'),

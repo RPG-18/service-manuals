@@ -77,7 +77,13 @@ After integration, build with the existing LuaLaTeX toolchain and reconcile the 
 
 ## Full-PDF assembly
 
-`scripts/build_full_manual_pdf.py` selects the reviewed base/errata inputs, validates their hashes, applies these mappings, copies native image bytes unchanged, and writes `bear650-ru.tex` plus `layout-manifest.json`. The ledger accounts for all 24,959 native fields, including excluded Contents, raster callouts and rich-cell aliases. It does not change or resolve source-block statuses.
+`scripts/build_full_manual_pdf.py` selects the reviewed base/errata inputs, validates their hashes, applies these mappings, copies native image bytes unchanged, and writes a multifile LaTeX project plus `layout-manifest.json`. The ledger accounts for all 24,959 native fields, including excluded Contents, raster callouts and rich-cell aliases. It does not change or resolve source-block statuses.
+
+The only compilation entrypoint remains `<output_stem>.tex` (`bear650-ru.tex` for the default configuration). It contains `\input` calls and the single document environment, not a second complete copy of the book. `tex/preamble.tex` and `tex/frontmatter/` hold the definitions, cover, publication explanation, Contents and any source material before the first chapter. `tex/chapters/<navigation-label>/chapter.tex` holds chapter text and ordered inputs for subsection files; third-level files are connected through their owning subsection. ASCII names use exact source page/ref navigation IDs, not Russian titles or inferred chapter numbers. A pilot keeps the same owner paths without emitting headings or text from unselected pages.
+
+The combined index stays at its original stream position in `tex/backmatter/index.tex`; translator notes use `tex/backmatter/translator-notes.tex` and chapter-bound `notes-<navigation-label>.tex` groups (or `notes-source-preface.tex`). Several headings on one source page can start different files. Tables, warning arguments and compact picture blocks remain indivisible; all navigation marks retained in a shared block are listed on its actual file record. File boundaries add no page breaks or page furniture.
+
+Compile from the publication directory with the unchanged command below. Move **the entire output directory**, including `tex/`, `images/`, `manual-style.sty` and the manifest; the root `.tex` alone is not standalone. Generated `\input` paths are relative to that directory. The versioned `tex_project` manifest inventory records each part's SHA-256, ordered inputs, source pages and exact navigation IDs separately from input hashes. The verifier rejects missing/changed parts, unsafe paths, cycles, repeated inputs and unreachable recorded files before reading the PDF. Historical manifests without this inventory retain their former PDF checks and explicitly report that multifile source integrity was not checked.
 
 ```sh
 OUT="artifacts/bear650-ru-full-$(date +%Y%m%d-%H%M%S)"
@@ -165,7 +171,7 @@ The examples above describe the historical Bear configuration. The full builder 
 ```sh
 .venv/bin/python -B -m unittest \
   tests.test_manual_latex tests.test_manual_presentation tests.test_manual_index \
-  tests.test_full_manual_pdf
+  tests.test_full_manual_pdf tests.test_manual_latex_project
 ```
 
 The PDF verifier independently checks the omission evidence, complete native ledger, retained image hashes, Russian index plan, shared index range, 19 pt bold centered title text, bottom-footer bands, native text and bookmark targets. Render inspection remains required; these checks are not a semantic review of every illustration.
